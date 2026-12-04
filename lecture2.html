@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch 2 · The Inverse of a Matrix — Linear Algebra for Data Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=1">
+<script src="assets/site.js?v=1"></script>
+<script src="assets/la.js?v=1"></script>
+<style>
+.cipher-grid{display:flex;flex-wrap:wrap;gap:.35rem;margin:.4rem 0}
+.cipher-grid .blk{display:flex;flex-direction:column;align-items:center;gap:.1rem;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:.3rem .45rem;font-family:var(--f-mono);font-size:.76rem}
+.cipher-grid .blk b{color:var(--py-blue);letter-spacing:.15em}
+.alpha{font-family:var(--f-mono);font-size:.72rem;display:flex;flex-wrap:wrap;gap:.2rem .5rem;color:var(--muted);margin:.3rem 0}
+.alpha b{color:var(--ink)}
+</style>
+</head>
+<body data-page="l2">
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">chapter 2 <b>·</b> the inverse of a matrix</div>
+      <h1>Dividing by a matrix: <span class="u">the inverse</span>.</h1>
+      <p class="lead">You can't divide by a matrix, but some matrices have an <em>inverse</em> that undoes them, the way ½ undoes 2. This chapter shows how to simplify matrix expressions, what an inverse is, the three elementary row operations, how Gauss–Jordan elimination finds an inverse (or proves there isn't one), the 2 × 2 shortcut, the rules inverses follow, and a classic application: secret codes.</p>
+      <div class="tags"><span>simplifying expressions</span><span>A⁻¹</span><span>singular</span><span>row operations</span><span>[A | I] → [I | A⁻¹]</span><span>ad − bc</span><span>(AB)⁻¹ = B⁻¹A⁻¹</span><span>cryptography</span></div>
+      <div class="meta"><span><b>Builds on:</b> chapter 1 (multiplication, identity, transpose)</span><span><b>Hands-on:</b> live NumPy &amp; SymPy cells · 5 labs · quiz</span></div>
+    </div>
+    <div class="repl" aria-hidden="true"><span class="p">&gt;&gt;&gt;</span> A = np.array([[2, 1], [5, 3]])<br><span class="p">&gt;&gt;&gt;</span> np.linalg.inv(A)<br><span class="o">array([[ 3., -1.],</span><br><span class="o">       [-5.,  2.]])</span><br><span class="p">&gt;&gt;&gt;</span> A @ np.linalg.inv(A)<br><span class="o">array([[1., 0.], [0., 1.]])</span><br><span class="p">&gt;&gt;&gt;</span> <span class="cursor"></span></div>
+  </div>
+</header>
+
+<div class="page">
+<main class="content">
+
+<section class="section" id="s-simplify">
+  <div class="sec-head"><span class="sec-num">2.1</span><h2>Simplifying matrix expressions</h2></div>
+  <p>The rules from chapter 1 let you simplify matrix expressions much like ordinary algebra: expand brackets (distributive laws), then collect like terms. The one difference is the one to watch: <strong>you may not swap the order of a product</strong>. <i class="v">AB</i> and <i class="v">BA</i> are different terms and never combine.</p>
+  <div class="note key"><div class="lbl">Worked example</div>
+  <p>Simplify <span class="mono">A(A − B) + 2B(A + B) − A² − 2B² + AB</span>.</p>
+  <ol>
+    <li>Expand, keeping every product in its order: <span class="mono">A² − AB + 2BA + 2B² − A² − 2B² + AB</span></li>
+    <li>Collect like terms: <span class="mono">(A² − A²) + (−AB + AB) + 2BA + (2B² − 2B²)</span></li>
+    <li>Result: <span class="mono"><b>2BA</b></span> — not 2<i class="v">AB</i>.</li>
+  </ol></div>
+  <p>A computer algebra system can check your algebra. SymPy's <code>commutative=False</code> symbols behave like matrices: it will never swap <span class="mono">A*B</span> into <span class="mono">B*A</span>.</p>
+  <div class="cell" data-label="SymPy with non-commuting symbols"><pre class="py">import sympy as sp
+
+A, B = sp.symbols('A B', commutative=False)
+expr = A*(A - B) + 2*B*(A + B) - A**2 - 2*B**2 + A*B
+print(sp.expand(expr))
+print(sp.expand((A + B)**2))        # AB and BA stay separate
+print(sp.expand((A + B)*(A - B)))   # not A^2 - B^2!</pre>
+  <pre class="o">2*B*A
+A*B + A**2 + B*A + B**2
+-A*B + A**2 + B*A - B**2</pre></div>
+  <div class="note trap"><div class="lbl">Familiar identities break</div><p>(<i class="v">A</i> + <i class="v">B</i>)(<i class="v">A</i> − <i class="v">B</i>) = <i class="v">A</i>² − <i class="v">AB</i> + <i class="v">BA</i> − <i class="v">B</i>², which is <i class="v">A</i>² − <i class="v">B</i>² only when <i class="v">AB</i> = <i class="v">BA</i>. Expressions with the identity matrix are the exception: <i class="v">I</i> commutes with everything (<i class="v">AI</i> = <i class="v">IA</i> = <i class="v">A</i>), so (<i class="v">A</i> + <i class="v">I</i>)² = <i class="v">A</i>² + 2<i class="v">A</i> + <i class="v">I</i>.</p></div>
+</section>
+
+<section class="section" id="s-def">
+  <div class="sec-head"><span class="sec-num">2.2</span><h2>What an inverse is</h2></div>
+  <p>For a nonzero number <i class="v">a</i>, the reciprocal <i class="v">a</i><sup>−1</sup> = 1/<i class="v">a</i> is the number with <i class="v">a</i> · <i class="v">a</i><sup>−1</sup> = 1. Matrices copy the idea, with the identity matrix playing the part of 1.</p>
+  <div class="note plain"><div class="lbl">Definition</div><p>Let <i class="v">A</i> be an <i class="v">n</i> × <i class="v">n</i> matrix. An <i class="v">n</i> × <i class="v">n</i> matrix <i class="v">B</i> is the <strong>inverse</strong> of <i class="v">A</i> if <span class="mono"><b>AB = I = BA</b></span>. We write it <i class="v">A</i><sup>−1</sup>. A matrix that has an inverse is <strong>invertible</strong> (or <strong>nonsingular</strong>); one that doesn't is <strong>singular</strong> (or noninvertible).</p></div>
+  <ul>
+    <li><strong>Only square matrices</strong> can have inverses: <i class="v">AB</i> and <i class="v">BA</i> must both be the same-size identity.</li>
+    <li><strong>Not every square matrix</strong> has one. The zero matrix obviously doesn't, but neither does <span class="mx" data-m="1 2; 2 4"></span> (2.4 shows how to tell).</li>
+    <li><strong>The inverse is unique.</strong> If <i class="v">B</i> and <i class="v">C</i> were both inverses, then <i class="v">B</i> = <i class="v">BI</i> = <i class="v">B</i>(<i class="v">AC</i>) = (<i class="v">BA</i>)<i class="v">C</i> = <i class="v">IC</i> = <i class="v">C</i>. That's why we can say <em>the</em> inverse.</li>
+  </ul>
+  <p>To <strong>check</strong> a claimed inverse, just multiply:</p>
+  <div class="math"><span class="mx" data-m="2 5; 1 3"></span><span class="mx" data-m="3 -5; -1 2"></span><span class="op">=</span><span class="mx" data-m="6-5 -10+10; 3-3 -5+6"></span><span class="op">=</span><span class="mx" data-m="1 0; 0 1"></span></div>
+  <div class="cell" data-label="checking AB = I = BA"><pre class="py">import numpy as np
+
+A = np.array([[2, 5], [1, 3]])
+B = np.array([[3, -5], [-1, 2]])
+print(A @ B)
+print(B @ A)        # both orders give I, so B = A^-1</pre>
+  <pre class="o">[[1 0]
+ [0 1]]
+[[1 0]
+ [0 1]]</pre></div>
+  <div class="note ok"><div class="lbl">Why it matters</div><p>An inverse lets you "divide". If <i class="v">A</i> is invertible, the equation <span class="mono">Ax = b</span> has exactly one solution, <span class="mono">x = A⁻¹b</span>, and cancelling becomes legal: <span class="mono">AB = AC</span> gives <span class="mono">A⁻¹AB = A⁻¹AC</span>, so <span class="mono">B = C</span>. In statistics the least-squares regression coefficients are <span class="mono">(XᵀX)⁻¹Xᵀy</span>.</p></div>
+</section>
+
+<section class="section" id="s-rowops">
+  <div class="sec-head"><span class="sec-num">2.3</span><h2>Elementary row operations</h2></div>
+  <p>Before computing inverses we need the three moves that elimination is built from. Each one changes a matrix without losing any information:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>operation</th><th>notation</th><th>example</th></tr>
+    <tr><td>1. <strong>Interchange</strong> two rows</td><td class="mono">R₁ ↔ R₂</td><td><span class="mx" data-m="0 1 3; 1 2 -1"></span> → <span class="mx" data-m="1 2 -1; 0 1 3"></span></td></tr>
+    <tr><td>2. <strong>Multiply</strong> a row by a <em>nonzero</em> constant</td><td class="mono">R₁ → ½R₁</td><td><span class="mx" data-m="2 4 -6; 1 3 5"></span> → <span class="mx" data-m="1 2 -3; 1 3 5"></span></td></tr>
+    <tr><td>3. <strong>Add a multiple</strong> of one row to another</td><td class="mono">R₂ → R₂ − 3R₁</td><td><span class="mx" data-m="1 2 -1; 3 5 2"></span> → <span class="mx" data-m="1 2 -1; 0 -1 5"></span></td></tr>
+  </table></div>
+  <p>Books write the third one in different ways: "<span class="mono">−3R₁ + R₂</span>", "<span class="mono">R₂ − 3R₁ → R₂</span>" and "<span class="mono">R₂ → R₂ − 3R₁</span>" all mean "replace row 2 with row 2 minus 3 times row 1". Two matrices are <strong>row-equivalent</strong> when one can be turned into the other by a finite sequence of row operations.</p>
+  <div class="note key"><div class="lbl">Every move can be undone</div><p>Swapping twice restores the order; multiplying by <i class="v">c</i> is undone by multiplying by 1/<i class="v">c</i> (that's why <i class="v">c</i> = 0 is forbidden: it wipes the row out for good); adding 3<span class="mono">R₁</span> is undone by subtracting 3<span class="mono">R₁</span>. Because nothing is ever lost, row operations never change the solutions of a system or whether a matrix is invertible.</p></div>
+  <div class="lab" id="lab-undo">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Undo the row operation</span></div>
+    <div class="lab-body">
+      <p class="hint">Which row operation brings the matrix back?</p>
+      <div class="row"><span class="stat"><span class="k2">operation done</span><span class="v" id="un-op"></span></span><span class="stat"><span class="k2">score</span><span class="v" id="un-score">0 / 0</span></span></div>
+      <div class="choices" id="un-opts"></div>
+      <div class="msg" id="un-fb">Pick the undo.</div>
+      <div class="row"><button class="btn" id="un-next" type="button">next ▸</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-gj">
+  <div class="sec-head"><span class="sec-num">2.4</span><h2>Finding the inverse by Gauss–Jordan elimination</h2></div>
+  <p>The method, for an <i class="v">n</i> × <i class="v">n</i> matrix <i class="v">A</i>:</p>
+  <ol class="steps">
+    <li>Write <i class="v">A</i> and the identity side by side: the <i class="v">n</i> × 2<i class="v">n</i> matrix <span class="mono">[A | I]</span>.</li>
+    <li>Use row operations to turn the <strong>left half</strong> into <i class="v">I</i>. Every operation acts on the whole row, so the right half changes too.</li>
+    <li>If you reach <span class="mono">[I | B]</span>, then <span class="mono">B = A⁻¹</span>. If instead a row of the left half becomes <strong>all zeros</strong>, stop: <i class="v">A</i> is singular and has no inverse.</li>
+  </ol>
+  <p>A good order of work, column by column: get a 1 in the pivot position (swap a row up or divide), then use it to clear every other entry in that column.</p>
+  <h3>Example: an invertible matrix</h3>
+  <p>Find the inverse of <span class="mx" data-m="1 0 2; 2 -1 3; 4 1 8"></span>.</p>
+  <div class="math left">
+    <span class="mx" data-m="1 0 2 1 0 0; 2 -1 3 0 1 0; 4 1 8 0 0 1" data-aug="3"></span>
+    <span class="arrow-step">R₂ − 2R₁<br>R₃ − 4R₁</span>
+    <span class="mx" data-m="1 0 2 1 0 0; 0 -1 -1 -2 1 0; 0 1 0 -4 0 1" data-aug="3"></span>
+    <span class="arrow-step">−R₂</span>
+    <span class="mx" data-m="1 0 2 1 0 0; 0 1 1 2 -1 0; 0 1 0 -4 0 1" data-aug="3"></span>
+  </div>
+  <div class="math left">
+    <span class="arrow-step">R₃ − R₂</span>
+    <span class="mx" data-m="1 0 2 1 0 0; 0 1 1 2 -1 0; 0 0 -1 -6 1 1" data-aug="3"></span>
+    <span class="arrow-step">−R₃</span>
+    <span class="mx" data-m="1 0 2 1 0 0; 0 1 1 2 -1 0; 0 0 1 6 -1 -1" data-aug="3"></span>
+    <span class="arrow-step">R₁ − 2R₃<br>R₂ − R₃</span>
+    <span class="mx" data-m="1 0 0 -11 2 2; 0 1 0 -4 0 1; 0 0 1 6 -1 -1" data-aug="3" data-hl="d"></span>
+  </div>
+  <p>The left half is <i class="v">I</i>, so <span class="mx" data-m="-11 2 2; -4 0 1; 6 -1 -1"></span> is <i class="v">A</i><sup>−1</sup>. Always finish by checking that <span class="mono">AA⁻¹ = I</span>.</p>
+  <h3>Example: a singular matrix</h3>
+  <div class="math left">
+    <span class="mx" data-m="1 2 3 1 0 0; 2 4 7 0 1 0; 1 2 5 0 0 1" data-aug="3"></span>
+    <span class="arrow-step">R₂ − 2R₁<br>R₃ − R₁</span>
+    <span class="mx" data-m="1 2 3 1 0 0; 0 0 1 -2 1 0; 0 0 2 -1 0 1" data-aug="3"></span>
+    <span class="arrow-step">R₃ − 2R₂</span>
+    <span class="mx" data-m="1 2 3 1 0 0; 0 0 1 -2 1 0; 0 0 0 3 -2 1" data-aug="3" data-hl="e2,0 e2,1 e2,2"></span>
+  </div>
+  <p>Row 3 of the left half is all zeros, and no row operation can bring a 1 back into that position, so this matrix has <strong>no inverse</strong>. The giveaway was there from the start: column 2 is twice column 1.</p>
+  <div class="lab" id="lab-gj">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Row-reduce [A | I] yourself</span></div>
+    <div class="lab-body">
+      <p class="hint">Apply row operations until the left half is <i class="v">I</i>. Exact fractions throughout. Stuck? Ask for a hint, or let it do one step. A random matrix always has a whole-number inverse.</p>
+      <div id="gj"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-2x2">
+  <div class="sec-head"><span class="sec-num">2.5</span><h2>The 2 × 2 shortcut</h2></div>
+  <p>For a 2 × 2 matrix there's a formula. <span class="mx" data-m="a b; c d"></span> is invertible <strong>if and only if <span class="mono">ad − bc ≠ 0</span></strong>, and then</p>
+  <div class="math"><span class="mx-name">A</span><sup>−1</sup><span class="op">=</span><span class="op" style="font-size:1.05rem">1 / (ad − bc)</span><span class="mx" data-m="d -b; -c a"></span></div>
+  <p>In words: <strong>swap</strong> the two diagonal entries, <strong>change the sign</strong> of the other two, and <strong>divide</strong> by <span class="mono">ad − bc</span>. The number <span class="mono">ad − bc</span> is the <strong>determinant</strong> of <i class="v">A</i>; chapter 4 extends it to bigger matrices. This shortcut only works for 2 × 2 matrices.</p>
+  <div class="lab" id="lab-two">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">The 2 × 2 formula, step by step</span></div>
+    <div class="lab-body">
+      <p class="hint">Type any 2 × 2 matrix (fractions like <span class="mono">1/2</span> are fine).</p>
+      <div class="stage"><span class="mx-name">A</span> = <span id="two-in"></span></div>
+      <div class="work" id="two-out"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-props">
+  <div class="sec-head"><span class="sec-num">2.6</span><h2>Rules for inverses</h2></div>
+  <p>Let <i class="v">A</i> and <i class="v">B</i> be invertible <i class="v">n</i> × <i class="v">n</i> matrices, <i class="v">c</i> a nonzero scalar and <i class="v">k</i> a positive integer. Then:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>rule</th><th>why it makes sense</th></tr>
+    <tr><td class="mono">(A⁻¹)⁻¹ = A</td><td>undoing the undo gets you back</td></tr>
+    <tr><td class="mono">(cA)⁻¹ = (1/c)A⁻¹</td><td>(cA)((1/c)A⁻¹) = (c/c)AA⁻¹ = I</td></tr>
+    <tr><td class="mono">(AB)⁻¹ = B⁻¹A⁻¹</td><td><strong>the order reverses</strong> (like the transpose)</td></tr>
+    <tr><td class="mono">(Aᵏ)⁻¹ = (A⁻¹)ᵏ</td><td>written A⁻ᵏ</td></tr>
+    <tr><td class="mono">(Aᵀ)⁻¹ = (A⁻¹)ᵀ</td><td>transpose and inverse can be done in either order</td></tr>
+  </table></div>
+  <div class="note plain"><div class="lbl">Socks and shoes</div><p>You put on socks, then shoes. To undo it you take off the <em>shoes first</em>, then the socks. <i class="v">AB</i> means "apply <i class="v">B</i>, then <i class="v">A</i>" (to a vector <i class="v">x</i>, <i class="v">ABx</i> = <i class="v">A</i>(<i class="v">Bx</i>)), so undoing it means undoing <i class="v">A</i> first: <span class="mono">B⁻¹A⁻¹</span>. Check: <span class="mono">(AB)(B⁻¹A⁻¹) = A(BB⁻¹)A⁻¹ = AIA⁻¹ = AA⁻¹ = I</span>.</p></div>
+  <div class="lab" id="lab-props">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Which order undoes AB?</span></div>
+    <div class="lab-body">
+      <p class="hint">Two random invertible matrices with whole-number inverses. Compare (<i class="v">AB</i>)<sup>−1</sup> with both orders.</p>
+      <div class="math" id="pr-ab"></div>
+      <div class="table-wrap"><table class="idtab" id="pr-tab"></table></div>
+      <div class="row"><button class="btn primary" id="pr-roll" type="button">🎲 new A and B</button></div>
+    </div>
+  </div>
+  <div class="cell" data-label="the rules, checked numerically"><pre class="py">import numpy as np
+inv = np.linalg.inv
+
+A = np.array([[2, 1], [5, 3]])
+B = np.array([[1, 2], [1, 3]])
+print(np.allclose(inv(A @ B), inv(B) @ inv(A)))     # (AB)^-1 = B^-1 A^-1
+print(np.allclose(inv(A @ B), inv(A) @ inv(B)))     # wrong order
+print(np.allclose(inv(A.T), inv(A).T))              # (A^T)^-1 = (A^-1)^T
+print(np.allclose(inv(3 * A), inv(A) / 3))          # (cA)^-1 = (1/c) A^-1</pre>
+  <pre class="o">True
+False
+True
+True</pre></div>
+  <h3>Solving matrix equations</h3>
+  <p>With an inverse you can isolate an unknown matrix, but you must multiply on the <strong>same side</strong> on both sides of the equation:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>equation</th><th>multiply by A⁻¹ on the …</th><th>solution</th></tr>
+    <tr><td class="mono">AX = B</td><td>left</td><td class="mono">X = A⁻¹B</td></tr>
+    <tr><td class="mono">XA = B</td><td>right</td><td class="mono">X = BA⁻¹</td></tr>
+    <tr><td class="mono">Ax = b</td><td>left</td><td class="mono">x = A⁻¹b</td></tr>
+  </table></div>
+  <div class="cell" data-label="solve AX = B and XA = B"><pre class="py">A = np.array([[2, 1], [5, 3]])
+B = np.array([[4, 0], [1, 2]])
+X1 = inv(A) @ B          # AX = B
+X2 = B @ inv(A)          # XA = B
+print(X1)
+print(np.allclose(A @ X1, B), np.allclose(X2 @ A, B))</pre>
+  <pre class="o">[[ 11.  -2.]
+ [-18.   4.]]
+True True</pre></div>
+</section>
+
+<section class="section" id="s-crypto">
+  <div class="sec-head"><span class="sec-num">2.7</span><h2>Application: secret messages</h2></div>
+  <p><strong>Cryptography</strong> (from the Greek <em>kryptos</em>, "hidden") is the science of coding and decoding messages. One classic method hides a message inside a matrix product: the sender multiplies by an invertible <strong>encoding matrix</strong> <i class="v">A</i>, and the receiver undoes it with the <strong>decoding matrix</strong> <i class="v">A</i><sup>−1</sup>.</p>
+  <ol class="steps">
+    <li>Number the letters: a space is 0, A = 1, B = 2, …, Z = 26.</li>
+    <li>Cut the message into groups of <i class="v">n</i> numbers (the size of <i class="v">A</i>), padding the end with spaces. Each group is an <strong>uncoded row matrix</strong> (1 × <i class="v">n</i>).</li>
+    <li>Multiply each row <strong>on the right</strong> by <i class="v">A</i> to get the coded rows. The string of numbers is the <strong>cryptogram</strong>.</li>
+    <li>The receiver cuts the cryptogram into groups of <i class="v">n</i>, multiplies each on the right by <i class="v">A</i><sup>−1</sup>, and turns the numbers back into letters.</li>
+  </ol>
+  <div class="alpha" aria-hidden="true"><span><b>␣</b> 0</span><span><b>A</b> 1</span><span><b>B</b> 2</span><span><b>C</b> 3</span><span><b>D</b> 4</span><span><b>E</b> 5</span><span><b>F</b> 6</span><span><b>G</b> 7</span><span><b>H</b> 8</span><span><b>I</b> 9</span><span><b>J</b> 10</span><span><b>K</b> 11</span><span><b>L</b> 12</span><span><b>M</b> 13</span><span><b>N</b> 14</span><span><b>O</b> 15</span><span><b>P</b> 16</span><span><b>Q</b> 17</span><span><b>R</b> 18</span><span><b>S</b> 19</span><span><b>T</b> 20</span><span><b>U</b> 21</span><span><b>V</b> 22</span><span><b>W</b> 23</span><span><b>X</b> 24</span><span><b>Y</b> 25</span><span><b>Z</b> 26</span></div>
+  <div class="lab" id="lab-cipher">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">The matrix cipher machine</span></div>
+    <div class="lab-body">
+      <p class="hint">Type a message (letters and spaces) and choose an encoding matrix. Then decode the cryptogram, or paste numbers made with the same matrix.</p>
+      <div class="row"><input class="txt" id="cp-msg" value="MEET AT NOON" style="flex:1;min-width:200px" aria-label="message"></div>
+      <div class="row" id="cp-keys"></div>
+      <div class="math" id="cp-key"></div>
+      <p class="small"><strong>1 · uncoded rows</strong></p><div class="cipher-grid" id="cp-unc"></div>
+      <p class="small"><strong>2 · coded rows</strong> (each uncoded row × <i class="v">A</i>)</p><div class="cipher-grid" id="cp-cod"></div>
+      <p class="small"><strong>3 · cryptogram</strong> (paste or edit numbers here to decode)</p>
+      <div class="row"><input class="txt" id="cp-crypt" style="flex:1;min-width:200px" aria-label="cryptogram"><button class="btn primary" id="cp-dec" type="button">decode with A⁻¹ ▸</button></div>
+      <div class="msg" id="cp-out"></div>
+    </div>
+  </div>
+  <div class="cell" data-label="encoding in NumPy"><pre class="py">import numpy as np
+
+A = np.array([[1, 2, 3], [0, 1, 4], [5, 6, 0]])      # encoding matrix
+msg = "DATA SCIENCE"
+nums = [0 if ch == " " else ord(ch) - ord("A") + 1 for ch in msg]
+while len(nums) % 3:
+    nums.append(0)                                 # pad with spaces
+U = np.array(nums).reshape(-1, 3)                  # uncoded 1x3 rows
+C = U @ A                                          # coded rows
+print(U.tolist())
+print(C.flatten().tolist())</pre>
+  <pre class="o">[[4, 1, 20], [1, 0, 19], [3, 9, 5], [14, 3, 5]]
+[104, 129, 16, 96, 116, 3, 28, 45, 45, 39, 61, 54]</pre></div>
+  <div class="cell" data-label="decoding with the inverse"><pre class="py">A_inv = np.round(np.linalg.inv(A)).astype(int)    # whole numbers here
+print(A_inv)
+D = C @ A_inv
+print("".join(" " if n == 0 else chr(n + 64) for n in D.flatten()))</pre>
+  <pre class="o">[[-24  18   5]
+ [ 20 -15  -4]
+ [ -5   4   1]]
+DATA SCIENCE</pre></div>
+  <div class="note ok"><div class="lbl">Choosing a good key</div><p>The two keys in the lab were picked so that their inverses contain only whole numbers (their determinant is 1, see chapter 4), so decoding gives exact letters with no rounding. This simple cipher is a toy by modern standards (with enough coded text it can be cracked by solving linear equations, the subject of chapter 3), but the idea of hiding data with an invertible transformation runs through real cryptography.</p></div>
+</section>
+
+<section class="section" id="s-numpy">
+  <div class="sec-head"><span class="sec-num">2.8</span><h2>Inverses in NumPy and SymPy</h2></div>
+  <p><code>np.linalg.inv</code> computes an inverse in floating point. Expect tiny rounding errors, and an exception when the matrix is singular.</p>
+  <div class="cell" data-label="np.linalg.inv"><pre class="py">import numpy as np
+
+A = np.array([[1, 0, 2], [2, -1, 3], [4, 1, 8]])
+Ainv = np.linalg.inv(A)
+print(Ainv)
+print(np.allclose(A @ Ainv, np.eye(3)))</pre>
+  <pre class="o">[[-11.   2.   2.]
+ [ -4.   0.   1.]
+ [  6.  -1.  -1.]]
+True</pre></div>
+  <div class="note trap"><div class="lbl">Singular matrices</div><p>On a normal NumPy install, <code>np.linalg.inv</code> of a singular matrix raises <code>LinAlgError: Singular matrix</code>. The in-browser build these notes run on returns a matrix of <code>nan</code> instead, as the next cell shows. Either way, the safe habit is to check first: a square matrix is invertible exactly when its rank equals its size (rank comes later in the subject; chapter 4's determinant gives another test).</p></div>
+  <div class="cell" data-label="inverting a singular matrix fails"><pre class="py">S = np.array([[1, 2, 3], [2, 4, 7], [1, 2, 5]])
+print(np.linalg.matrix_rank(S))     # 2, less than 3: singular
+np.linalg.inv(S)</pre>
+  <pre class="o">2
+array([[nan, nan, nan],
+       [nan, nan, nan],
+       [nan, nan, nan]])</pre></div>
+  <div class="cell" data-label="SymPy works with exact fractions"><pre class="py">import sympy as sp
+
+M = sp.Matrix([[2, 1], [4, 6]])
+print(M.inv())             # exact: no rounding
+print(M * M.inv())
+print(sp.Matrix([[1, 2], [2, 4]]).det())    # 0, so that one is singular</pre>
+  <pre class="o">Matrix([[3/4, -1/8], [-1/2, 1/4]])
+Matrix([[1, 0], [0, 1]])
+0</pre></div>
+  <div class="note trap"><div class="lbl">Solve, don't invert</div><p>To solve <span class="mono">Ax = b</span> in code, use <code>np.linalg.solve(A, b)</code> rather than <code>np.linalg.inv(A) @ b</code>. It's faster and more accurate, because it does the elimination once instead of building the whole inverse. Use the inverse when you actually need the matrix <i class="v">A</i><sup>−1</sup> itself.</p></div>
+  <div class="cell" data-label="solve is the better tool for Ax = b"><pre class="py">A = np.array([[2, 1], [5, 3]])
+b = np.array([7, 18])
+print(np.linalg.solve(A, b))
+print(np.linalg.inv(A) @ b)     # same answer, more work</pre>
+  <pre class="o">[3. 1.]
+[3. 1.]</pre></div>
+</section>
+
+<section class="section" id="s-quiz">
+  <div class="sec-head"><span class="sec-num">2.9</span><h2>Check yourself</h2></div>
+  <div class="quiz" data-id="l2">
+    <div class="quiz-top"><h3>Chapter 2 quiz</h3><span class="quiz-score"></span></div>
+    <div class="q" data-a="2"><div class="q-text">Simplify <span class="mono">A(B + A) − B(A − B) − A² − B²</span>.</div>
+      <div class="q-opts"><button class="q-opt">0</button><button class="q-opt">2B²</button><button class="q-opt">AB − BA</button><button class="q-opt">2AB</button></div>
+      <div class="q-fb">Expanding: <span class="mono">AB + A² − BA + B² − A² − B² = AB − BA</span>. It isn't 0, because <i class="v">AB</i> and <i class="v">BA</i> don't cancel.</div></div>
+    <div class="q" data-a="1"><div class="q-text">Which matrix can <em>never</em> have an inverse?</div>
+      <div class="q-opts"><button class="q-opt">A diagonal matrix</button><button class="q-opt">A 2 × 3 matrix</button><button class="q-opt">A symmetric matrix</button><button class="q-opt">A triangular matrix</button></div>
+      <div class="q-fb">Only square matrices can be invertible. Diagonal, symmetric and triangular matrices are invertible as long as they're not singular.</div></div>
+    <div class="q" data-a="0"><div class="q-text">Which of these is <em>not</em> an elementary row operation?</div>
+      <div class="q-opts"><button class="q-opt">Multiply a row by 0</button><button class="q-opt">Swap rows 1 and 3</button><button class="q-opt">Add −5 times row 2 to row 1</button><button class="q-opt">Multiply a row by −1/3</button></div>
+      <div class="q-fb">Scaling must use a <em>nonzero</em> constant; multiplying by 0 destroys the row and can't be undone.</div></div>
+    <div class="q" data-a="3"><div class="q-text">While reducing <span class="mono">[A | I]</span>, a row of the left half becomes all zeros. What does that tell you?</div>
+      <div class="q-opts"><button class="q-opt">You made a mistake: start again</button><button class="q-opt">The inverse has a row of zeros</button><button class="q-opt">Swap that row to the top and continue</button><button class="q-opt"><i class="v">A</i> is singular: it has no inverse</button></div>
+      <div class="q-fb">The left half can never become <i class="v">I</i>, so there's no inverse. (Do double-check your arithmetic, but if it's right, the matrix is singular.)</div></div>
+    <div class="q" data-a="1"><div class="q-text">What is the inverse of <span class="mx" data-m="4 7; 1 2"></span>?</div>
+      <div class="q-opts"><button class="q-opt"><span class="mx" data-m="2 7; 1 4"></span></button><button class="q-opt"><span class="mx" data-m="2 -7; -1 4"></span></button><button class="q-opt"><span class="mx" data-m="-2 7; 1 -4"></span></button><button class="q-opt">it has none</button></div>
+      <div class="q-fb"><span class="mono">ad − bc = 8 − 7 = 1</span>. Swap the diagonal, negate the others, divide by 1.</div></div>
+    <div class="q" data-a="2"><div class="q-text">For which value of <i class="v">k</i> is <span class="mx" data-m="2 k; 3 6"></span> singular?</div>
+      <div class="q-opts"><button class="q-opt">0</button><button class="q-opt">2</button><button class="q-opt">4</button><button class="q-opt">6</button></div>
+      <div class="q-fb">Singular when <span class="mono">ad − bc = 12 − 3k = 0</span>, so <i class="v">k</i> = 4. Then row 1 is ⅔ of row 2.</div></div>
+    <div class="q" data-a="0"><div class="q-text">(<i class="v">AB</i>)<sup>−1</sup> equals …</div>
+      <div class="q-opts"><button class="q-opt"><i class="v">B</i><sup>−1</sup><i class="v">A</i><sup>−1</sup></button><button class="q-opt"><i class="v">A</i><sup>−1</sup><i class="v">B</i><sup>−1</sup></button><button class="q-opt"><i class="v">A</i><sup>−1</sup> + <i class="v">B</i><sup>−1</sup></button><button class="q-opt"><i class="v">BA</i></button></div>
+      <div class="q-fb">Socks and shoes: undo the last thing first.</div></div>
+    <div class="q" data-a="3"><div class="q-text"><i class="v">A</i> is invertible and <span class="mono">XA = B</span>. What is <i class="v">X</i>?</div>
+      <div class="q-opts"><button class="q-opt"><i class="v">A</i><sup>−1</sup><i class="v">B</i></button><button class="q-opt"><i class="v">B</i>/<i class="v">A</i></button><button class="q-opt"><i class="v">BA</i></button><button class="q-opt"><i class="v">BA</i><sup>−1</sup></button></div>
+      <div class="q-fb">Multiply both sides on the <em>right</em> by <i class="v">A</i><sup>−1</sup>: <span class="mono">XAA⁻¹ = BA⁻¹</span>. There's no such thing as dividing by a matrix.</div></div>
+    <div class="q" data-a="1"><div class="q-text">If <i class="v">A</i><sup>−1</sup> = <span class="mx" data-m="1 2; 0 1"></span>, what is (3<i class="v">A</i>)<sup>−1</sup>?</div>
+      <div class="q-opts"><button class="q-opt"><span class="mx" data-m="3 6; 0 3"></span></button><button class="q-opt"><span class="mx" data-m="1/3 2/3; 0 1/3"></span></button><button class="q-opt"><span class="mx" data-m="1 2/3; 0 1"></span></button><button class="q-opt"><span class="mx" data-m="-3 -6; 0 -3"></span></button></div>
+      <div class="q-fb"><span class="mono">(cA)⁻¹ = (1/c)A⁻¹</span>, so divide every entry by 3.</div></div>
+    <div class="q" data-a="2"><div class="q-text">In the matrix cipher, how does the receiver decode a coded row <i class="v">c</i>?</div>
+      <div class="q-opts"><button class="q-opt"><i class="v">c</i> · <i class="v">A</i></button><button class="q-opt"><i class="v">A</i><sup>−1</sup> · <i class="v">c</i></button><button class="q-opt"><i class="v">c</i> · <i class="v">A</i><sup>−1</sup></button><button class="q-opt"><i class="v">c</i> · <i class="v">A</i><sup>T</sup></button></div>
+      <div class="q-fb">The coded row is <span class="mono">c = uA</span> (row on the left), so <span class="mono">cA⁻¹ = uAA⁻¹ = u</span>. Multiplying on the other side wouldn't even fit: <i class="v">c</i> is a row.</div></div>
+    <div class="row"><button class="btn quiz-reset" type="button">↺ reset quiz</button></div>
+  </div>
+</section>
+
+<section class="section" id="s-sum">
+  <div class="sec-head"><span class="sec-num">✓</span><h2>Summary</h2></div>
+  <div class="summary"><ul>
+    <li>Simplify matrix expressions like algebra, but never swap the order of a product: <i>AB</i> and <i>BA</i> are different terms.</li>
+    <li><i>A</i>⁻¹ is the matrix with <i>AA</i>⁻¹ = <i>I</i> = <i>A</i>⁻¹<i>A</i>. Only square matrices can have one; when it exists it's unique. No inverse = singular.</li>
+    <li>Elementary row operations: swap two rows, multiply a row by a nonzero number, add a multiple of one row to another. Each can be undone.</li>
+    <li>Gauss–Jordan: reduce <code>[A | I]</code> to <code>[I | A⁻¹]</code>. A zero row on the left means <i>A</i> is singular.</li>
+    <li>2 × 2: <i>A</i>⁻¹ = (1/(<i>ad</i> − <i>bc</i>))·[<i>d</i> −<i>b</i>; −<i>c</i> <i>a</i>], which exists only if <i>ad</i> − <i>bc</i> ≠ 0.</li>
+    <li>(<i>A</i>⁻¹)⁻¹ = <i>A</i>, (<i>cA</i>)⁻¹ = (1/<i>c</i>)<i>A</i>⁻¹, (<i>AB</i>)⁻¹ = <i>B</i>⁻¹<i>A</i>⁻¹, (<i>A</i>ᵀ)⁻¹ = (<i>A</i>⁻¹)ᵀ. <i>AX</i> = <i>B</i> gives <i>X</i> = <i>A</i>⁻¹<i>B</i>; <i>XA</i> = <i>B</i> gives <i>X</i> = <i>BA</i>⁻¹.</li>
+    <li>Matrix cipher: rows of letter numbers × <i>A</i> encode; × <i>A</i>⁻¹ decode.</li>
+    <li>NumPy: <code>np.linalg.inv</code> (floats; fails on a singular matrix); prefer <code>np.linalg.solve</code> for <i>Ax</i> = <i>b</i>. SymPy gives exact fractions.</li>
+  </ul></div>
+</section>
+
+<div id="lec-nav"></div>
+</main>
+<aside class="toc"></aside>
+</div>
+
+<script>
+document.addEventListener('ds:ready', () => {
+  const { F, M, Fr, randInt, randMat, matInput, niceInvertible, workbench, opText, sub } = LA;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const MX = window.DS_MX;
+
+  /* ---- Lab: undo the row operation ---- */
+  (() => {
+    let asked = 0, right = 0, done = false;
+    const kk = [2, 3, -2, 5, -4, 1 / 2];
+    function next() {
+      done = false;
+      const i = randInt(0, 2); let j = randInt(0, 2); if (j === i) j = (i + 1) % 3;
+      const t = ['swap', 'scale', 'add'][randInt(0, 2)];
+      let op, undo, wrong;
+      if (t === 'swap') { op = { t, i, j }; undo = op; wrong = [{ t: 'scale', i, k: F(-1) }, { t: 'add', i, j, k: F(-1) }, { t: 'swap', i, j: 3 - i - j }]; }
+      else if (t === 'scale') { const c = [F(2), F(3), F(-2), F(1, 2), F(-1, 3)][randInt(0, 4)]; op = { t, i, k: c }; undo = { t, i, k: c.inv() }; wrong = [{ t, i, k: c.neg() }, { t, i, k: c }, { t, i, k: c.inv().neg() }]; }
+      else { const c = F([2, 3, -2, 4, -5][randInt(0, 4)]); op = { t, i, j, k: c }; undo = { t, i, j, k: c.neg() }; wrong = [{ t, i, j, k: c }, { t, i: j, j: i, k: c.neg() }, { t: 'scale', i, k: c.neg() }]; }
+      const all = [undo, ...wrong].map(o => opText(o)).filter((v, n, a) => a.indexOf(v) === n);
+      all.sort(() => Math.random() - .5);
+      $('#un-op').textContent = opText(op);
+      $('#un-opts').innerHTML = all.map(x => `<button class="btn" type="button">${x}</button>`).join('');
+      const good = opText(undo);
+      $$('#un-opts .btn').forEach(b => b.addEventListener('click', () => {
+        if (done) return; done = true; asked++;
+        const ok = b.textContent === good; if (ok) right++;
+        $$('#un-opts .btn').forEach(x => { if (x.textContent === good) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+        $('#un-score').textContent = `${right} / ${asked}`;
+        const why = t === 'swap' ? 'Swapping the same two rows again puts them back.' : t === 'scale' ? `Multiplying by ${op.k} is undone by multiplying by its reciprocal, ${undo.k}.` : `Adding ${op.k} × R${sub(j + 1)} is undone by adding ${undo.k} × R${sub(j + 1)}: row ${j + 1} itself didn't change, so you can subtract exactly what was added.`;
+        $('#un-fb').className = 'msg ' + (ok ? 'ok' : 'bad'); $('#un-fb').innerHTML = (ok ? 'Right. ' : `The undo is <b class="mono">${good}</b>. `) + why.replace(/-/g, '−');
+      }));
+      $('#un-fb').className = 'msg'; $('#un-fb').textContent = 'Pick the undo.';
+    }
+    $('#un-next').addEventListener('click', next);
+    next();
+  })();
+
+  /* ---- Lab: Gauss–Jordan workbench ---- */
+  (() => {
+    const aug = A => M.hstack(A, M.eye(A.length));
+    const presets = [
+      { name: 'example above (3×3)', A: aug(M.of([[1, 0, 2], [2, -1, 3], [4, 1, 8]])) },
+      { name: 'a 2×2', A: aug(M.of([[2, 4], [1, 3]])) },
+      { name: 'needs a swap', A: aug(M.of([[0, 1, 2], [1, 0, 3], [4, -3, 8]])) },
+      { name: 'singular', A: aug(M.of([[1, 2, 3], [2, 4, 7], [1, 2, 5]])) },
+      { name: '🎲 random 3×3', A: () => aug(niceInvertible(3)) }
+    ];
+    workbench($('#gj'), { A: presets[0].A, aug: 3, mode: 'inverse', presets });
+  })();
+
+  /* ---- Lab: 2×2 formula ---- */
+  (() => {
+    const inp = matInput($('#two-in'), 2, 2, [[3, 4], [1, 2]], { name: 'A' });
+    function draw() {
+      const A = inp.get(); if (!A) { $('#two-out').innerHTML = '<span class="muted">Type numbers or fractions in every box.</span>'; return; }
+      const [[a, b], [c, d]] = A, det = a.mul(d).sub(b.mul(c));
+      const s = M.str;
+      let h = `<div class="math left" style="box-shadow:none;border:none;margin:0;padding:0"><span class="op">ad − bc = (${a})(${d}) − (${b})(${c}) = <b>${det}</b></span></div>`.replace(/-(?=\d)/g, '−');
+      if (det.zero) h += `<div class="msg bad">ad − bc = 0, so this matrix is <b>singular</b>: there's no inverse. (Its rows are multiples of each other.)</div>`;
+      else {
+        const adj = [[d, b.neg()], [c.neg(), a]], inv = M.scale(det.inv(), adj);
+        h += `<div class="math left" style="box-shadow:none;border:none;margin:.4rem 0 0;padding:0"><span class="mx-name">A</span><sup>−1</sup><span class="op">=</span><span class="op">1/${String(det).replace('-', '−')}</span>${MX(s(adj), { hl: 'd' })}<span class="op">=</span>${MX(s(inv))}</div>`;
+        h += `<div class="small muted">swap ${a} and ${d} on the diagonal, flip the signs of ${b} and ${c}, divide by ${det}. Check: A·A⁻¹ = ${MX(s(M.mul(A, inv)))}</div>`.replace(/(\s)-(?=\d)/g, '$1−');
+      }
+      $('#two-out').innerHTML = h;
+    }
+    inp.on(draw); draw();
+  })();
+
+  /* ---- Lab: inverse of a product ---- */
+  (() => {
+    function roll() {
+      const A = niceInvertible(2, 2), B = niceInvertible(2, 2);
+      const AB = M.mul(A, B), L = M.inv(AB), R1 = M.mul(M.inv(B), M.inv(A)), R2 = M.mul(M.inv(A), M.inv(B));
+      const s = M.str;
+      $('#pr-ab').innerHTML = `<span class="mx-name">A</span>=${MX(s(A))}<span class="mx-name">B</span>=${MX(s(B))}<span class="mx-name">AB</span>=${MX(s(AB))}`;
+      const row = (name, X) => `<tr><td class="mono">${name}</td><td>${MX(s(X))}</td><td class="${M.eq(X, L) ? 'yes' : 'no'}">${M.eq(X, L) ? '= (AB)⁻¹' : '≠ (AB)⁻¹'}</td></tr>`;
+      $('#pr-tab').innerHTML = `<tr><th>matrix</th><th>value</th><th>compared with (AB)⁻¹</th></tr><tr><td class="mono">(AB)⁻¹</td><td>${MX(s(L))}</td><td></td></tr>` + row('B⁻¹A⁻¹', R1) + row('A⁻¹B⁻¹', R2);
+    }
+    $('#pr-roll').addEventListener('click', roll); roll();
+  })();
+
+  /* ---- Lab: cipher ---- */
+  (() => {
+    const keys = [{ name: '2 × 2 key', A: M.of([[2, 1], [5, 3]]) }, { name: '3 × 3 key', A: M.of([[1, 2, 3], [0, 1, 4], [5, 6, 0]]) }];
+    let key = keys[1];
+    const L = n => n === 0 ? '␣' : String.fromCharCode(64 + n);
+    $('#cp-keys').innerHTML = keys.map((k, i) => `<button class="btn${i === 1 ? ' on' : ''}" data-k="${i}" type="button">${k.name}</button>`).join('');
+    $$('#cp-keys .btn').forEach(b => b.addEventListener('click', () => { $$('#cp-keys .btn').forEach(x => x.classList.toggle('on', x === b)); key = keys[+b.dataset.k]; enc(); }));
+    function enc() {
+      const n = key.A.length, Ai = M.inv(key.A);
+      $('#cp-key').innerHTML = `<span class="mx-name">A</span>=${MX(M.str(key.A))}<span style="width:1.5rem"></span><span class="mx-name">A</span><sup>−1</sup>=${MX(M.str(Ai))}`;
+      const txt = $('#cp-msg').value.toUpperCase().replace(/[^A-Z ]/g, '');
+      const nums = txt.split('').map(c => c === ' ' ? 0 : c.charCodeAt(0) - 64);
+      while (nums.length % n || !nums.length) nums.push(0);
+      const rows = []; for (let i = 0; i < nums.length; i += n) rows.push(nums.slice(i, i + n));
+      const coded = rows.map(r => M.mul([r.map(v => F(v))], key.A)[0].map(v => v.n));
+      $('#cp-unc').innerHTML = rows.map(r => `<div class="blk"><b>${r.map(L).join('')}</b>[${r.join(', ')}]</div>`).join('');
+      $('#cp-cod').innerHTML = coded.map(r => `<div class="blk">[${r.join(', ')}]</div>`).join('');
+      $('#cp-crypt').value = coded.flat().join(', ');
+      dec();
+    }
+    function dec() {
+      const n = key.A.length, Ai = M.inv(key.A);
+      const nums = $('#cp-crypt').value.split(/[^-\d]+/).filter(Boolean).map(Number);
+      const out = $('#cp-out');
+      if (!nums.length || nums.length % n) { out.className = 'msg bad'; out.textContent = `The cryptogram must have a multiple of ${n} numbers (it has ${nums.length}).`; return; }
+      let s = '', bad = false;
+      for (let i = 0; i < nums.length; i += n) {
+        const r = M.mul([nums.slice(i, i + n).map(v => F(v))], Ai)[0];
+        r.forEach(v => { if (v.d !== 1 || v.n < 0 || v.n > 26) { bad = true; s += '?'; } else s += v.n === 0 ? ' ' : String.fromCharCode(64 + v.n); });
+      }
+      out.className = 'msg ' + (bad ? 'bad' : 'ok');
+      out.innerHTML = `Decoded: <b class="mono">${s.replace(/ /g, '␣')}</b>` + (bad ? '<br>Some numbers don\'t decode to letters (0–26): this cryptogram wasn\'t made with this key, or a number was changed.' : '');
+    }
+    $('#cp-msg').addEventListener('input', enc);
+    $('#cp-dec').addEventListener('click', dec);
+    enc();
+  })();
+});
+</script>
+</body>
+</html>

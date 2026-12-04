@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch 1 · Matrices &amp; Matrix Algebra — Linear Algebra for Data Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=1">
+<script src="assets/site.js?v=1"></script>
+<script src="assets/la.js?v=1"></script>
+<style>
+.pix{display:grid;grid-template-columns:repeat(10,1fr);gap:1px;max-width:330px;margin:.5rem auto;background:var(--line);border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+.pix span{aspect-ratio:1;display:grid;place-items:center;font-family:var(--f-mono);font-size:8.5px;cursor:crosshair}
+.pix span.hr,.pix span.hc{outline:2px solid var(--py-yellow);outline-offset:-2px}
+.pix span.hx{outline:2px solid var(--coral);outline-offset:-2px}
+.types .btn{min-width:7.5rem}
+</style>
+</head>
+<body data-page="l1">
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">chapter 1 <b>·</b> matrices &amp; matrix algebra</div>
+      <h1>Your data is <span class="u">already a matrix</span>.</h1>
+      <p class="lead">Why data science runs on linear algebra, and the objects it works with: scalars, vectors, matrices and tensors. Then the rules of the game: notation, special matrices, adding, scaling and multiplying, the transpose, powers, symmetric matrices and the trace. Every idea comes with NumPy code you can run and change.</p>
+      <div class="tags"><span>scalar · vector · matrix</span><span>data matrix</span><span>a<sub>ij</sub> notation</span><span>special matrices</span><span>A + B, cA</span><span>AB</span><span>Aᵀ</span><span>Aᵏ</span><span>symmetric</span><span>trace</span></div>
+      <div class="meta"><span><b>You need:</b> school algebra; a little Python helps</span><span><b>Hands-on:</b> live NumPy cells · 7 labs · quiz</span></div>
+    </div>
+    <div class="repl" aria-hidden="true"><span class="p">&gt;&gt;&gt;</span> A = np.array([[1, 2],<br><span class="p">...</span>               [3, 4]])<br><span class="p">&gt;&gt;&gt;</span> A @ A.T<br><span class="o">array([[ 5, 11],</span><br><span class="o">       [11, 25]])</span><br><span class="p">&gt;&gt;&gt;</span> <span class="cursor"></span></div>
+  </div>
+</header>
+
+<div class="page">
+<main class="content">
+
+<section class="section" id="s-why">
+  <div class="sec-head"><span class="sec-num">1.1</span><h2>Why data science needs linear algebra</h2></div>
+  <p>Data science is the craft of turning raw data into decisions: collect it, clean it, explore it, model it, and communicate what you found. Three branches of mathematics carry most of the weight:</p>
+  <div class="grid">
+    <div class="obj"><div class="ty"><b>linear algebra</b></div><div class="bd"><p>How data is <strong>stored and transformed</strong>: tables become matrices, and almost every algorithm is a sequence of matrix operations.</p></div></div>
+    <div class="obj"><div class="ty"><b>calculus</b></div><div class="bd"><p>How models <strong>learn</strong>: training means following derivatives (gradients) downhill to the smallest error.</p></div></div>
+    <div class="obj"><div class="ty"><b>probability &amp; statistics</b></div><div class="bd"><p>How sure we can <strong>be</strong>: uncertainty, sampling, testing and inference.</p></div></div>
+  </div>
+  <p>Linear algebra shows up everywhere in the workflow:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>where</th><th>what linear algebra does there</th></tr>
+    <tr><td><strong>Data representation</strong></td><td>A dataset of <i class="v">n</i> observations and <i class="v">p</i> features is an <i class="v">n</i> × <i class="v">p</i> matrix. An image is a matrix of pixel intensities.</td></tr>
+    <tr><td><strong>Machine learning</strong></td><td>Linear regression, logistic regression, support vector machines and recommender systems are written as matrix equations.</td></tr>
+    <tr><td><strong>Prediction</strong></td><td>A linear model predicts every row at once with one product: <span class="mono">ŷ = Xw</span>.</td></tr>
+    <tr><td><strong>Dimensionality reduction</strong></td><td>PCA uses eigenvectors of a matrix to squeeze many features into a few while keeping the important information.</td></tr>
+    <tr><td><strong>Deep learning</strong></td><td>Each layer of a neural network is a matrix multiplication followed by a simple function.</td></tr>
+    <tr><td><strong>Speed</strong></td><td>Matrix operations run in optimised, parallel code (NumPy, GPUs), so millions of numbers are processed in one call instead of a Python loop.</td></tr>
+  </table></div>
+  <div class="note plain"><div class="lbl">In plain English</div><p>Linear algebra is the grammar of tables of numbers. Once you can read and write it, the formulas in machine-learning papers and the code in libraries like NumPy, pandas and scikit-learn stop looking like magic.</p></div>
+</section>
+
+<section class="section" id="s-objects">
+  <div class="sec-head"><span class="sec-num">1.2</span><h2>Scalars, vectors, matrices, tensors</h2></div>
+  <div class="grid">
+    <div class="obj"><div class="ty"><b>scalar</b> · 0 axes</div><div class="bd"><p>A single number: <span class="mono">32</span>, <span class="mono">−2</span>, <span class="mono">3.14</span>. A customer's age.</p></div></div>
+    <div class="obj"><div class="ty"><b>vector</b> · 1 axis</div><div class="bd"><p>An ordered list of numbers, written as a row or a column: <span class="mx" data-m="32 54 7"></span>. One customer's [age, income, purchases]; a point in 2-D or 3-D; a wind's speed and direction.</p></div></div>
+    <div class="obj"><div class="ty"><b>matrix</b> · 2 axes</div><div class="bd"><p>A rectangular table of numbers with <i class="v">m</i> rows and <i class="v">n</i> columns. Rows = customers, columns = features. You can think of it as a stack of row vectors (or of column vectors).</p></div></div>
+    <div class="obj"><div class="ty"><b>tensor</b> · any number of axes</div><div class="bd"><p>The general case: a 0-D tensor is a scalar, 1-D a vector, 2-D a matrix. A batch of colour images is a 4-D tensor (image, row, column, colour channel). The weights of a neural network are stored as tensors.</p></div></div>
+  </div>
+  <p>Mathematicians always say <strong>which set</strong> a scalar comes from. The notation <i class="v">x</i> ∈ ℝ reads "<i class="v">x</i> is an element of the real numbers". The sets you'll meet:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>symbol</th><th>name</th><th>contains</th></tr>
+    <tr><td class="mono">ℕ</td><td>natural numbers</td><td>1, 2, 3, … (counts)</td></tr>
+    <tr><td class="mono">ℤ</td><td>integers</td><td>…, −2, −1, 0, 1, 2, … (negative, zero and positive whole numbers)</td></tr>
+    <tr><td class="mono">ℚ</td><td>rationals</td><td>anything you can write as a fraction of two integers: ½, −7/3, 0.25</td></tr>
+    <tr><td class="mono">ℝ</td><td>real numbers</td><td>every point on the number line, including √2 and π</td></tr>
+  </table></div>
+  <p>A vector of <i class="v">n</i> real numbers lives in ℝ<sup><i class="v">n</i></sup>, and an <i class="v">m</i> × <i class="v">n</i> matrix of real numbers lives in ℝ<sup><i class="v">m</i>×<i class="v">n</i></sup>. In NumPy all of them are <code>ndarray</code>s; only the number of axes (<code>ndim</code>) differs.</p>
+  <div class="cell" data-label="the four objects in NumPy"><pre class="py">import numpy as np
+
+x = 3.14                           # scalar
+v = np.array([32, 54, 7])          # vector: age, income (k$), purchases
+A = np.array([[32, 54,  7],
+              [45, 80,  2],
+              [27, 41, 12]])       # matrix: 3 customers x 3 features
+T = np.zeros((2, 3, 4))            # tensor with 3 axes (e.g. 2 images of 3x4 pixels)
+
+print("x ndim =", np.ndim(x))
+for name, obj in [("v", v), ("A", A), ("T", T)]:
+    print(name, "ndim =", obj.ndim, "  shape =", obj.shape)</pre>
+  <pre class="o">x ndim = 0
+v ndim = 1   shape = (3,)
+A ndim = 2   shape = (3, 3)
+T ndim = 3   shape = (2, 3, 4)</pre></div>
+</section>
+
+<section class="section" id="s-data">
+  <div class="sec-head"><span class="sec-num">1.3</span><h2>A dataset is a matrix</h2></div>
+  <p>Drop the column headings from a table of data and what's left is a matrix. The convention in data science: <strong>each row is one observation</strong> (a customer, a patient, a house) and <strong>each column is one feature</strong> (age, income, …). A dataset of <i class="v">n</i> observations and <i class="v">p</i> features is an <i class="v">n</i> × <i class="v">p</i> data matrix, usually called <i class="v">X</i>.</p>
+  <div class="math"><span class="mono small muted">age · income · visits · purchases</span><span style="width:100%"></span><span class="mx-name">X</span><span class="op">=</span><span class="mx" data-m="25 42 14 3; 31 55 20 5; 28 48 9 2; 40 70 31 8"></span><span class="lbl2">4 customers × 4 features: a 4 × 4 data matrix</span></div>
+  <div class="cell" data-label="rows are observations, columns are features"><pre class="py">import numpy as np
+
+features = ["age", "income (k$)", "website visits", "purchases"]
+X = np.array([[25, 42, 14, 3],
+              [31, 55, 20, 5],
+              [28, 48,  9, 2],
+              [40, 70, 31, 8]])
+print(X.shape)           # (observations, features)
+print(X[1])              # one customer  = one row
+print(X[:, 1])           # one feature   = one column
+print(X.mean(axis=0))    # the average of every feature, all at once</pre>
+  <pre class="o">(4, 4)
+[31 55 20  5]
+[42 55 48 70]
+[31.   53.75 18.5   4.5 ]</pre></div>
+  <p>Images work the same way. A computer doesn't "see" a face: it stores a grid of <strong>pixel intensities</strong>, one number per pixel (0 = black, 255 = white in an 8-bit greyscale image). Image processing is arithmetic on that matrix.</p>
+  <div class="lab" id="lab-pix">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">An image is a matrix</span></div>
+    <div class="lab-body">
+      <p class="hint">A 10 × 10 greyscale image. Hover a pixel to see its entry. Then apply an operation: each one is plain matrix algebra from later in this chapter.</p>
+      <div class="pix" id="pix"></div>
+      <div class="row" style="justify-content:center"><span class="stat"><span class="k2">pixel</span><span class="v" id="pix-at">hover a pixel</span></span></div>
+      <div class="row" style="justify-content:center">
+        <button class="btn on" data-op="orig" type="button">original A</button>
+        <button class="btn" data-op="neg" type="button">negative: 255 − A</button>
+        <button class="btn" data-op="dark" type="button">darker: ½A</button>
+        <button class="btn" data-op="T" type="button">transpose: Aᵀ</button>
+        <button class="btn" data-op="J" type="button">mirror: AJ</button>
+        <label class="sl" style="flex:0 0 auto"><input type="checkbox" id="pix-num"> show numbers</label>
+      </div>
+      <div class="explain" id="pix-why"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-notation">
+  <div class="sec-head"><span class="sec-num">1.4</span><h2>Matrix notation</h2></div>
+  <p>A matrix is written with a bold or capital letter, and its entries with the matching small letter and two subscripts: <i class="v">a</i><sub><i class="v">ij</i></sub> is the entry in <strong>row <i class="v">i</i></strong>, <strong>column <i class="v">j</i></strong> — always row first.</p>
+  <div class="math"><span class="mx-name">A</span><span class="op">=</span><span class="mx" data-m="a₁₁ a₁₂ ⋯ a₁ₙ; a₂₁ a₂₂ ⋯ a₂ₙ; ⋮ ⋮ ⋱ ⋮; aₘ₁ aₘ₂ ⋯ aₘₙ"></span><span class="op">=</span><span class="mono">[a<sub>ij</sub>]<sub>m×n</sub></span></div>
+  <p>The <strong>size</strong> (or dimension) of <i class="v">A</i> is <i class="v">m</i> × <i class="v">n</i>, read "<i class="v">m</i> by <i class="v">n</i>": number of rows, then number of columns. You'll also see the entry written as <span class="mono">(A)<sub>ij</sub></span> or <span class="mono">A[i, j]</span>.</p>
+  <div class="math"><span class="mx-name">A</span><span class="op">=</span><span class="mx" data-m="2 -3 5; 7 0 1" data-hl="e1,2"></span><span class="lbl2">size 2 × 3 · a₁₁ = 2, a₁₂ = −3, a₂₁ = 7, a₂₂ = 0 · the highlighted entry is a₂₃ = 1</span></div>
+  <div class="cell" data-label="NumPy counts from 0, maths counts from 1"><pre class="py">import numpy as np
+
+A = np.array([[2, -3, 5],
+              [7,  0, 1]])
+print("size:", A.shape)          # (m, n) = (rows, columns)
+print("a11 =", A[0, 0])          # Python counts from 0 ...
+print("a23 =", A[1, 2])          # ... so a_ij is A[i-1, j-1]</pre>
+  <pre class="o">size: (2, 3)
+a11 = 2
+a23 = 1</pre></div>
+  <div class="note trap"><div class="lbl">Off by one</div><p>In maths the top-left entry is <i class="v">a</i><sub>11</sub>. In NumPy it's <code>A[0, 0]</code>. Every time you translate a formula into code, subtract 1 from each index.</p></div>
+  <div class="lab" id="lab-entry">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Find the entry</span></div>
+    <div class="lab-body">
+      <p class="hint">Click the entry that is asked for. Row first, then column.</p>
+      <div class="row"><span class="stat"><span class="k2">find</span><span class="v" id="en-ask"></span></span><span class="stat"><span class="k2">size of this matrix</span><span class="v" id="en-size"></span></span><span class="stat"><span class="k2">score</span><span class="v" id="en-score">0 / 0</span></span></div>
+      <div class="work" id="en-m" style="text-align:center;font-size:1.15rem"></div>
+      <div class="msg" id="en-fb">Click an entry.</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-equal">
+  <div class="sec-head"><span class="sec-num">1.5</span><h2>Equal matrices</h2></div>
+  <p>Two matrices are <strong>equal</strong> when they have the <strong>same size</strong> and every pair of corresponding entries is equal: <i class="v">A</i> = <i class="v">B</i> means <i class="v">a</i><sub><i class="v">ij</i></sub> = <i class="v">b</i><sub><i class="v">ij</i></sub> for all <i class="v">i</i> and <i class="v">j</i>. A 2 × 2 matrix is never equal to a 2 × 3 one, even if the extra column is all zeros.</p>
+  <div class="cell" data-label="same size and same entries"><pre class="py">import numpy as np
+
+A = np.array([[2, -2], [1, 0]])
+B = np.array([[2, -2], [1, 0]])
+C = np.array([[2, -2, 0], [1, 0, 0]])
+print(np.array_equal(A, B))   # same size, same entries -> True
+print(np.array_equal(A, C))   # different sizes -> never equal
+print(A == B)                 # == compares entry by entry</pre>
+  <pre class="o">True
+False
+[[ True  True]
+ [ True  True]]</pre></div>
+  <div class="note key"><div class="lbl">Equal matrices give equations</div><p>Because equality means "every entry matches", one matrix equation is really a bundle of ordinary equations. If <span class="mx" data-m="a+b 3; 2 c"></span> = <span class="mx" data-m="5 3; 2 -1"></span>, then <i class="v">a</i> + <i class="v">b</i> = 5 and <i class="v">c</i> = −1.</p></div>
+</section>
+
+<section class="section" id="s-special">
+  <div class="sec-head"><span class="sec-num">1.6</span><h2>Special types of matrices</h2></div>
+  <p>Some shapes and patterns come up so often that they have names. The <strong>main diagonal</strong> of a square matrix is the entries <i class="v">a</i><sub>11</sub>, <i class="v">a</i><sub>22</sub>, …, <i class="v">a</i><sub><i class="v">nn</i></sub> running from top-left to bottom-right.</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>name</th><th>what it means</th><th>example</th></tr>
+    <tr><td><strong>row matrix</strong> (row vector)</td><td>only one row: 1 × <i class="v">n</i></td><td><span class="mx" data-m="3 2 1 -4"></span></td></tr>
+    <tr><td><strong>column matrix</strong> (column vector)</td><td>only one column: <i class="v">m</i> × 1</td><td><span class="mx" data-m="2; 7; -1"></span></td></tr>
+    <tr><td><strong>square</strong></td><td>as many rows as columns: <i class="v">n</i> × <i class="v">n</i></td><td><span class="mx" data-m="3 5; -2 6"></span></td></tr>
+    <tr><td><strong>diagonal</strong></td><td>square, and every entry <em>off</em> the main diagonal is 0</td><td><span class="mx" data-m="3 0 0; 0 -2 0; 0 0 5" data-hl="d"></span></td></tr>
+    <tr><td><strong>upper triangular</strong></td><td>square, every entry <em>below</em> the main diagonal is 0</td><td><span class="mx" data-m="2 5 3; 0 4 6; 0 0 7" data-hl="l"></span></td></tr>
+    <tr><td><strong>lower triangular</strong></td><td>square, every entry <em>above</em> the main diagonal is 0</td><td><span class="mx" data-m="2 0 0; 5 4 0; 1 6 3" data-hl="u"></span></td></tr>
+    <tr><td><strong>identity</strong> <i class="v">I</i><sub><i class="v">n</i></sub></td><td>diagonal with every diagonal entry 1</td><td><span class="mx" data-m="1 0 0; 0 1 0; 0 0 1" data-hl="d"></span></td></tr>
+    <tr><td><strong>zero matrix</strong> 0</td><td>every entry 0 (any size)</td><td><span class="mx" data-m="0 0 0; 0 0 0"></span></td></tr>
+  </table></div>
+  <p>The names overlap: a diagonal matrix is both upper and lower triangular, and the identity is diagonal. The identity matrix plays the role of the number 1 (multiplying by it changes nothing) and the zero matrix plays the role of 0.</p>
+  <div class="cell" data-label="building special matrices in NumPy"><pre class="py">import numpy as np
+
+print(np.zeros((2, 3), dtype=int))       # zero matrix
+print(np.eye(3, dtype=int))              # identity I3
+print(np.diag([3, -2, 5]))               # diagonal matrix
+M = np.arange(1, 10).reshape(3, 3)
+print(np.triu(M))                        # keep the upper triangle
+print(np.tril(M))                        # keep the lower triangle</pre>
+  <pre class="o">[[0 0 0]
+ [0 0 0]]
+[[1 0 0]
+ [0 1 0]
+ [0 0 1]]
+[[ 3  0  0]
+ [ 0 -2  0]
+ [ 0  0  5]]
+[[1 2 3]
+ [0 5 6]
+ [0 0 9]]
+[[1 0 0]
+ [4 5 0]
+ [7 8 9]]</pre></div>
+  <div class="lab" id="lab-types">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Name that matrix</span></div>
+    <div class="lab-body">
+      <p class="hint">Select <strong>every</strong> name that fits (there's often more than one), then check.</p>
+      <div class="work" id="ty-m" style="text-align:center;font-size:1.15rem"></div>
+      <div class="choices types" id="ty-opts"></div>
+      <div class="row"><button class="btn primary" id="ty-check" type="button">check</button><button class="btn" id="ty-next" type="button">next matrix ▸</button><span class="stat"><span class="k2">score</span><span class="v" id="ty-score">0 / 0</span></span></div>
+      <div class="msg" id="ty-fb">Pick the names, then press check.</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-add">
+  <div class="sec-head"><span class="sec-num">1.7</span><h2>Addition, subtraction and scalar multiplication</h2></div>
+  <p>If <i class="v">A</i> and <i class="v">B</i> have the <strong>same size</strong>, <i class="v">A</i> + <i class="v">B</i> adds corresponding entries and <i class="v">A</i> − <i class="v">B</i> subtracts them: <span class="mono">(A ± B)<sub>ij</sub> = a<sub>ij</sub> ± b<sub>ij</sub></span>. Matrices of different sizes <strong>cannot</strong> be added or subtracted.</p>
+  <p>A <strong>scalar multiple</strong> <i class="v">c</i><i class="v">A</i> multiplies every entry by the number <i class="v">c</i>: <span class="mono">(cA)<sub>ij</sub> = c·a<sub>ij</sub></span>. It works for any size.</p>
+  <div class="math"><span class="mx" data-m="1 2 3; 0 -1 4"></span><span class="op">+</span><span class="mx" data-m="5 0 -2; 3 3 1"></span><span class="op">=</span><span class="mx" data-m="6 2 1; 3 2 5"></span><span style="width:2rem"></span><span class="op">3</span><span class="mx" data-m="1 2 3; 0 -1 4"></span><span class="op">=</span><span class="mx" data-m="3 6 9; 0 -3 12"></span></div>
+  <div class="cell" data-label="entry by entry"><pre class="py">import numpy as np
+
+A = np.array([[1, 2, 3], [0, -1, 4]])
+B = np.array([[5, 0, -2], [3, 3, 1]])
+print(A + B)
+print(A - B)
+print(3 * A)</pre>
+  <pre class="o">[[6 2 1]
+ [3 2 5]]
+[[-4  2  5]
+ [-3 -4  3]]
+[[ 3  6  9]
+ [ 0 -3 12]]</pre></div>
+  <div class="cell" data-label="a 2x3 plus a 2x2 is undefined"><pre class="py">C = np.array([[1, 2], [3, 4]])
+A + C</pre>
+  <pre class="o err">ValueError: operands could not be broadcast together with shapes (2,3) (2,2) </pre></div>
+  <div class="note trap"><div class="lbl">NumPy is more forgiving than maths</div><p>NumPy <strong>broadcasts</strong>: when shapes don't match but one of them can be stretched, it silently repeats it. In maths, adding a 2 × 3 matrix and a 1 × 3 row is undefined. In NumPy it adds the row to every row. That's useful (centring data is <code>X - X.mean(axis=0)</code>), but it means a shape mistake doesn't always raise an error. Check <code>.shape</code> when results look odd.</p></div>
+  <div class="cell" data-label="broadcasting: maths says undefined, NumPy says fine"><pre class="py">r = np.array([10, 20, 30])     # a 1x3 row
+A + r                          # r is added to every row of A</pre>
+  <pre class="o" data-out="expr">array([[11, 22, 33],
+       [10, 19, 34]])</pre></div>
+  <h3>The rules</h3>
+  <p>For matrices <i class="v">A</i>, <i class="v">B</i>, <i class="v">C</i> of the same size and scalars <i class="v">r</i>, <i class="v">s</i>, these work exactly as they do for numbers:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>rule</th><th>name</th></tr>
+    <tr><td class="mono">A + B = B + A</td><td>commutative law for addition</td></tr>
+    <tr><td class="mono">A + (B + C) = (A + B) + C</td><td>associative law for addition</td></tr>
+    <tr><td class="mono">A + 0 = A</td><td>the zero matrix adds nothing</td></tr>
+    <tr><td class="mono">r(A + B) = rA + rB</td><td>distributive (over matrices)</td></tr>
+    <tr><td class="mono">(r + s)A = rA + sA</td><td>distributive (over scalars)</td></tr>
+    <tr><td class="mono">r(sA) = (rs)A</td><td>associative for scalars</td></tr>
+  </table></div>
+  <div class="cell" data-label="checking three of the rules"><pre class="py">r, s = 2, -3
+print(np.array_equal(A + B, B + A))
+print(np.array_equal(r * (A + B), r * A + r * B))
+print(np.array_equal((r + s) * A, r * A + s * A))</pre>
+  <pre class="o">True
+True
+True</pre></div>
+</section>
+
+<section class="section" id="s-mul">
+  <div class="sec-head"><span class="sec-num">1.8</span><h2>Matrix multiplication</h2></div>
+  <p>Multiplying matrices is <strong>not</strong> entry by entry. If <i class="v">A</i> is <i class="v">m</i> × <i class="v">r</i> and <i class="v">B</i> is <i class="v">r</i> × <i class="v">n</i>, the product <i class="v">AB</i> is the <i class="v">m</i> × <i class="v">n</i> matrix whose entry in row <i class="v">i</i>, column <i class="v">j</i> is found by taking <strong>row <i class="v">i</i> of <i class="v">A</i></strong> and <strong>column <i class="v">j</i> of <i class="v">B</i></strong>, multiplying matching entries and adding up:</p>
+  <span class="formula">(AB)<sub>ij</sub> = a<sub>i1</sub>b<sub>1j</sub> + a<sub>i2</sub>b<sub>2j</sub> + … + a<sub>ir</sub>b<sub>rj</sub></span>
+  <h3>Is the product defined? Check the inside numbers</h3>
+  <p>Write the sizes side by side. The product exists only if the <strong>inside</strong> numbers match (columns of the first = rows of the second); the <strong>outside</strong> numbers give the size of the answer.</p>
+  <div class="math"><span class="mono">A<sub>(2×<b style="color:var(--coral)">3</b>)</sub> · B<sub>(<b style="color:var(--coral)">3</b>×4)</sub> = (AB)<sub>(2×4)</sub></span><span style="width:2rem"></span><span class="mono">B<sub>(3×<b style="color:var(--coral)">4</b>)</sub> · A<sub>(<b style="color:var(--coral)">2</b>×3)</sub> → 4 ≠ 2, undefined</span></div>
+  <div class="lab" id="lab-mul">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Row times column, one entry at a time</span></div>
+    <div class="lab-body">
+      <p class="hint">Click any entry of <i class="v">AB</i> to see which row and column make it. Try the different shapes: a row times a column gives a single number (a <strong>dot product</strong>); a column times a row gives a whole matrix.</p>
+      <div class="row" id="mu-shapes"></div>
+      <div class="math" id="mu-show"></div>
+      <div class="explain" id="mu-why">Click an entry of AB.</div>
+      <div class="row"><button class="btn" id="mu-new" type="button">🎲 new numbers</button></div>
+    </div>
+  </div>
+  <div class="cell" data-label="@ is matrix multiplication"><pre class="py">import numpy as np
+
+A = np.array([[1, 3, -1],
+              [2, 0,  4]])          # 2x3
+B = np.array([[ 2, 1, 0,  3],
+              [-1, 4, 2,  1],
+              [ 0, 5, 1, -2]])      # 3x4
+print(A @ B)                        # 2x4
+print(A[1] @ B[:, 2])               # row 2 of A . column 3 of B = entry (2,3)</pre>
+  <pre class="o">[[-1  8  5  8]
+ [ 4 22  4 -2]]
+4</pre></div>
+  <div class="cell" data-label="the other order: inside numbers 4 and 2 don't match"><pre class="py">B @ A</pre>
+  <pre class="o err">ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)-&gt;(n?,m?) (size 2 is different from 4)</pre></div>
+  <div class="note trap"><div class="lbl">* is not matrix multiplication</div><p>In NumPy <code>A * B</code> multiplies <strong>entry by entry</strong> (the "Hadamard product"). The matrix product is <code>A @ B</code> (or <code>np.matmul</code>, <code>np.dot</code>). Mixing them up is one of the most common bugs in numerical code, because both often run without an error.</p></div>
+  <div class="cell" data-label="* versus @"><pre class="py">P = np.array([[1, 2], [3, 4]])
+Q = np.array([[0, 1], [1, 0]])
+print(P * Q)     # entry by entry
+print(P @ Q)     # matrix product: swaps P's columns</pre>
+  <pre class="o">[[0 2]
+ [3 0]]
+[[2 1]
+ [4 3]]</pre></div>
+  <h3>Why data scientists care</h3>
+  <p>A linear model gives each feature a weight and adds up. For one row that's a dot product; for the whole dataset it's a single matrix–vector product, <span class="mono">ŷ = Xw</span>, with one prediction per row:</p>
+  <div class="cell" data-label="every prediction in one product"><pre class="py">import numpy as np
+
+# 4 houses: size (100 m2), rooms, age (decades)
+X = np.array([[1.2, 3, 2.0],
+              [0.8, 2, 0.5],
+              [2.0, 5, 3.5],
+              [1.5, 4, 1.0]])
+w = np.array([50, 10, -4])     # weights a model has learned (price in k$)
+X @ w                          # (4x3)(3,) -> one prediction per house</pre>
+  <pre class="o" data-out="expr">array([ 82.,  58., 136., 111.])</pre></div>
+  <div class="lab" id="lab-size">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Will it multiply?</span></div>
+    <div class="lab-body">
+      <p class="hint">For each pair of sizes, pick the size of the product, or "undefined".</p>
+      <div class="row"><span class="stat"><span class="k2">A is</span><span class="v" id="sz-a"></span></span><span class="stat"><span class="k2">B is</span><span class="v" id="sz-b"></span></span><span class="stat"><span class="k2">score</span><span class="v" id="sz-score">0 / 0</span></span></div>
+      <p class="small"><strong>AB</strong> is …</p><div class="choices" id="sz-ab"></div>
+      <p class="small"><strong>BA</strong> is …</p><div class="choices" id="sz-ba"></div>
+      <div class="msg" id="sz-fb">Answer both.</div>
+      <div class="row"><button class="btn" id="sz-next" type="button">next pair ▸</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-mulprop">
+  <div class="sec-head"><span class="sec-num">1.9</span><h2>Rules of matrix multiplication (and the ones that break)</h2></div>
+  <p>Assuming the sizes fit, these rules hold for matrices <i class="v">A</i>, <i class="v">B</i>, <i class="v">C</i> and a scalar <i class="v">r</i>:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>rule</th><th>name</th></tr>
+    <tr><td class="mono">A(BC) = (AB)C</td><td>associative law</td></tr>
+    <tr><td class="mono">A(B + C) = AB + AC</td><td>left distributive law</td></tr>
+    <tr><td class="mono">(B + C)A = BA + CA</td><td>right distributive law</td></tr>
+    <tr><td class="mono">r(BC) = (rB)C = B(rC)</td><td>scalars can move anywhere</td></tr>
+    <tr><td class="mono">I<sub>m</sub>A = A = AI<sub>n</sub></td><td>the identity changes nothing (A is m × n)</td></tr>
+  </table></div>
+  <p>Three habits from ordinary numbers <strong>do not</strong> carry over:</p>
+  <ol>
+    <li><strong>Order matters.</strong> In general <i class="v">AB</i> ≠ <i class="v">BA</i>. Even when both products exist and have the same size, they're usually different.</li>
+    <li><strong>No cancelling.</strong> <i class="v">AB</i> = <i class="v">AC</i> does not mean <i class="v">B</i> = <i class="v">C</i>.</li>
+    <li><strong>Zero products.</strong> <i class="v">AB</i> = 0 does not mean <i class="v">A</i> = 0 or <i class="v">B</i> = 0.</li>
+  </ol>
+  <div class="cell" data-label="1 · order matters"><pre class="py">import numpy as np
+
+A = np.array([[-1, 0], [2, 3]])
+B = np.array([[1, 2], [3, 0]])
+print(A @ B)
+print(B @ A)</pre>
+  <pre class="o">[[-1 -2]
+ [11  4]]
+[[ 3  6]
+ [-3  0]]</pre></div>
+  <div class="cell" data-label="2 · AB = AC, yet B ≠ C"><pre class="py">A = np.array([[0, 1], [0, 2]])
+B = np.array([[1, 1], [3, 4]])
+C = np.array([[2, 5], [3, 4]])
+print(A @ B)
+print(A @ C)</pre>
+  <pre class="o">[[3 4]
+ [6 8]]
+[[3 4]
+ [6 8]]</pre></div>
+  <div class="cell" data-label="3 · two nonzero matrices whose product is zero"><pre class="py">A = np.array([[0, 1], [0, 2]])
+D = np.array([[3, 7], [0, 0]])
+A @ D</pre>
+  <pre class="o" data-out="expr">array([[0, 0],
+       [0, 0]])</pre></div>
+  <div class="note key"><div class="lbl">So expand carefully</div><p>Because order matters, (<i class="v">A</i> + <i class="v">B</i>)² = (<i class="v">A</i> + <i class="v">B</i>)(<i class="v">A</i> + <i class="v">B</i>) = <i class="v">A</i>² + <i class="v">AB</i> + <i class="v">BA</i> + <i class="v">B</i>². You can't merge <i class="v">AB</i> + <i class="v">BA</i> into 2<i class="v">AB</i> unless you know the two matrices commute. Chapter 2 practises simplifying expressions like this.</p></div>
+  <div class="lab" id="lab-ids">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Always, or just sometimes?</span></div>
+    <div class="lab-body">
+      <p class="hint">Random 2 × 2 integer matrices <i class="v">A</i>, <i class="v">B</i>, <i class="v">C</i>. Each line computes both sides. A rule that's really true holds for <em>every</em> roll; a false one usually fails. Roll a few times.</p>
+      <div class="math" id="id-abc"></div>
+      <div class="table-wrap"><table class="idtab" id="id-tab"></table></div>
+      <div class="row"><button class="btn primary" id="id-roll" type="button">🎲 roll new matrices</button><span class="stat"><span class="k2">rolls</span><span class="v" id="id-n">1</span></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-transpose">
+  <div class="sec-head"><span class="sec-num">1.10</span><h2>The transpose</h2></div>
+  <p>The <strong>transpose</strong> of an <i class="v">m</i> × <i class="v">n</i> matrix <i class="v">A</i>, written <i class="v">A</i><sup>T</sup>, is the <i class="v">n</i> × <i class="v">m</i> matrix you get by turning rows into columns: the first row of <i class="v">A</i> becomes the first column of <i class="v">A</i><sup>T</sup>, and so on. Entry by entry, <span class="mono">(Aᵀ)<sub>ij</sub> = a<sub>ji</sub></span>. It's a flip over the main diagonal.</p>
+  <div class="math"><span class="mx-name">A</span><span class="op">=</span><span class="mx" data-m="4 6; 7 9; 2 5" data-hl="r0"></span><span style="width:1.5rem"></span><span class="mx-name">A</span><sup>T</sup><span class="op">=</span><span class="mx" data-m="4 7 2; 6 9 5" data-hl="c0"></span><span class="lbl2">3 × 2 becomes 2 × 3: row 1 of A is column 1 of Aᵀ</span></div>
+  <p>Rules for the transpose:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><td class="mono">(Aᵀ)ᵀ = A</td><td>flipping twice gets you back</td></tr>
+    <tr><td class="mono">(A + B)ᵀ = Aᵀ + Bᵀ</td><td></td></tr>
+    <tr><td class="mono">(rA)ᵀ = rAᵀ</td><td></td></tr>
+    <tr><td class="mono">(AB)ᵀ = BᵀAᵀ</td><td><strong>the order reverses</strong></td></tr>
+    <tr><td class="mono">(ABC)ᵀ = CᵀBᵀAᵀ</td><td>and keeps reversing for longer products</td></tr>
+  </table></div>
+  <div class="cell" data-label=".T is the transpose"><pre class="py">import numpy as np
+
+A = np.array([[4, 6], [7, 9], [2, 5]])
+print(A.T)                                   # 3x2 becomes 2x3
+B = np.array([[1, 2], [3, 4]])
+C = np.array([[0, 1], [5, -2]])
+print(np.array_equal((B @ C).T, C.T @ B.T))  # (BC)^T = C^T B^T
+print(np.array_equal((B @ C).T, B.T @ C.T))  # the "obvious" order is wrong</pre>
+  <pre class="o">[[4 7 2]
+ [6 9 5]]
+True
+False</pre></div>
+  <div class="note ok"><div class="lbl">Dot products with a transpose</div><p>Treat vectors as columns. Then <span class="mono">xᵀy</span> is a 1 × 1 matrix: the dot product <span class="mono">x₁y₁ + … + xₙyₙ</span>, and <span class="mono">xᵀx</span> is the sum of squares (the squared length). <span class="mono">XᵀX</span> for a data matrix collects the dot products of every pair of features; it's at the heart of linear regression.</p></div>
+  <div class="cell" data-label="x^T y and X^T X"><pre class="py">x = np.array([1, 2, 3])
+y = np.array([4, 0, -1])
+print(x @ y)          # x^T y = 4 + 0 - 3
+print(x @ x)          # x^T x = 1 + 4 + 9
+X = np.array([[1, 2], [3, 4], [5, 6]])
+print(X.T @ X)        # 2x2: feature-by-feature dot products</pre>
+  <pre class="o">1
+14
+[[35 44]
+ [44 56]]</pre></div>
+</section>
+
+<section class="section" id="s-power">
+  <div class="sec-head"><span class="sec-num">1.11</span><h2>Powers of a matrix</h2></div>
+  <p>For a <strong>square</strong> matrix <i class="v">A</i> and a positive integer <i class="v">k</i>, <i class="v">A</i><sup><i class="v">k</i></sup> = <i class="v">A</i><i class="v">A</i>⋯<i class="v">A</i> (<i class="v">k</i> factors). Only square matrices have powers, since <i class="v">AA</i> needs the inside numbers to match. By definition <i class="v">A</i><sup>0</sup> = <i class="v">I</i>. For non-negative integers <i class="v">r</i>, <i class="v">s</i>:</p>
+  <span class="formula">A^r A^s = A^(r+s)        (A^r)^s = A^(rs)        A^0 = I</span>
+  <div class="cell" data-label="matrix_power"><pre class="py">import numpy as np
+
+A = np.array([[1, 1], [1, 0]])
+print(np.linalg.matrix_power(A, 2))
+print(np.linalg.matrix_power(A, 10))   # Fibonacci numbers appear!
+print(np.linalg.matrix_power(A, 0))    # A^0 = I</pre>
+  <pre class="o">[[2 1]
+ [1 1]]
+[[89 55]
+ [55 34]]
+[[1 0]
+ [0 1]]</pre></div>
+  <div class="note trap"><div class="lbl">A ** 2 is not A²</div><p>In NumPy, <code>A ** 2</code> squares every entry. The matrix square is <code>A @ A</code> or <code>np.linalg.matrix_power(A, 2)</code>.</p></div>
+  <div class="cell" data-label="entry-wise square vs matrix square"><pre class="py">B = np.array([[1, 2], [3, 4]])
+print(B ** 2)      # every entry squared
+print(B @ B)       # the matrix B^2</pre>
+  <pre class="o">[[ 1  4]
+ [ 9 16]]
+[[ 7 10]
+ [15 22]]</pre></div>
+  <p><strong>Diagonal matrices are easy</strong>: to raise a diagonal matrix to a power, raise each diagonal entry to that power. <i class="v">D</i> = diag(<i class="v">d</i><sub>1</sub>, …, <i class="v">d</i><sub><i class="v">n</i></sub>) gives <i class="v">D</i><sup><i class="v">k</i></sup> = diag(<i class="v">d</i><sub>1</sub><sup><i class="v">k</i></sup>, …, <i class="v">d</i><sub><i class="v">n</i></sub><sup><i class="v">k</i></sup>). This is why later in the subject we try hard to turn matrices into diagonal ones (diagonalisation).</p>
+  <div class="cell" data-label="powers of a diagonal matrix"><pre class="py">D = np.diag([2, -1, 3])
+np.linalg.matrix_power(D, 3)     # just cube the diagonal</pre>
+  <pre class="o" data-out="expr">array([[ 8,  0,  0],
+       [ 0, -1,  0],
+       [ 0,  0, 27]])</pre></div>
+</section>
+
+<section class="section" id="s-sym">
+  <div class="sec-head"><span class="sec-num">1.12</span><h2>Symmetric and skew-symmetric matrices</h2></div>
+  <p>A square matrix <i class="v">A</i> is <strong>symmetric</strong> if <i class="v">A</i> = <i class="v">A</i><sup>T</sup>: the entries mirror each other across the main diagonal (<i class="v">a</i><sub><i class="v">ij</i></sub> = <i class="v">a</i><sub><i class="v">ji</i></sub>). It is <strong>skew-symmetric</strong> if <i class="v">A</i><sup>T</sup> = −<i class="v">A</i> (<i class="v">a</i><sub><i class="v">ij</i></sub> = −<i class="v">a</i><sub><i class="v">ji</i></sub>). On the diagonal that forces <i class="v">a</i><sub><i class="v">ii</i></sub> = −<i class="v">a</i><sub><i class="v">ii</i></sub>, so a skew-symmetric matrix has <strong>zeros on its diagonal</strong>.</p>
+  <div class="math"><span class="mx-name">S</span><span class="op">=</span><span class="mx" data-m="2 -1 -3; -1 4 0; -3 0 5"></span><span class="op small">= Sᵀ</span><span style="width:2rem"></span><span class="mx-name">K</span><span class="op">=</span><span class="mx" data-m="0 -1 2; 1 0 -4; -2 4 0" data-hl="d"></span><span class="op small">Kᵀ = −K</span></div>
+  <div class="cell" data-label="checking both"><pre class="py">import numpy as np
+
+S = np.array([[2, -1, -3], [-1, 4, 0], [-3, 0, 5]])
+K = np.array([[0, -1, 2], [1, 0, -4], [-2, 4, 0]])
+print(np.array_equal(S, S.T))      # symmetric
+print(np.array_equal(K.T, -K))     # skew-symmetric</pre>
+  <pre class="o">True
+True</pre></div>
+  <p>Any square matrix splits into a symmetric part plus a skew-symmetric part: <span class="mono">A = ½(A + Aᵀ) + ½(A − Aᵀ)</span>.</p>
+  <div class="cell" data-label="symmetric part + skew part"><pre class="py">A = np.array([[1, 4], [-2, 3]])
+sym = (A + A.T) / 2
+skew = (A - A.T) / 2
+print(sym)
+print(skew)
+print(sym + skew)</pre>
+  <pre class="o">[[1. 1.]
+ [1. 3.]]
+[[ 0.  3.]
+ [-3.  0.]]
+[[ 1.  4.]
+ [-2.  3.]]</pre></div>
+  <div class="note ok"><div class="lbl">In data science</div><p>The covariance and correlation matrices of a dataset are always symmetric (the covariance of age with income is the covariance of income with age), and so is any <span class="mono">XᵀX</span>. Symmetric matrices have especially nice properties, which PCA relies on.</p></div>
+  <div class="cell" data-label="a covariance matrix is symmetric"><pre class="py">X = np.array([[25, 42, 3], [31, 55, 5], [28, 48, 2], [40, 70, 8]])
+C = np.cov(X, rowvar=False)        # features are columns
+print(C.round(1))
+print(np.allclose(C, C.T))</pre>
+  <pre class="o">[[ 42.   78.   16. ]
+ [ 78.  145.6  29.8]
+ [ 16.   29.8   7. ]]
+True</pre></div>
+</section>
+
+<section class="section" id="s-trace">
+  <div class="sec-head"><span class="sec-num">1.13</span><h2>The trace</h2></div>
+  <p>The <strong>trace</strong> of a square matrix, tr(<i class="v">A</i>), is the sum of the entries on its main diagonal: <span class="mono">tr(A) = a₁₁ + a₂₂ + … + aₙₙ</span>. It's undefined for a non-square matrix.</p>
+  <div class="math"><span class="mx-name">A</span><span class="op">=</span><span class="mx" data-m="3 1 0; -2 5 4; 6 0 -1" data-hl="d"></span><span class="op">tr(A) = 3 + 5 + (−1) = 7</span></div>
+  <div class="table-wrap"><table class="t">
+    <tr><td class="mono">tr(A + B) = tr(A) + tr(B)</td></tr>
+    <tr><td class="mono">tr(cA) = c·tr(A)</td></tr>
+    <tr><td class="mono">tr(Aᵀ) = tr(A)</td></tr>
+    <tr><td class="mono">tr(AB) = tr(BA)   <span class="muted">— even though AB ≠ BA in general</span></td></tr>
+  </table></div>
+  <div class="cell" data-label="np.trace"><pre class="py">import numpy as np
+
+A = np.array([[3, 1, 0], [-2, 5, 4], [6, 0, -1]])
+B = np.array([[1, 0, 2], [0, 3, -1], [4, 1, 1]])
+print(np.trace(A))
+print(np.trace(A @ B), np.trace(B @ A))          # equal, although AB != BA
+print(np.trace(A + B), np.trace(A) + np.trace(B))
+print(np.trace(A.T), np.trace(A))</pre>
+  <pre class="o">7
+33 33
+12 12
+7 7</pre></div>
+  <div class="note ok"><div class="lbl">Where it appears</div><p>The trace of a covariance matrix is the total variance of the data; PCA reports what fraction of it each component keeps. The trace also equals the sum of a matrix's eigenvalues, which you'll meet later.</p></div>
+</section>
+
+<section class="section" id="s-use">
+  <div class="sec-head"><span class="sec-num">1.14</span><h2>Matrices that move pictures</h2></div>
+  <p>A 2 × 2 matrix can move every point of the plane: treat a point as a column vector <span class="mx" data-m="x; y"></span> and multiply. Reflections, rotations, stretches and shears are all matrices, which is how graphics software, games and photo editors transform images. The same idea is used in robotics (moving joints), medical imaging (CT and MRI reconstruction), physics and engineering (circuits, optics, structures), and cryptography (chapter 2).</p>
+  <div class="lab" id="lab-tf">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Transform a shape with a matrix</span></div>
+    <div class="lab-body">
+      <p class="hint">Every corner <span class="mono">p</span> of the grey shape is replaced by <span class="mono">Ap</span>. Pick a preset or type your own numbers.</p>
+      <div class="row" id="tf-presets"></div>
+      <div class="stage"><span class="mx-name">A</span> = <span id="tf-in"></span><span class="small muted" id="tf-note"></span></div>
+      <svg class="plot" id="tf-svg" viewBox="0 0 360 360" role="img" aria-label="shape before and after the transformation"></svg>
+    </div>
+  </div>
+  <div class="note plain"><div class="lbl">The columns tell you everything</div><p>Look at where the two unit arrows go: the first column of <i class="v">A</i> is where (1, 0) lands, the second column is where (0, 1) lands. Reflection in the vertical axis, <span class="mx" data-m="-1 0; 0 1"></span>, sends (1, 0) to (−1, 0) and leaves (0, 1) alone.</p></div>
+</section>
+
+<section class="section" id="s-quiz">
+  <div class="sec-head"><span class="sec-num">1.15</span><h2>Check yourself</h2></div>
+  <div class="quiz" data-id="l1">
+    <div class="quiz-top"><h3>Chapter 1 quiz</h3><span class="quiz-score"></span></div>
+    <div class="q" data-a="1"><div class="q-text">A dataset has 200 customers and 5 features, one customer per row. What size is its data matrix?</div>
+      <div class="q-opts"><button class="q-opt">5 × 200</button><button class="q-opt">200 × 5</button><button class="q-opt">1000 × 1</button><button class="q-opt">200 × 200</button></div>
+      <div class="q-fb">Size is rows × columns. One row per observation gives 200 rows, one column per feature gives 5.</div></div>
+    <div class="q" data-a="3"><div class="q-text">In <span class="mx" data-m="4 -1 7; 0 3 2"></span>, what is <i class="v">a</i><sub>23</sub>?</div>
+      <div class="q-opts"><button class="q-opt">7</button><button class="q-opt">3</button><button class="q-opt">−1</button><button class="q-opt">2</button></div>
+      <div class="q-fb">Row 2, column 3: the last entry of the second row. (7 would be <i class="v">a</i><sub>13</sub>.)</div></div>
+    <div class="q" data-a="2"><div class="q-text"><i class="v">A</i> is 3 × 2 and <i class="v">B</i> is 2 × 5. What is <i class="v">AB</i>?</div>
+      <div class="q-opts"><button class="q-opt">undefined</button><button class="q-opt">2 × 2</button><button class="q-opt">3 × 5</button><button class="q-opt">5 × 3</button></div>
+      <div class="q-fb">Inside numbers 2 and 2 match, so it's defined; the outside numbers give 3 × 5. (<i class="v">BA</i> would be undefined: 5 ≠ 3.)</div></div>
+    <div class="q" data-a="0"><div class="q-text">Which of these is true for <em>all</em> matrices where the products are defined?</div>
+      <div class="q-opts"><button class="q-opt">(<i class="v">AB</i>)<sup>T</sup> = <i class="v">B</i><sup>T</sup><i class="v">A</i><sup>T</sup></button><button class="q-opt"><i class="v">AB</i> = <i class="v">BA</i></button><button class="q-opt">(<i class="v">AB</i>)<sup>T</sup> = <i class="v">A</i><sup>T</sup><i class="v">B</i><sup>T</sup></button><button class="q-opt">(<i class="v">A</i> + <i class="v">B</i>)² = <i class="v">A</i>² + 2<i class="v">AB</i> + <i class="v">B</i>²</button></div>
+      <div class="q-fb">Transposing a product reverses the order. The others need <i class="v">AB</i> = <i class="v">BA</i>, which usually isn't the case.</div></div>
+    <div class="q" data-a="2"><div class="q-text"><i class="v">AB</i> = <i class="v">AC</i> and <i class="v">A</i> is not the zero matrix. What can you conclude?</div>
+      <div class="q-opts"><button class="q-opt"><i class="v">B</i> = <i class="v">C</i></button><button class="q-opt"><i class="v">B</i> = <i class="v">C</i> = 0</button><button class="q-opt">Nothing in general: <i class="v">B</i> and <i class="v">C</i> can differ</button><button class="q-opt"><i class="v">A</i> = <i class="v">I</i></button></div>
+      <div class="q-fb">The cancellation law fails for matrices; 1.9 has an example with <i class="v">AB</i> = <i class="v">AC</i> but <i class="v">B</i> ≠ <i class="v">C</i>. (When <i class="v">A</i> has an inverse it does work — chapter 2.)</div></div>
+    <div class="q" data-a="1"><div class="q-text">In NumPy, what does <code>A * B</code> compute for two 2 × 2 arrays?</div>
+      <div class="q-opts"><button class="q-opt">The matrix product <i class="v">AB</i></button><button class="q-opt">The entry-by-entry product</button><button class="q-opt">The dot product of their first rows</button><button class="q-opt">An error</button></div>
+      <div class="q-fb"><code>*</code> is entry-wise; use <code>@</code> for the matrix product.</div></div>
+    <div class="q" data-a="0"><div class="q-text">What is the trace of <span class="mx" data-m="2 5 1; 0 -3 4; 7 1 6"></span>?</div>
+      <div class="q-opts"><button class="q-opt">5</button><button class="q-opt">23</button><button class="q-opt">10</button><button class="q-opt">−18</button></div>
+      <div class="q-fb">Only the main diagonal counts: 2 + (−3) + 6 = 5.</div></div>
+    <div class="q" data-a="3"><div class="q-text"><i class="v">A</i><sup>T</sup> = −<i class="v">A</i>. What must its diagonal entries be?</div>
+      <div class="q-opts"><button class="q-opt">1</button><button class="q-opt">Equal to each other</button><button class="q-opt">Anything</button><button class="q-opt">0</button></div>
+      <div class="q-fb">On the diagonal, <i class="v">a</i><sub><i class="v">ii</i></sub> = −<i class="v">a</i><sub><i class="v">ii</i></sub>, which only 0 satisfies.</div></div>
+    <div class="q" data-a="2"><div class="q-text"><i class="v">D</i> = diag(2, −1, 3). What is <i class="v">D</i><sup>3</sup>?</div>
+      <div class="q-opts"><button class="q-opt">diag(6, −3, 9)</button><button class="q-opt">diag(8, 1, 27)</button><button class="q-opt">diag(8, −1, 27)</button><button class="q-opt">a full 3 × 3 matrix</button></div>
+      <div class="q-fb">Cube each diagonal entry: 2³ = 8, (−1)³ = −1, 3³ = 27.</div></div>
+    <div class="q" data-a="1"><div class="q-text">Which matrix is both upper triangular <em>and</em> lower triangular?</div>
+      <div class="q-opts"><button class="q-opt">Any symmetric matrix</button><button class="q-opt">A diagonal matrix</button><button class="q-opt">None — that's impossible</button><button class="q-opt">Any square matrix</button></div>
+      <div class="q-fb">Zeros below the diagonal and zeros above it leave only the diagonal: that's a diagonal matrix (including <i class="v">I</i> and the square zero matrix).</div></div>
+    <div class="row"><button class="btn quiz-reset" type="button">↺ reset quiz</button></div>
+  </div>
+</section>
+
+<section class="section" id="s-sum">
+  <div class="sec-head"><span class="sec-num">✓</span><h2>Summary</h2></div>
+  <div class="summary"><ul>
+    <li>Scalars, vectors, matrices and tensors are arrays with 0, 1, 2 and more axes. A dataset is an <i>n</i> × <i>p</i> matrix: rows are observations, columns are features.</li>
+    <li><i>a</i><sub><i>ij</i></sub> is row <i>i</i>, column <i>j</i>; size is rows × columns. NumPy counts from 0: <code>A[i-1, j-1]</code>.</li>
+    <li>Equal matrices have the same size and the same entries. Know the special shapes: row, column, square, diagonal, triangular, identity, zero.</li>
+    <li>Add and subtract same-size matrices entry by entry; a scalar multiplies every entry.</li>
+    <li><i>AB</i> takes row <i>i</i> of <i>A</i> times column <i>j</i> of <i>B</i>. (m×r)(r×n) = m×n. In NumPy use <code>@</code>, not <code>*</code>.</li>
+    <li>Multiplication is associative and distributive, but <i>AB</i> ≠ <i>BA</i> in general, there's no cancelling, and <i>AB</i> = 0 is possible with nonzero factors.</li>
+    <li>(<i>AB</i>)ᵀ = <i>B</i>ᵀ<i>A</i>ᵀ. Powers need a square matrix, <i>A</i>⁰ = <i>I</i>, and diagonal matrices are powered entry by entry (<code>A ** 2</code> is not <i>A</i>²).</li>
+    <li>Symmetric: <i>A</i> = <i>A</i>ᵀ (covariance matrices). Skew-symmetric: <i>A</i>ᵀ = −<i>A</i>, zero diagonal. tr(<i>A</i>) sums the diagonal and tr(<i>AB</i>) = tr(<i>BA</i>).</li>
+  </ul></div>
+</section>
+
+<div id="lec-nav"></div>
+</main>
+<aside class="toc"></aside>
+</div>
+
+<script>
+document.addEventListener('ds:ready', () => {
+  const { F, M, Fr, randInt, randMat, matInput } = LA;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const MX = window.DS_MX;
+  const mstr = A => M.str(A);
+  const sizeOf = A => `${A.length} × ${A[0].length}`;
+
+  /* ---- Lab: an image is a matrix ---- */
+  (() => {
+    const art = ['..aaaaaa..', '.aaaaaaaa.', 'aabbaaaaaa', 'aabbaabbaa', 'aaaaaaaaaa', 'aaaaaaaaaa', 'abaaaaaaba', 'aabbbbbbaa', '.aaaaaaaa.', '..aaaaaa..'];
+    const val = { '.': 245, a: 190, b: 30 };
+    const A0 = art.map(r => r.split('').map(c => val[c]));
+    let A = A0, showNum = false;
+    const why = {
+      orig: 'The original matrix <i class="v">A</i>: 245 is nearly white, 30 nearly black.',
+      neg: '<b>255 − A</b>: subtract every entry from 255 (a matrix of 255s minus A). Dark becomes light and light becomes dark.',
+      dark: '<b>½A</b>: a scalar multiple. Every intensity is halved, so the whole image is darker.',
+      T: '<b>Aᵀ</b>: row <i>i</i> becomes column <i>i</i>. The picture flips over its main diagonal (top-left to bottom-right), so the winking eye moves.',
+      J: '<b>AJ</b>, where <i>J</i> is the 10 × 10 matrix with 1s on the anti-diagonal. Multiplying on the right by <i>J</i> reverses the order of the columns: a mirror image.'
+    };
+    const ops = { orig: B => B, neg: B => B.map(r => r.map(v => 255 - v)), dark: B => B.map(r => r.map(v => Math.round(v / 2))), T: B => B[0].map((_, j) => B.map(r => r[j])), J: B => B.map(r => r.slice().reverse()) };
+    const box = $('#pix');
+    function draw() {
+      box.innerHTML = A.map((r, i) => r.map((v, j) => `<span data-i="${i}" data-j="${j}" style="background:rgb(${v},${v},${v});color:${v > 128 ? '#222' : '#eee'}">${showNum ? v : ''}</span>`).join('')).join('');
+    }
+    box.addEventListener('mouseover', e => {
+      const s = e.target.closest('span'); if (!s) return;
+      const i = +s.dataset.i, j = +s.dataset.j;
+      $$('span', box).forEach(x => { x.classList.toggle('hr', +x.dataset.i === i); x.classList.toggle('hc', +x.dataset.j === j); x.classList.toggle('hx', +x.dataset.i === i && +x.dataset.j === j); });
+      $('#pix-at').textContent = `a${LA.sub(i + 1)},${LA.sub(j + 1)} = ${A[i][j]}`;
+    });
+    box.addEventListener('mouseleave', () => $$('span', box).forEach(x => x.classList.remove('hr', 'hc', 'hx')));
+    $$('#lab-pix [data-op]').forEach(b => b.addEventListener('click', () => {
+      $$('#lab-pix [data-op]').forEach(x => x.classList.toggle('on', x === b));
+      A = ops[b.dataset.op](A0); $('#pix-why').innerHTML = why[b.dataset.op]; draw();
+    }));
+    $('#pix-num').addEventListener('change', e => { showNum = e.target.checked; draw(); });
+    $('#pix-why').innerHTML = why.orig; draw();
+  })();
+
+  /* ---- Lab: find the entry ---- */
+  (() => {
+    let A, ti, tj, asked = 0, right = 0, answered = false;
+    function next() {
+      const m = randInt(2, 4), n = randInt(2, 4);
+      A = Array.from({ length: m }, () => Array.from({ length: n }, () => randInt(-9, 20)));
+      do { ti = randInt(0, m - 1); tj = randInt(0, n - 1); } while (ti === tj && Math.random() < .6);
+      answered = false;
+      $('#en-ask').innerHTML = `a<sub>${ti + 1}${tj + 1}</sub>`;
+      $('#en-size').textContent = `${m} × ${n}`;
+      $('#en-m').innerHTML = MX(A, { cell: () => 'pick' });
+      $('#en-fb').className = 'msg'; $('#en-fb').textContent = 'Click an entry.';
+    }
+    $('#en-m').addEventListener('click', e => {
+      const s = e.target.closest('.mx > span'); if (!s || answered) return;
+      const i = +s.dataset.i, j = +s.dataset.j; answered = true; asked++;
+      const ok = i === ti && j === tj; if (ok) right++;
+      $$('.mx > span', $('#en-m')).forEach(x => { if (+x.dataset.i === ti && +x.dataset.j === tj) x.classList.add('good'); if (!ok && x === s) x.classList.add('bad'); });
+      $('#en-fb').className = 'msg ' + (ok ? 'ok' : 'bad');
+      $('#en-fb').innerHTML = ok ? `Correct: a<sub>${ti + 1}${tj + 1}</sub> = ${A[ti][tj]}.` : `That's a<sub>${i + 1}${j + 1}</sub> (row ${i + 1}, column ${j + 1}). a<sub>${ti + 1}${tj + 1}</sub> is in row ${ti + 1}, column ${tj + 1}: ${A[ti][tj]}.`;
+      $('#en-score').textContent = `${right} / ${asked}`;
+      setTimeout(next, ok ? 1100 : 2600);
+    });
+    next();
+  })();
+
+  /* ---- Lab: name that matrix ---- */
+  (() => {
+    const NAMES = ['row', 'column', 'square', 'diagonal', 'upper triangular', 'lower triangular', 'identity', 'zero', 'symmetric'];
+    const r = () => randInt(-5, 9) || 4;
+    const gen = {
+      row: () => [Array.from({ length: randInt(2, 4) }, r)],
+      column: () => Array.from({ length: randInt(2, 4) }, () => [r()]),
+      square: () => { const n = randInt(2, 3); return Array.from({ length: n }, () => Array.from({ length: n }, r)); },
+      diagonal: () => { const n = randInt(2, 3); return Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => i === j ? r() : 0)); },
+      upper: () => { const n = randInt(2, 3); return Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => j >= i ? r() : 0)); },
+      lower: () => { const n = randInt(2, 3); return Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => j <= i ? r() : 0)); },
+      identity: () => { const n = randInt(2, 4); return Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => +(i === j))); },
+      zero: () => { const m = randInt(2, 3); return Array.from({ length: m }, () => Array.from({ length: m + (Math.random() < .5 ? 1 : 0) }, () => 0)); },
+      symmetric: () => { const n = 3, B = Array.from({ length: n }, () => Array(n).fill(0)); for (let i = 0; i < n; i++) for (let j = i; j < n; j++) B[i][j] = B[j][i] = r(); return B; }
+    };
+    const truth = A => {
+      const m = A.length, n = A[0].length, sq = m === n, t = new Set();
+      const all = f => A.every((row, i) => row.every((v, j) => f(v, i, j)));
+      if (m === 1) t.add('row'); if (n === 1) t.add('column');
+      if (sq) t.add('square');
+      if (all(v => v === 0)) t.add('zero');
+      if (sq && all((v, i, j) => i === j || v === 0)) t.add('diagonal');
+      if (sq && all((v, i, j) => j >= i || v === 0)) t.add('upper triangular');
+      if (sq && all((v, i, j) => j <= i || v === 0)) t.add('lower triangular');
+      if (sq && all((v, i, j) => v === +(i === j))) t.add('identity');
+      if (sq && all((v, i, j) => v === A[j][i])) t.add('symmetric');
+      return t;
+    };
+    let A, T, done = false, asked = 0, right = 0;
+    $('#ty-opts').innerHTML = NAMES.map(n => `<button class="btn" type="button" data-n="${n}">${n}</button>`).join('');
+    $$('#ty-opts .btn').forEach(b => b.addEventListener('click', () => { if (!done) b.classList.toggle('sel'); }));
+    function next() {
+      const k = Object.keys(gen); A = gen[k[randInt(0, k.length - 1)]](); T = truth(A); done = false;
+      $('#ty-m').innerHTML = MX(A);
+      $$('#ty-opts .btn').forEach(b => b.classList.remove('sel', 'right', 'wrong'));
+      $('#ty-fb').className = 'msg'; $('#ty-fb').textContent = 'Pick the names, then press check.';
+    }
+    $('#ty-check').addEventListener('click', () => {
+      if (done) return; done = true; asked++;
+      let ok = true;
+      $$('#ty-opts .btn').forEach(b => { const s = b.classList.contains('sel'), t = T.has(b.dataset.n); if (t) b.classList.add('right'); if (s && !t) b.classList.add('wrong'); if (s !== t) ok = false; b.classList.remove('sel'); });
+      if (ok) right++;
+      $('#ty-score').textContent = `${right} / ${asked}`;
+      $('#ty-fb').className = 'msg ' + (ok ? 'ok' : 'bad');
+      $('#ty-fb').innerHTML = (ok ? 'Exactly right. ' : 'Not quite. ') + `This ${sizeOf(A)} matrix is: <b>${[...T].join(', ') || 'none of these'}</b>.` + (T.has('zero') && T.has('square') ? ' (A square zero matrix fits almost every name.)' : '') + (T.has('identity') ? ' (The identity is diagonal, so it is also both triangular and symmetric.)' : '');
+    });
+    $('#ty-next').addEventListener('click', next);
+    next();
+  })();
+
+  /* ---- Lab: row times column ---- */
+  (() => {
+    const shapes = [[2, 3, 4], [2, 2, 2], [3, 2, 3], [1, 3, 1], [3, 1, 3]];
+    let sh = shapes[0], A, B, P;
+    $('#mu-shapes').innerHTML = shapes.map((s, i) => `<button class="btn${i ? '' : ' on'}" data-s="${i}" type="button">(${s[0]}×${s[1]})(${s[1]}×${s[2]})</button>`).join('');
+    $$('#mu-shapes .btn').forEach(b => b.addEventListener('click', () => { $$('#mu-shapes .btn').forEach(x => x.classList.toggle('on', x === b)); sh = shapes[+b.dataset.s]; roll(); }));
+    function roll() { A = randMat(sh[0], sh[1], -3, 5); B = randMat(sh[1], sh[2], -3, 5); P = M.mul(A, B); show(-1, -1); }
+    function show(i, j) {
+      const hl = i >= 0;
+      $('#mu-show').innerHTML = `<span class="mx-name">A</span>${MX(mstr(A), { hl: hl ? 'r' + i : '' })}<span class="op">·</span><span class="mx-name">B</span>${MX(mstr(B), { hl: hl ? 'c' + j : '' })}<span class="op">=</span><span class="mx-name">AB</span>${MX(mstr(P), { hl: hl ? `e${i},${j}` : '', cell: () => 'pick' })}<span class="lbl2">(${sh[0]}×${sh[1]})(${sh[1]}×${sh[2]}) = ${sh[0]}×${sh[2]}</span>`;
+      if (hl) {
+        const terms = A[i].map((a, k) => `(${a})(${B[k][j]})`).join(' + ');
+        $('#mu-why').innerHTML = `Entry (${i + 1}, ${j + 1}) of AB = <b>row ${i + 1} of A</b> · <b>column ${j + 1} of B</b> = <span class="mono">${terms} = ${P[i][j]}</span>`.replace(/-/g, '−');
+      } else $('#mu-why').textContent = 'Click an entry of AB.';
+    }
+    $('#mu-show').addEventListener('click', e => { const s = e.target.closest('.mx > span.pick'); if (s) show(+s.dataset.i, +s.dataset.j); });
+    $('#mu-new').addEventListener('click', roll);
+    roll();
+  })();
+
+  /* ---- Lab: will it multiply? ---- */
+  (() => {
+    let a, b, got = {}, asked = 0, right = 0;
+    function opts(m1, n1, m2, n2) {
+      const ok = n1 === m2, c = ok ? `${m1} × ${n2}` : 'undefined';
+      const set = new Set([c, 'undefined', `${n1} × ${m2}`, `${m1} × ${m2}`, `${n1} × ${n2}`]);
+      return { c, list: [...set].slice(0, 4).sort() };
+    }
+    function next() {
+      const m = randInt(1, 5), r = randInt(1, 5), n = randInt(1, 5);
+      a = [m, r]; b = Math.random() < .65 ? [r, n] : [randInt(1, 5), n];
+      got = {};
+      $('#sz-a').textContent = `${a[0]} × ${a[1]}`; $('#sz-b').textContent = `${b[0]} × ${b[1]}`;
+      const ab = opts(a[0], a[1], b[0], b[1]), ba = opts(b[0], b[1], a[0], a[1]);
+      [['#sz-ab', ab, 'AB'], ['#sz-ba', ba, 'BA']].forEach(([id, o, nm]) => {
+        $(id).innerHTML = o.list.map(x => `<button class="btn" type="button">${x}</button>`).join('');
+        $$(id + ' .btn').forEach(btn => btn.addEventListener('click', () => {
+          if (got[nm] !== undefined) return;
+          got[nm] = btn.textContent === o.c; asked++; if (got[nm]) right++;
+          $$(id + ' .btn').forEach(x => { if (x.textContent === o.c) x.classList.add('right'); else if (x === btn) x.classList.add('wrong'); });
+          $('#sz-score').textContent = `${right} / ${asked}`;
+          if (Object.keys(got).length === 2) {
+            const why = (p, q, n1, n2) => q[0] === p[1] ? `${n1}${n2}: inside numbers ${p[1]} and ${q[0]} match → ${p[0]} × ${q[1]}` : `${n1}${n2}: inside numbers ${p[1]} and ${q[0]} differ → undefined`;
+            $('#sz-fb').className = 'msg ' + (got.AB && got.BA ? 'ok' : 'bad');
+            $('#sz-fb').innerHTML = `${why(a, b, 'A', 'B')}<br>${why(b, a, 'B', 'A')}`;
+          }
+        }));
+      });
+      $('#sz-fb').className = 'msg'; $('#sz-fb').textContent = 'Answer both.';
+    }
+    $('#sz-next').addEventListener('click', next);
+    next();
+  })();
+
+  /* ---- Lab: always or sometimes ---- */
+  (() => {
+    let n = 0;
+    const rows = [
+      ['A + B', 'B + A', (A, B) => M.add(A, B), (A, B) => M.add(B, A)],
+      ['AB', 'BA', (A, B) => M.mul(A, B), (A, B) => M.mul(B, A)],
+      ['A(BC)', '(AB)C', (A, B, C) => M.mul(A, M.mul(B, C)), (A, B, C) => M.mul(M.mul(A, B), C)],
+      ['A(B + C)', 'AB + AC', (A, B, C) => M.mul(A, M.add(B, C)), (A, B, C) => M.add(M.mul(A, B), M.mul(A, C))],
+      ['(AB)ᵀ', 'BᵀAᵀ', (A, B) => M.T(M.mul(A, B)), (A, B) => M.mul(M.T(B), M.T(A))],
+      ['(AB)ᵀ', 'AᵀBᵀ', (A, B) => M.T(M.mul(A, B)), (A, B) => M.mul(M.T(A), M.T(B))],
+      ['tr(AB)', 'tr(BA)', (A, B) => [[M.trace(M.mul(A, B))]], (A, B) => [[M.trace(M.mul(B, A))]]],
+      ['tr(AB)', 'tr(A)·tr(B)', (A, B) => [[M.trace(M.mul(A, B))]], (A, B) => [[M.trace(A).mul(M.trace(B))]]],
+      ['(A + B)²', 'A² + 2AB + B²', (A, B) => { const S = M.add(A, B); return M.mul(S, S); }, (A, B) => M.add(M.add(M.mul(A, A), M.scale(2, M.mul(A, B))), M.mul(B, B))],
+      ['(A + B)²', 'A² + AB + BA + B²', (A, B) => { const S = M.add(A, B); return M.mul(S, S); }, (A, B) => M.add(M.add(M.mul(A, A), M.mul(A, B)), M.add(M.mul(B, A), M.mul(B, B)))]
+    ];
+    const tally = rows.map(() => 0);
+    function roll() {
+      const A = randMat(2, 2, -3, 3), B = randMat(2, 2, -3, 3), C = randMat(2, 2, -3, 3); n++;
+      $('#id-abc').innerHTML = `<span class="mx-name">A</span>=${MX(mstr(A))}<span class="mx-name">B</span>=${MX(mstr(B))}<span class="mx-name">C</span>=${MX(mstr(C))}`;
+      $('#id-tab').innerHTML = '<tr><th>left side</th><th></th><th>right side</th><th></th><th>this roll</th><th>held so far</th></tr>' + rows.map(([l, r, f, g], k) => {
+        const L = f(A, B, C), R = g(A, B, C), eq = M.eq(L, R); if (eq) tally[k]++;
+        const show = X => X.length === 1 && X[0].length === 1 ? `<span class="mono">${X[0][0]}</span>` : MX(mstr(X));
+        return `<tr><td class="mono">${l}</td><td>${show(L)}</td><td class="mono">${r}</td><td>${show(R)}</td><td class="${eq ? 'yes' : 'no'}">${eq ? '= equal' : '≠ differ'}</td><td class="mono small">${tally[k]} / ${n}</td></tr>`;
+      }).join('');
+      $('#id-n').textContent = n;
+    }
+    $('#id-roll').addEventListener('click', roll);
+    roll();
+  })();
+
+  /* ---- Lab: transform a shape ---- */
+  (() => {
+    const presets = [['identity', [[1, 0], [0, 1]], 'changes nothing'], ['reflect in y-axis', [[-1, 0], [0, 1]], 'x → −x'], ['reflect in x-axis', [[1, 0], [0, -1]], 'y → −y'], ['rotate 90°', [[0, -1], [1, 0]], 'anticlockwise'], ['scale × 1.5', [[1.5, 0], [0, 1.5]], 'bigger'], ['stretch x', [[2, 0], [0, 1]], 'wider'], ['shear', [[1, 1], [0, 1]], 'slanted'], ['project onto x-axis', [[1, 0], [0, 0]], 'flattened: the shape loses a dimension']];
+    const shape = [[0, 0], [2, 0], [2, 1.5], [1, 2.5], [0, 1.5], [0, 0], [.5, 0], [.5, .9], [1, .9], [1, 0]];
+    const S = 30, O = 180, P = ([x, y]) => [O + x * S, O - y * S];
+    const inp = matInput($('#tf-in'), 2, 2, [[1, 0], [0, 1]], { name: 'A' });
+    $('#tf-presets').innerHTML = presets.map((p, i) => `<button class="btn" data-k="${i}" type="button">${p[0]}</button>`).join('');
+    $$('#tf-presets .btn').forEach(b => b.addEventListener('click', () => { const p = presets[+b.dataset.k]; inp.set(p[1]); $('#tf-note').textContent = p[2]; draw(); }));
+    inp.on(() => { $('#tf-note').textContent = ''; draw(); });
+    function draw() {
+      const A = inp.get(); if (!A) return;
+      const a = A.map(r => r.map(v => v.num()));
+      const T = ([x, y]) => [a[0][0] * x + a[0][1] * y, a[1][0] * x + a[1][1] * y];
+      let g = '<g class="grid">';
+      for (let k = -6; k <= 6; k++) g += `<line x1="${O + k * S}" y1="0" x2="${O + k * S}" y2="360"/><line x1="0" y1="${O + k * S}" x2="360" y2="${O + k * S}"/>`;
+      g += `</g><line class="axis" x1="0" y1="${O}" x2="360" y2="${O}"/><line class="axis" x1="${O}" y1="0" x2="${O}" y2="360"/>`;
+      const poly = pts => pts.map(p => P(p).join(',')).join(' ');
+      g += `<polygon class="ghost" points="${poly(shape)}"/><polygon class="shape" points="${poly(shape.map(T))}"/>`;
+      const e1 = T([1, 0]), e2 = T([0, 1]);
+      g += `<line class="vec" x1="${O}" y1="${O}" x2="${P(e1)[0]}" y2="${P(e1)[1]}" style="stroke:var(--coral)"/><line class="vec" x1="${O}" y1="${O}" x2="${P(e2)[0]}" y2="${P(e2)[1]}" style="stroke:var(--green)"/>`;
+      g += `<text x="${P(e1)[0] + 4}" y="${P(e1)[1] - 4}" style="fill:var(--coral)">col 1</text><text x="${P(e2)[0] + 4}" y="${P(e2)[1] - 4}" style="fill:var(--green)">col 2</text>`;
+      $('#tf-svg').innerHTML = g;
+    }
+    draw();
+  })();
+});
+</script>
+</body>
+</html>

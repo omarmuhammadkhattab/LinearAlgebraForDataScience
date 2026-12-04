@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch 3 · Systems of Linear Equations — Linear Algebra for Data Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=1">
+<script src="assets/site.js?v=1"></script>
+<script src="assets/la.js?v=1"></script>
+<style>
+.sys{display:inline-grid;grid-template-columns:repeat(7,auto);column-gap:.35rem;font-family:var(--f-mono);font-size:.9rem;text-align:right;vertical-align:middle;border-left:2px solid var(--line2);padding-left:.6rem}
+.eqs{font-family:var(--f-mono);font-size:.9rem;line-height:1.7}
+.sort-q .eq{font-family:Georgia,'Times New Roman',serif;font-size:1.05rem;font-style:italic}
+</style>
+</head>
+<body data-page="l3">
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">chapter 3 <b>·</b> systems of linear equations</div>
+      <h1>Many equations, <span class="u">one method</span>.</h1>
+      <p class="lead">Solving systems of linear equations is the oldest job of linear algebra and still one of its most important: engineering, economics, chemistry, traffic planning and statistics all end in one. This chapter turns a system into an augmented matrix and solves it with Gaussian elimination and Gauss–Jordan elimination — an orderly algorithm that works for two equations or two thousand, and tells you whether there is one solution, none, or infinitely many.</p>
+      <div class="tags"><span>linear equation</span><span>0, 1 or ∞ solutions</span><span>augmented matrix</span><span>row-echelon form</span><span>back-substitution</span><span>Gauss–Jordan</span><span>free variables</span><span>network flow</span><span>Kirchhoff</span><span>curve fitting</span></div>
+      <div class="meta"><span><b>Builds on:</b> chapter 2 (row operations)</span><span><b>Hands-on:</b> live NumPy &amp; SymPy cells · 6 labs · quiz</span></div>
+    </div>
+    <div class="repl" aria-hidden="true"><span class="p">&gt;&gt;&gt;</span> A = np.array([[1, 1, 1],<br><span class="p">...</span>               [2, -1, 1],<br><span class="p">...</span>               [1, 2, -1]])<br><span class="p">&gt;&gt;&gt;</span> np.linalg.solve(A, [6, 3, 2])<br><span class="o">array([1., 2., 3.])</span><br><span class="p">&gt;&gt;&gt;</span> <span class="cursor"></span></div>
+  </div>
+</header>
+
+<div class="page">
+<main class="content">
+
+<section class="section" id="s-linear">
+  <div class="sec-head"><span class="sec-num">3.1</span><h2>Linear equations</h2></div>
+  <p>In the plane a line is <span class="mono">ax + by = c</span>; in space a plane is <span class="mono">ax + by + cz = d</span>. In general, a <strong>linear equation</strong> in the <i class="v">n</i> variables <i class="v">x</i><sub>1</sub>, …, <i class="v">x</i><sub><i class="v">n</i></sub> is one that can be written</p>
+  <span class="formula">a<sub>1</sub>x<sub>1</sub> + a<sub>2</sub>x<sub>2</sub> + ⋯ + a<sub>n</sub>x<sub>n</sub> = b</span>
+  <p>where the <strong>coefficients</strong> <i class="v">a</i><sub>1</sub>, …, <i class="v">a</i><sub><i class="v">n</i></sub> and the <strong>constant term</strong> <i class="v">b</i> are numbers (not all the <i class="v">a</i>'s zero). Every variable appears only to the <strong>first power</strong>, on its own: no products of variables, no powers or roots, and no variable inside a function like sin, log or eˣ. The coefficients themselves can be any numbers, including √2 or π.</p>
+  <div class="lab" id="lab-lin">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Linear or not?</span></div>
+    <div class="lab-body">
+      <p class="hint">Decide for each equation.</p>
+      <div id="lin-list"></div>
+      <div class="row"><span class="stat"><span class="k2">score</span><span class="v" id="lin-score">0 / 0</span></span><button class="btn" id="lin-reset" type="button">↺ start again</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-systems">
+  <div class="sec-head"><span class="sec-num">3.2</span><h2>Systems and their solutions</h2></div>
+  <p>A <strong>system of linear equations</strong> (a linear system) is a set of <i class="v">m</i> linear equations in the same <i class="v">n</i> unknowns:</p>
+  <div class="math"><div class="eqs">a<sub>11</sub>x<sub>1</sub> + a<sub>12</sub>x<sub>2</sub> + ⋯ + a<sub>1n</sub>x<sub>n</sub> = b<sub>1</sub><br>a<sub>21</sub>x<sub>1</sub> + a<sub>22</sub>x<sub>2</sub> + ⋯ + a<sub>2n</sub>x<sub>n</sub> = b<sub>2</sub><br>⋮<br>a<sub>m1</sub>x<sub>1</sub> + a<sub>m2</sub>x<sub>2</sub> + ⋯ + a<sub>mn</sub>x<sub>n</sub> = b<sub>m</sub></div></div>
+  <p>A <strong>solution</strong> is a list of numbers <i class="v">s</i><sub>1</sub>, …, <i class="v">s</i><sub><i class="v">n</i></sub> that makes <em>every</em> equation true when you substitute <i class="v">x</i><sub>1</sub> = <i class="v">s</i><sub>1</sub>, …, <i class="v">x</i><sub><i class="v">n</i></sub> = <i class="v">s</i><sub><i class="v">n</i></sub>. A system with at least one solution is <strong>consistent</strong>; one with none is <strong>inconsistent</strong>.</p>
+  <p>With two unknowns each equation is a line, and a solution is a point on both lines. Two lines can meet in one point, be parallel and never meet, or be the same line:</p>
+  <div class="lab" id="lab-lines">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Two equations, two lines</span></div>
+    <div class="lab-body">
+      <p class="hint">Move the sliders. Try to make the lines parallel (no solution) and identical (infinitely many).</p>
+      <div class="row" id="ln-presets"></div>
+      <div class="sliders" id="ln-sl"></div>
+      <div class="math" id="ln-eq"></div>
+      <svg class="plot" id="ln-svg" viewBox="0 0 360 300" role="img" aria-label="the two lines"></svg>
+      <div class="msg" id="ln-out"></div>
+    </div>
+  </div>
+  <div class="note key"><div class="lbl">Zero, one or infinitely many</div><p>Every system of linear equations has <strong>no solution</strong>, <strong>exactly one</strong>, or <strong>infinitely many</strong>. There are no other possibilities: a linear system can never have exactly two solutions. (If it had two, every point on the line through them would be a solution too.) The same holds in three dimensions, where each equation is a plane.</p></div>
+</section>
+
+<section class="section" id="s-matrix">
+  <div class="sec-head"><span class="sec-num">3.3</span><h2>The augmented matrix</h2></div>
+  <p>The unknowns' names don't matter for solving; only the numbers do. So we strip the system down to a matrix:</p>
+  <ul>
+    <li>the <strong>coefficient matrix</strong> <i class="v">A</i> holds the coefficients only;</li>
+    <li>the <strong>augmented matrix</strong> <span class="mono">[A | b]</span> adds the constant terms as an extra column, set off by a dashed bar.</li>
+  </ul>
+  <div class="math"><div class="eqs">x + y + z = 6<br>2x − y + z = 3<br>x + 2y − z = 2</div><span class="op">→</span><span class="mx-name">A</span>=<span class="mx" data-m="1 1 1; 2 -1 1; 1 2 -1"></span><span class="op">,</span><span class="mono">[A | b]</span>=<span class="mx" data-m="1 1 1 6; 2 -1 1 3; 1 2 -1 2" data-aug="3"></span></div>
+  <p>In matrix form the whole system is one equation, <span class="mono"><b>Ax = b</b></span>, with <i class="v">x</i> the column of unknowns. Multiply it out and you get the original equations back: row <i class="v">i</i> of <i class="v">A</i> times <i class="v">x</i> is the left side of equation <i class="v">i</i>.</p>
+  <div class="note trap"><div class="lbl">Line the variables up first</div><p>Write every equation with the variables in the same order and the constant on the right. A missing variable has coefficient <strong>0</strong>. So <span class="mono">3z − 4 = −x</span> and <span class="mono">2y = 5</span> become <span class="mono">x + 0y + 3z = 4</span> and <span class="mono">0x + 2y + 0z = 5</span>.</p></div>
+  <div class="cell" data-label="A, b and the augmented matrix in NumPy"><pre class="py">import numpy as np
+
+A = np.array([[1,  1,  1],
+              [2, -1,  1],
+              [1,  2, -1]])
+b = np.array([6, 3, 2])
+Ab = np.column_stack([A, b])     # the augmented matrix [A | b]
+print(Ab)
+x = np.array([1, 2, 3])          # a candidate solution
+print(A @ x)                     # equals b, so x solves the system</pre>
+  <pre class="o">[[ 1  1  1  6]
+ [ 2 -1  1  3]
+ [ 1  2 -1  2]]
+[6 3 2]</pre></div>
+</section>
+
+<section class="section" id="s-ref">
+  <div class="sec-head"><span class="sec-num">3.4</span><h2>Row-echelon form</h2></div>
+  <p>Elimination aims for a staircase shape. A matrix is in <strong>row-echelon form</strong> (REF) when:</p>
+  <ol>
+    <li>Any rows consisting entirely of zeros are at the bottom.</li>
+    <li>In each nonzero row, the first nonzero entry is a <strong>1</strong>, called a <strong>leading 1</strong> (or pivot).</li>
+    <li>In two consecutive nonzero rows, the leading 1 of the lower row is <strong>farther to the right</strong> than the one above.</li>
+  </ol>
+  <p>It is in <strong>reduced row-echelon form</strong> (RREF) if, in addition, every column that contains a leading 1 has <strong>zeros everywhere else</strong> (above as well as below).</p>
+  <div class="math"><span class="mx" data-m="1 2 -1 4; 0 1 0 3; 0 0 1 -2" data-aug="3"></span><span class="lbl2" style="width:auto">REF</span><span style="width:1rem"></span><span class="mx" data-m="1 0 0 -1; 0 1 0 2; 0 0 1 3" data-aug="3"></span><span class="lbl2" style="width:auto">RREF</span><span style="width:1rem"></span><span class="mx" data-m="1 -5 2 -1 3; 0 0 1 3 -2; 0 0 0 1 4; 0 0 0 0 1"></span><span class="lbl2" style="width:auto">REF</span><span style="width:1rem"></span><span class="mx" data-m="1 2 -3 4; 0 2 1 -1; 0 0 1 -3" data-hl="e1,1"></span><span class="lbl2" style="width:auto">not REF (leading 2)</span></div>
+  <p>Every matrix can be row-reduced to row-echelon form, but REF isn't unique: different sequences of row operations can give different REFs. The <strong>reduced</strong> form is unique: a matrix has exactly one RREF.</p>
+  <div class="lab" id="lab-ref">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">REF, RREF or neither?</span></div>
+    <div class="lab-body">
+      <p class="hint">Check the three rules (and the extra rule for "reduced").</p>
+      <div class="work" id="rf-m" style="text-align:center;font-size:1.1rem"></div>
+      <div class="choices" id="rf-opts"></div>
+      <div class="msg" id="rf-fb">Pick one.</div>
+      <div class="row"><button class="btn" id="rf-next" type="button">next matrix ▸</button><span class="stat"><span class="k2">score</span><span class="v" id="rf-score">0 / 0</span></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-gauss">
+  <div class="sec-head"><span class="sec-num">3.5</span><h2>Gaussian elimination with back-substitution</h2></div>
+  <ol class="steps">
+    <li>Write the <strong>augmented matrix</strong> of the system.</li>
+    <li>Use elementary row operations to bring it to <strong>row-echelon form</strong>.</li>
+    <li>Write the system that matrix stands for and solve it from the bottom up: <strong>back-substitution</strong>.</li>
+  </ol>
+  <p>Row operations never change the solutions (chapter 2: each one can be undone), so the simple staircase system has exactly the same solutions as the original.</p>
+  <h3>Example</h3>
+  <p>Solve <span class="mono">x + y + z = 6, 2x − y + z = 3, x + 2y − z = 2</span>.</p>
+  <div class="math left">
+    <span class="mx" data-m="1 1 1 6; 2 -1 1 3; 1 2 -1 2" data-aug="3"></span>
+    <span class="arrow-step">R₂ − 2R₁<br>R₃ − R₁</span>
+    <span class="mx" data-m="1 1 1 6; 0 -3 -1 -9; 0 1 -2 -4" data-aug="3"></span>
+    <span class="arrow-step">R₂ ↔ R₃</span>
+    <span class="mx" data-m="1 1 1 6; 0 1 -2 -4; 0 -3 -1 -9" data-aug="3"></span>
+  </div>
+  <div class="math left">
+    <span class="arrow-step">R₃ + 3R₂</span>
+    <span class="mx" data-m="1 1 1 6; 0 1 -2 -4; 0 0 -7 -21" data-aug="3"></span>
+    <span class="arrow-step">−⅐R₃</span>
+    <span class="mx" data-m="1 1 1 6; 0 1 -2 -4; 0 0 1 3" data-aug="3" data-hl="e0,0 e1,1 e2,2"></span>
+    <span class="lbl2">row-echelon form</span>
+  </div>
+  <p>The swap in step 2 just avoids fractions: a 1 already sat in row 3. Now read the rows back as equations and work upwards:</p>
+  <div class="math"><div class="eqs">x + y + z = 6<br>&nbsp;&nbsp;&nbsp;&nbsp;y − 2z = −4<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;z = 3</div><span class="op">⇒</span><div class="eqs">z = 3<br>y = −4 + 2(3) = 2<br>x = 6 − 2 − 3 = 1</div></div>
+  <p>The solution is <span class="mono">x = 1, y = 2, z = 3</span>. Check it in the original equations: <span class="mono">1 + 2 + 3 = 6 ✓, 2 − 2 + 3 = 3 ✓, 1 + 4 − 3 = 2 ✓</span>.</p>
+</section>
+
+<section class="section" id="s-none">
+  <div class="sec-head"><span class="sec-num">3.6</span><h2>When there is no solution</h2></div>
+  <p>If elimination produces a row that is <strong>zero everywhere except the last column</strong>, stop. That row says <span class="mono">0x₁ + 0x₂ + ⋯ = c</span> with <span class="mono">c ≠ 0</span>, which no numbers can satisfy. The system is <strong>inconsistent</strong>.</p>
+  <div class="math left">
+    <div class="eqs">x + 2y − z = 3<br>2x + 5y + z = 1<br>3x + 7y &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= 2</div>
+    <span class="op">→</span>
+    <span class="mx" data-m="1 2 -1 3; 2 5 1 1; 3 7 0 2" data-aug="3"></span>
+    <span class="arrow-step">R₂ − 2R₁<br>R₃ − 3R₁</span>
+    <span class="mx" data-m="1 2 -1 3; 0 1 3 -5; 0 1 3 -7" data-aug="3"></span>
+    <span class="arrow-step">R₃ − R₂</span>
+    <span class="mx" data-m="1 2 -1 3; 0 1 3 -5; 0 0 0 -2" data-aug="3" data-hl="r2"></span>
+  </div>
+  <p>The last row reads <span class="mono">0 = −2</span>: no solution. Geometrically, the three planes never share a common point. (The left side of equation 3 is the sum of the first two, but its right side, 2, isn't 3 + 1.)</p>
+</section>
+
+<section class="section" id="s-inf">
+  <div class="sec-head"><span class="sec-num">3.7</span><h2>When there are infinitely many</h2></div>
+  <p>Change the last constant to 4, so equation 3 is exactly equation 1 + equation 2. Now it adds no new information, and elimination turns its row into all zeros:</p>
+  <div class="math left">
+    <span class="mx" data-m="1 2 -1 3; 2 5 1 1; 3 7 0 4" data-aug="3"></span>
+    <span class="arrow-step">R₂ − 2R₁<br>R₃ − 3R₁<br>R₃ − R₂</span>
+    <span class="mx" data-m="1 2 -1 3; 0 1 3 -5; 0 0 0 0" data-aug="3"></span>
+    <span class="arrow-step">R₁ − 2R₂</span>
+    <span class="mx" data-m="1 0 -7 13; 0 1 3 -5; 0 0 0 0" data-aug="3" data-hl="c2"></span>
+  </div>
+  <p>A row <span class="mono">0 = 0</span> is harmless. The columns with leading 1s (x and y) are <strong>leading variables</strong>; a column without one (z) is a <strong>free variable</strong>. Give each free variable a parameter and solve for the rest:</p>
+  <div class="math"><span class="mono">z = t,&nbsp;&nbsp; y = −5 − 3t,&nbsp;&nbsp; x = 13 + 7t&nbsp;&nbsp;&nbsp;(t any real number)</span></div>
+  <p>Every value of <i class="v">t</i> gives a solution (<i class="v">t</i> = 0 gives (13, −5, 0); <i class="v">t</i> = 1 gives (20, −8, 1)), so there are infinitely many. Together they form a line in space where all three planes meet. This is the <strong>general solution</strong> in <strong>parametric form</strong>.</p>
+  <div class="note key"><div class="lbl">Reading the echelon form</div>
+  <ul>
+    <li>A row <span class="mono">[0 0 ⋯ 0 | c]</span> with c ≠ 0 → <strong>no solution</strong>.</li>
+    <li>Otherwise, consistent: every column of <i class="v">A</i> has a leading 1 → <strong>exactly one solution</strong>.</li>
+    <li>Consistent with at least one free variable → <strong>infinitely many</strong>.</li>
+  </ul>
+  <p>So a consistent system with more unknowns than equations always has infinitely many solutions: there aren't enough rows for every column to get a leading 1.</p></div>
+</section>
+
+<section class="section" id="s-gj">
+  <div class="sec-head"><span class="sec-num">3.8</span><h2>Gauss–Jordan elimination</h2></div>
+  <p>Gaussian elimination stops at row-echelon form and back-substitutes. <strong>Gauss–Jordan elimination</strong> (after Carl Friedrich Gauss and Wilhelm Jordan) keeps going to <strong>reduced</strong> row-echelon form, clearing the entries above each leading 1 too. Then there's nothing left to substitute: the answer can be read straight off the matrix.</p>
+  <div class="math left">
+    <span class="mx" data-m="1 1 1 6; 0 1 -2 -4; 0 0 1 3" data-aug="3"></span>
+    <span class="arrow-step">R₂ + 2R₃<br>R₁ − R₃</span>
+    <span class="mx" data-m="1 1 0 3; 0 1 0 2; 0 0 1 3" data-aug="3"></span>
+    <span class="arrow-step">R₁ − R₂</span>
+    <span class="mx" data-m="1 0 0 1; 0 1 0 2; 0 0 1 3" data-aug="3" data-hl="c3"></span>
+    <span class="lbl2">x = 1, y = 2, z = 3, read off the last column</span>
+  </div>
+  <p>This is exactly the procedure chapter 2 used on <span class="mono">[A | I]</span> to find an inverse. Doing it by hand is good practice; in code, you call a library.</p>
+  <div class="lab" id="lab-wb">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Solve a system by row reduction</span></div>
+    <div class="lab-body">
+      <p class="hint">Reduce the augmented matrix. The box below tells you when you've reached row-echelon form, reduced form, or found a contradiction, and reads off the solution.</p>
+      <div id="wb"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-py">
+  <div class="sec-head"><span class="sec-num">3.9</span><h2>Solving systems in Python</h2></div>
+  <p>For a square system with exactly one solution, <code>np.linalg.solve(A, b)</code> is the tool. It runs a careful version of Gaussian elimination in compiled code.</p>
+  <div class="cell" data-label="np.linalg.solve"><pre class="py">import numpy as np
+
+A = np.array([[1, 1, 1], [2, -1, 1], [1, 2, -1]])
+b = np.array([6, 3, 2])
+x = np.linalg.solve(A, b)
+print(x)
+print(np.allclose(A @ x, b))</pre>
+  <pre class="o">[1. 2. 3.]
+True</pre></div>
+  <p>SymPy works with exact numbers and handles every case. <code>Matrix.rref()</code> returns the reduced matrix and the pivot columns; <code>linsolve</code> returns the solution set, with free variables left as symbols.</p>
+  <div class="cell" data-label="exact RREF with SymPy"><pre class="py">import sympy as sp
+
+Ab = sp.Matrix([[1, 2, -1, 3],
+                [2, 5,  1, 1],
+                [3, 7,  0, 4]])
+R, pivots = Ab.rref()
+print(R)
+print("pivot columns:", pivots)      # column 2 (z) has no pivot: free</pre>
+  <pre class="o">Matrix([[1, 0, -7, 13], [0, 1, 3, -5], [0, 0, 0, 0]])
+pivot columns: (0, 1)</pre></div>
+  <div class="cell" data-label="linsolve: one, none or infinitely many"><pre class="py">x, y, z = sp.symbols('x y z')
+A = sp.Matrix([[1, 2, -1], [2, 5, 1], [3, 7, 0]])
+print(sp.linsolve((A, sp.Matrix([3, 1, 4])), x, y, z))   # infinitely many
+print(sp.linsolve((A, sp.Matrix([3, 1, 2])), x, y, z))   # none: EmptySet</pre>
+  <pre class="o">{(7*z + 13, -3*z - 5, z)}
+EmptySet</pre></div>
+  <div class="note ok"><div class="lbl">More equations than unknowns</div><p>Real data usually gives an <em>overdetermined</em> system: more equations (data points) than unknowns (parameters), with no exact solution because of noise. Then you look for the <span class="mono">x</span> that makes <span class="mono">Ax</span> as close to <span class="mono">b</span> as possible: <strong>least squares</strong>, <code>np.linalg.lstsq</code>. That is linear regression, and a later topic of the subject.</p></div>
+</section>
+
+<section class="section" id="s-net">
+  <div class="sec-head"><span class="sec-num">3.10</span><h2>Application: network flow</h2></div>
+  <p>A <strong>network</strong> is a set of branches through which something flows (cars along streets, water through pipes, money between sectors of an economy) meeting at <strong>junctions</strong>. The basic assumption: <strong>at every junction, total flow in = total flow out</strong>. Each junction gives one linear equation, so the whole network is a linear system.</p>
+  <p>The one-way streets below meet at four intersections. The outside flows (cars per hour) are measured; the five inside flows <i class="v">x</i><sub>1</sub> … <i class="v">x</i><sub>5</sub> are unknown.</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>junction</th><th>in = out</th><th>equation</th></tr>
+    <tr><td>A</td><td class="mono">500 + x₄ = x₁ + x₅ + 200</td><td class="mono">x₁ − x₄ + x₅ = 300</td></tr>
+    <tr><td>B</td><td class="mono">x₁ + 100 = x₂ + 400</td><td class="mono">x₁ − x₂ = 300</td></tr>
+    <tr><td>C</td><td class="mono">x₂ + x₅ + 250 = x₃ + 150</td><td class="mono">x₂ − x₃ + x₅ = −100</td></tr>
+    <tr><td>D</td><td class="mono">x₃ = x₄ + 100</td><td class="mono">x₃ − x₄ = 100</td></tr>
+  </table></div>
+  <div class="cell" data-label="four junctions, five unknowns"><pre class="py">import sympy as sp
+
+x1, x2, x3, x4, x5 = sp.symbols('x1:6')
+Ab = sp.Matrix([[1,  0,  0, -1, 1,  300],
+                [1, -1,  0,  0, 0,  300],
+                [0,  1, -1,  0, 1, -100],
+                [0,  0,  1, -1, 0,  100]])
+print(Ab.rref()[0])
+print(sp.linsolve(Ab, x1, x2, x3, x4, x5))</pre>
+  <pre class="o">Matrix([[1, 0, 0, -1, 1, 300], [0, 1, 0, -1, 1, 0], [0, 0, 1, -1, 0, 100], [0, 0, 0, 0, 0, 0]])
+{(x4 - x5 + 300, x4 - x5, x4 + 100, x4, x5)}</pre></div>
+  <p>Four equations, five unknowns, and one equation is redundant (the outside flows balance, 850 in and 850 out), so there are two free variables. Call <i class="v">x</i><sub>4</sub> = <i class="v">s</i> and <i class="v">x</i><sub>5</sub> = <i class="v">t</i>: then <span class="mono">x₁ = 300 + s − t, x₂ = s − t, x₃ = 100 + s</span>. If a city could control the flow on two streets, it would control the whole network.</p>
+  <div class="lab" id="lab-net">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Control the traffic</span></div>
+    <div class="lab-body">
+      <p class="hint">Set the two free flows. Every junction always balances. But the streets are one-way, so a negative flow (red) is impossible in reality: find settings where every flow is ≥ 0.</p>
+      <div class="sliders"><label class="sl">s = x₄ <input type="range" id="nt-s" min="0" max="400" step="10" value="150"><b id="nt-sv">150</b></label><label class="sl">t = x₅ <input type="range" id="nt-t" min="0" max="400" step="10" value="50"><b id="nt-tv">50</b></label></div>
+      <svg class="plot net" id="nt-svg" viewBox="0 0 420 330" role="img" aria-label="traffic network" style="max-width:520px"></svg>
+      <div class="msg" id="nt-out"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-kirch">
+  <div class="sec-head"><span class="sec-num">3.11</span><h2>Application: electrical circuits (Kirchhoff's laws)</h2></div>
+  <p>An electrical network is analysed with two rules, <strong>Kirchhoff's laws</strong>:</p>
+  <ol>
+    <li><strong>Junction law:</strong> all the current flowing into a junction flows out of it.</li>
+    <li><strong>Loop law:</strong> around any closed loop, the sum of the voltage drops <span class="mono">IR</span> (current × resistance) equals the total voltage supplied by the batteries in that loop.</li>
+  </ol>
+  <p>Current is measured in amperes (A), resistance in ohms (Ω) and voltage in volts (V); <span class="mono">V = IR</span> is Ohm's law.</p>
+  <svg class="dia" viewBox="0 0 520 220" role="img" aria-label="a circuit with two batteries and three resistors">
+    <g stroke="var(--ink2)" stroke-width="2" fill="none">
+      <polyline points="60,40 460,40"/><polyline points="60,180 460,180"/>
+      <line x1="60" y1="40" x2="60" y2="88"/><line x1="60" y1="132" x2="60" y2="180"/>
+      <line x1="260" y1="40" x2="260" y2="80"/><line x1="260" y1="140" x2="260" y2="180"/>
+      <line x1="460" y1="40" x2="460" y2="88"/><line x1="460" y1="132" x2="460" y2="180"/>
+    </g>
+    <g stroke="var(--ink)" stroke-width="3"><line x1="40" y1="96" x2="80" y2="96"/><line x1="50" y1="106" x2="70" y2="106" stroke-width="6"/><line x1="440" y1="96" x2="480" y2="96"/><line x1="450" y1="106" x2="470" y2="106" stroke-width="6"/></g>
+    <g fill="var(--py-yellow-soft)" stroke="#c98300" stroke-width="1.6"><rect x="140" y="28" width="60" height="24" rx="4"/><rect x="248" y="80" width="24" height="60" rx="4"/><rect x="320" y="28" width="60" height="24" rx="4"/></g>
+    <g style="font-family:var(--f-mono);font-size:12px;fill:var(--ink)">
+      <text x="152" y="22">R₁ = 2 Ω</text><text x="280" y="114">R₂ = 4 Ω</text><text x="332" y="22">R₃ = 3 Ω</text>
+      <text x="0" y="124" style="fill:var(--coral)">14 V</text><text x="486" y="124" style="fill:var(--coral)">18 V</text>
+      <text x="96" y="64" style="fill:var(--py-blue)">I₁ →</text><text x="398" y="64" style="fill:var(--py-blue)">← I₃</text><text x="226" y="170" style="fill:var(--py-blue)">I₂ ↓</text>
+      <text x="254" y="30" style="font-weight:700">P</text><text x="254" y="200" style="font-weight:700">Q</text>
+    </g>
+    <circle cx="260" cy="40" r="4" fill="var(--ink)"/><circle cx="260" cy="180" r="4" fill="var(--ink)"/>
+  </svg>
+  <p>Currents <i class="v">I</i><sub>1</sub> and <i class="v">I</i><sub>3</sub> flow into junction P and <i class="v">I</i><sub>2</sub> flows out down the middle branch. That gives:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><td>junction P</td><td class="mono">I₁ − I₂ + I₃ = 0</td></tr>
+    <tr><td>left loop (14 V battery, R₁, R₂)</td><td class="mono">2I₁ + 4I₂ = 14</td></tr>
+    <tr><td>right loop (18 V battery, R₂, R₃)</td><td class="mono">4I₂ + 3I₃ = 18</td></tr>
+  </table></div>
+  <div class="cell" data-label="solve for the three currents"><pre class="py">import numpy as np
+
+A = np.array([[1, -1, 1],
+              [2,  4, 0],
+              [0,  4, 3]])
+b = np.array([0, 14, 18])
+I1, I2, I3 = np.linalg.solve(A, b)
+print(f"I1 = {I1:.2f} A, I2 = {I2:.2f} A, I3 = {I3:.2f} A")</pre>
+  <pre class="o">I1 = 1.00 A, I2 = 3.00 A, I3 = 2.00 A</pre></div>
+  <p>Junction Q gives <span class="mono">I₂ = I₁ + I₃</span> again, so it adds nothing new — one junction equation per independent junction is enough. A negative answer would just mean that current flows the other way round.</p>
+</section>
+
+<section class="section" id="s-fit">
+  <div class="sec-head"><span class="sec-num">3.12</span><h2>Application: a curve through given points</h2></div>
+  <p>Through any 3 points with different <i class="v">x</i>-values passes exactly one parabola <span class="mono">p(x) = a₀ + a₁x + a₂x²</span>. Each point (<i class="v">x</i><sub><i class="v">i</i></sub>, <i class="v">y</i><sub><i class="v">i</i></sub>) gives one linear equation in the unknown <strong>coefficients</strong>:</p>
+  <span class="formula">a₀ + a₁x<sub>i</sub> + a₂x<sub>i</sub>² = y<sub>i</sub></span>
+  <p>The equation is linear in <i class="v">a</i><sub>0</sub>, <i class="v">a</i><sub>1</sub>, <i class="v">a</i><sub>2</sub> even though the curve isn't a line: that's the trick behind <strong>polynomial regression</strong>. With <i class="v">n</i> points you can fit a polynomial of degree <i class="v">n</i> − 1.</p>
+  <div class="lab" id="lab-fit">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Fit a polynomial through the points</span></div>
+    <div class="lab-body">
+      <p class="hint">Drag the points. The system is rebuilt and solved each time.</p>
+      <div class="row"><span class="seg" id="ft-n"><button class="btn on" data-n="3" type="button">3 points · parabola</button><button class="btn" data-n="4" type="button">4 points · cubic</button><button class="btn" data-n="2" type="button">2 points · line</button></span></div>
+      <svg class="plot" id="ft-svg" viewBox="0 0 360 300" role="img" aria-label="points and the fitted curve"></svg>
+      <div class="math" id="ft-sys"></div>
+      <div class="msg info" id="ft-out"></div>
+    </div>
+  </div>
+  <div class="cell" data-label="the same thing with np.vander"><pre class="py">import numpy as np
+
+xs = np.array([1, 2, 3])
+ys = np.array([4, 0, 12])
+V = np.vander(xs, increasing=True)     # columns 1, x, x^2
+print(V)
+a = np.linalg.solve(V, ys)
+print(a)                               # p(x) = 24 - 28x + 8x^2</pre>
+  <pre class="o">[[1 1 1]
+ [1 2 4]
+ [1 3 9]]
+[ 24. -28.   8.]</pre></div>
+</section>
+
+<section class="section" id="s-quiz">
+  <div class="sec-head"><span class="sec-num">3.13</span><h2>Check yourself</h2></div>
+  <div class="quiz" data-id="l3">
+    <div class="quiz-top"><h3>Chapter 3 quiz</h3><span class="quiz-score"></span></div>
+    <div class="q" data-a="2"><div class="q-text">Which equation is linear?</div>
+      <div class="q-opts"><button class="q-opt"><span class="mono">xy − z = 1</span></button><button class="q-opt"><span class="mono">x² + y = 4</span></button><button class="q-opt"><span class="mono">√3·x − πy = 0.5</span></button><button class="q-opt"><span class="mono">1/x + y = 2</span></button></div>
+      <div class="q-fb">√3 and π are just coefficients; the variables appear to the first power. The others contain a product, a square or 1/x.</div></div>
+    <div class="q" data-a="3"><div class="q-text">Can a linear system have exactly two solutions?</div>
+      <div class="q-opts"><button class="q-opt">Yes, if there are two unknowns</button><button class="q-opt">Yes, if it's quadratic</button><button class="q-opt">Only if it has two equations</button><button class="q-opt">No: it has 0, 1 or infinitely many</button></div>
+      <div class="q-fb">If two different points solve it, so does every point on the line through them.</div></div>
+    <div class="q" data-a="0"><div class="q-text">What is the augmented matrix of <span class="mono">2x − z = 5, y + 3z = 1</span>?</div>
+      <div class="q-opts"><button class="q-opt"><span class="mx" data-m="2 0 -1 5; 0 1 3 1" data-aug="3"></span></button><button class="q-opt"><span class="mx" data-m="2 -1 5; 1 3 1" data-aug="2"></span></button><button class="q-opt"><span class="mx" data-m="2 0 -1; 0 1 3"></span></button><button class="q-opt"><span class="mx" data-m="2 1; 0 3; -1 1"></span></button></div>
+      <div class="q-fb">Line the variables up in the order x, y, z; a missing variable gets a 0; constants go after the bar.</div></div>
+    <div class="q" data-a="1"><div class="q-text">Which matrix is in <em>reduced</em> row-echelon form?</div>
+      <div class="q-opts"><button class="q-opt"><span class="mx" data-m="1 3 0; 0 1 2"></span></button><button class="q-opt"><span class="mx" data-m="1 0 4; 0 1 -2; 0 0 0"></span></button><button class="q-opt"><span class="mx" data-m="0 1 2; 1 0 3"></span></button><button class="q-opt"><span class="mx" data-m="1 0 0; 0 2 0; 0 0 1"></span></button></div>
+      <div class="q-fb">Leading 1s in a staircase with zeros above and below them, and the zero row at the bottom. The first has a 3 above a leading 1, the third's staircase goes the wrong way, and the last has a leading 2.</div></div>
+    <div class="q" data-a="2"><div class="q-text">Elimination gives the row <span class="mx" data-m="0 0 0 7" data-aug="3"></span>. What does it mean?</div>
+      <div class="q-opts"><button class="q-opt">The last variable is 7</button><button class="q-opt">Infinitely many solutions</button><button class="q-opt">No solution: the row says 0 = 7</button><button class="q-opt">Nothing; delete it</button></div>
+      <div class="q-fb">All coefficients are 0 but the right side isn't: the system is inconsistent.</div></div>
+    <div class="q" data-a="0"><div class="q-text">The RREF of a system is <span class="mx" data-m="1 0 2 5; 0 1 -1 3; 0 0 0 0" data-aug="3"></span> (unknowns x, y, z). The general solution is …</div>
+      <div class="q-opts"><button class="q-opt"><span class="mono">x = 5 − 2t, y = 3 + t, z = t</span></button><button class="q-opt"><span class="mono">x = 5, y = 3, z = 0</span></button><button class="q-opt"><span class="mono">x = 5 + 2t, y = 3 − t, z = t</span></button><button class="q-opt">no solution</button></div>
+      <div class="q-fb">z is free (no leading 1 in its column). Row 1: x + 2z = 5, so x = 5 − 2t. Row 2: y − z = 3, so y = 3 + t. (x = 5, y = 3, z = 0 is just the solution with t = 0.)</div></div>
+    <div class="q" data-a="3"><div class="q-text">A consistent system has 3 equations and 5 unknowns. How many solutions?</div>
+      <div class="q-opts"><button class="q-opt">Exactly one</button><button class="q-opt">None</button><button class="q-opt">Exactly two</button><button class="q-opt">Infinitely many</button></div>
+      <div class="q-fb">At most 3 leading 1s for 5 columns, so at least 2 free variables.</div></div>
+    <div class="q" data-a="1"><div class="q-text">What's the difference between Gaussian and Gauss–Jordan elimination?</div>
+      <div class="q-opts"><button class="q-opt">Gauss–Jordan uses different row operations</button><button class="q-opt">Gauss–Jordan continues to <em>reduced</em> row-echelon form, so no back-substitution is needed</button><button class="q-opt">Gaussian only works for 2 × 2 systems</button><button class="q-opt">They give different solutions</button></div>
+      <div class="q-fb">Same operations, same solutions; Gauss–Jordan just also clears above each leading 1.</div></div>
+    <div class="q" data-a="2"><div class="q-text">In a traffic network, what does each junction contribute?</div>
+      <div class="q-opts"><button class="q-opt">One unknown</button><button class="q-opt">A free variable</button><button class="q-opt">One linear equation: flow in = flow out</button><button class="q-opt">One row of zeros</button></div>
+      <div class="q-fb">Conservation at each junction gives one equation; the flows along branches are the unknowns.</div></div>
+    <div class="q" data-a="0"><div class="q-text">Why is it better to use <code>np.linalg.solve(A, b)</code> than <code>np.linalg.inv(A) @ b</code>?</div>
+      <div class="q-opts"><button class="q-opt">It's faster and more accurate</button><button class="q-opt">It gives a different, more correct answer in exact arithmetic</button><button class="q-opt"><code>inv</code> doesn't work on square matrices</button><button class="q-opt">It handles systems with infinitely many solutions</button></div>
+      <div class="q-fb">Mathematically they're the same, but <code>solve</code> does one elimination instead of building the whole inverse. (Neither handles free variables — use SymPy for that.)</div></div>
+    <div class="row"><button class="btn quiz-reset" type="button">↺ reset quiz</button></div>
+  </div>
+</section>
+
+<section class="section" id="s-sum">
+  <div class="sec-head"><span class="sec-num">✓</span><h2>Summary</h2></div>
+  <div class="summary"><ul>
+    <li>A linear equation: <i>a</i>₁<i>x</i>₁ + ⋯ + <i>a</i>ₙ<i>x</i>ₙ = <i>b</i> — variables to the first power only, no products, roots or functions of them.</li>
+    <li>A linear system has 0, 1 or infinitely many solutions. Consistent = at least one.</li>
+    <li>Write it as <i>Ax</i> = <i>b</i>, or as the augmented matrix <code>[A | b]</code>, with variables lined up and missing ones as 0.</li>
+    <li>REF: zero rows at the bottom, leading 1s, staircase to the right. RREF: also zeros above and below each leading 1 (and it's unique).</li>
+    <li>Gaussian elimination: reduce to REF, then back-substitute. Gauss–Jordan: reduce to RREF and read the answer off.</li>
+    <li>A row [0 ⋯ 0 | c ≠ 0] → no solution. Free variables (columns without a leading 1) → infinitely many, written with parameters.</li>
+    <li>Python: <code>np.linalg.solve</code> for one solution; SymPy's <code>rref()</code> and <code>linsolve</code> for exact answers and free variables.</li>
+    <li>Applications: network flow (in = out at each junction), Kirchhoff's laws (junctions and loops), and fitting a polynomial through points.</li>
+  </ul></div>
+</section>
+
+<div id="lec-nav"></div>
+</main>
+<aside class="toc"></aside>
+</div>
+
+<script>
+document.addEventListener('ds:ready', () => {
+  const { F, M, Fr, randInt, workbench, niceInvertible } = LA;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const MX = window.DS_MX;
+
+  /* ---- Lab: linear or not ---- */
+  (() => {
+    const Q = [
+      ['3x − 2y = 7', 1, 'Both variables to the first power, constant on the right.'],
+      ['x₁ + 5x₂ − √2·x₃ = 1', 1, '√2 is only a coefficient; the variables themselves are fine.'],
+      ['xy + z = 4', 0, 'xy is a product of two variables.'],
+      ['x² + y = 1', 0, 'x is squared.'],
+      ['½x − y + 0.3z = −1', 1, 'Fractions and decimals are fine as coefficients.'],
+      ['√x + y = 3', 0, 'x appears under a square root (x to the power ½).'],
+      ['sin x + y = 0', 0, 'x is inside a function.'],
+      ['2x + πy = e', 1, 'π and e are just numbers.'],
+      ['3/x + y = 2', 0, '1/x is x to the power −1.'],
+      ['x₁ = 2x₂ − 4x₃ + 1', 1, 'Rearrange to x₁ − 2x₂ + 4x₃ = 1: linear.'],
+      ['eˣ − y = 0', 0, 'x is in an exponent.'],
+      ['x + y + z = 0', 1, 'The simplest kind: all coefficients 1.']
+    ];
+    let done = 0, right = 0;
+    function build() {
+      done = right = 0; $('#lin-score').textContent = '0 / 0';
+      const qs = Q.slice().sort(() => Math.random() - .5).slice(0, 8);
+      $('#lin-list').innerHTML = qs.map((q, k) => `<div class="sort-q" data-k="${k}"><pre class="eq" style="font-family:Georgia,serif;font-style:italic;font-size:1rem">${q[0]}</pre><div class="choices" style="margin:0"><button class="btn" type="button">linear</button><button class="btn" type="button">not linear</button></div><div class="fb"></div></div>`).join('');
+      $$('#lin-list .sort-q').forEach((row, k) => {
+        const q = qs[k], btns = Array.from(row.querySelectorAll('.btn'));
+        btns.forEach((b, i) => b.addEventListener('click', () => {
+          if (row.classList.contains('done')) return;
+          row.classList.add('done'); done++;
+          const ans = q[1] ? 0 : 1, ok = i === ans; if (ok) right++;
+          btns[ans].classList.add('right'); if (!ok) b.classList.add('wrong');
+          row.querySelector('.fb').innerHTML = (ok ? '<b style="color:var(--green)">Right.</b> ' : '<b style="color:var(--coral)">Not quite.</b> ') + q[2];
+          $('#lin-score').textContent = `${right} / ${done}`;
+        }));
+      });
+    }
+    $('#lin-reset').addEventListener('click', build); build();
+  })();
+
+  /* ---- Lab: two lines ---- */
+  (() => {
+    const names = ['a₁', 'b₁', 'c₁', 'a₂', 'b₂', 'c₂'];
+    const presets = [['one solution', [1, 1, 4, 1, -1, 2]], ['parallel', [1, 2, 4, 2, 4, 2]], ['same line', [1, 2, 4, 2, 4, 8]]];
+    $('#ln-sl').innerHTML = names.map((n, i) => `<label class="sl">${n} <input type="range" min="-5" max="5" step="1" value="${presets[0][1][i]}" data-i="${i}"><b>${presets[0][1][i]}</b></label>`).join('');
+    $('#ln-presets').innerHTML = presets.map((p, i) => `<button class="btn" data-p="${i}" type="button">${p[0]}</button>`).join('');
+    const sl = $$('#ln-sl input');
+    $$('#ln-presets .btn').forEach(b => b.addEventListener('click', () => { presets[+b.dataset.p][1].forEach((v, i) => sl[i].value = v); draw(); }));
+    sl.forEach(s => s.addEventListener('input', draw));
+    const S = 20, ox = 180, oy = 150, P = (x, y) => [ox + x * S, oy - y * S];
+    const term = (a, v, first) => a === 0 ? '' : `${a < 0 ? (first ? '−' : ' − ') : (first ? '' : ' + ')}${Math.abs(a) === 1 ? '' : Math.abs(a)}${v}`;
+    const eqs = (a, b, c) => { const l = (term(a, 'x', true) + term(b, 'y', a === 0)) || '0'; return `${l} = ${String(c).replace('-', '−')}`; };
+    function line(a, b, c, cls) {
+      if (a === 0 && b === 0) return '';
+      let p1, p2;
+      if (Math.abs(b) > 1e-9) { p1 = [-10, (c - a * -10) / b]; p2 = [10, (c - a * 10) / b]; } else { p1 = [c / a, -10]; p2 = [c / a, 10]; }
+      return `<line class="${cls}" x1="${P(...p1)[0]}" y1="${P(...p1)[1]}" x2="${P(...p2)[0]}" y2="${P(...p2)[1]}"/>`;
+    }
+    function draw() {
+      const v = sl.map(s => +s.value); sl.forEach((s, i) => s.nextElementSibling.textContent = v[i]);
+      const [a1, b1, c1, a2, b2, c2] = v;
+      $('#ln-eq').innerHTML = `<div class="eqs"><span style="color:var(--py-blue)">${eqs(a1, b1, c1)}</span><br><span style="color:var(--coral)">${eqs(a2, b2, c2)}</span></div><span class="op">→</span>${MX([[a1, b1, c1], [a2, b2, c2]], { aug: 2 })}`;
+      let g = '<g class="grid">'; for (let k = -9; k <= 9; k++) g += `<line x1="${ox + k * S}" y1="0" x2="${ox + k * S}" y2="300"/><line x1="0" y1="${oy + k * S}" x2="360" y2="${oy + k * S}"/>`;
+      g += `</g><line class="axis" x1="0" y1="${oy}" x2="360" y2="${oy}"/><line class="axis" x1="${ox}" y1="0" x2="${ox}" y2="300"/>`;
+      g += line(a1, b1, c1, 'l1') + line(a2, b2, c2, 'l2');
+      const out = $('#ln-out'), det = a1 * b2 - a2 * b1;
+      if ((a1 === 0 && b1 === 0) || (a2 === 0 && b2 === 0)) { out.className = 'msg bad'; out.textContent = 'An equation with both coefficients 0 isn\'t a line. Move a or b away from 0.'; }
+      else if (det !== 0) {
+        const x = (c1 * b2 - c2 * b1) / det, y = (a1 * c2 - a2 * c1) / det;
+        g += `<circle class="hit" cx="${P(x, y)[0]}" cy="${P(x, y)[1]}" r="6"/>`;
+        out.className = 'msg ok'; out.innerHTML = `The lines cross once: <b>exactly one solution</b>, x = ${+x.toFixed(3)}, y = ${+y.toFixed(3)}.`.replace(/-(?=\d)/g, '−');
+      } else {
+        const same = a1 * c2 === a2 * c1 && b1 * c2 === b2 * c1;
+        out.className = 'msg ' + (same ? 'info' : 'bad');
+        out.innerHTML = same ? 'One equation is a multiple of the other: they describe the <b>same line</b>, so <b>infinitely many solutions</b>.' : 'Same slope, different lines: <b>parallel</b>, they never meet. <b>No solution</b> (inconsistent).';
+      }
+      $('#ln-svg').innerHTML = g;
+    }
+    draw();
+  })();
+
+  /* ---- Lab: REF / RREF / neither ---- */
+  (() => {
+    const pool = [
+      [[1, 2, 3], [0, 1, 4], [0, 0, 1]], [[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[1, 0, 5], [0, 1, -2], [0, 0, 0]],
+      [[1, 3, 0, 2], [0, 0, 1, 4]], [[1, 4, -1], [0, 0, 0], [0, 1, 3]], [[0, 1, 2], [1, 0, 3]], [[1, 2, -1], [0, 3, 1], [0, 0, 1]],
+      [[1, 0, 2, 0], [0, 1, 1, 0], [0, 0, 0, 1]], [[1, 5, 2], [0, 1, 7], [0, 0, 0]], [[1, 2, 0], [0, 1, 0], [0, 0, 1]],
+      [[1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 0, 0], [1, 2, 3]], [[1, -3, 0, 4], [0, 0, 1, 2], [0, 0, 0, 0]], [[2, 4, 6], [0, 1, 1]]
+    ];
+    const opts = ['reduced row-echelon (RREF)', 'row-echelon, not reduced', 'not row-echelon'];
+    let A, ans, done = false, asked = 0, right = 0, last = -1;
+    function why(B) {
+      const k = B[0].length;
+      for (let i = 0; i < B.length; i++) {
+        const c = M.leadCol(B[i], k);
+        if (c < 0) { if (B.slice(i + 1).some(r => M.leadCol(r, k) >= 0)) return `Row ${i + 1} is all zeros but a nonzero row comes after it.`; continue; }
+        if (!B[i][c].one) return `The first nonzero entry of row ${i + 1} is ${B[i][c]}, not 1.`;
+        if (i > 0) { const p = M.leadCol(B[i - 1], k); if (p >= 0 && c <= p) return `The leading 1 of row ${i + 1} isn't to the right of the one in row ${i}.`; }
+      }
+      for (let i = 0; i < B.length; i++) { const c = M.leadCol(B[i], k); if (c >= 0 && B.some((r, q) => q !== i && !r[c].zero)) return `It's in row-echelon form, but column ${c + 1} has a leading 1 and another nonzero entry, so it's not reduced.`; }
+      return 'Every rule holds, including zeros above and below each leading 1.';
+    }
+    function next() {
+      let k; do k = randInt(0, pool.length - 1); while (k === last); last = k;
+      A = M.of(pool[k]); ans = M.isRREF(A) ? 0 : M.isREF(A) ? 1 : 2; done = false;
+      $('#rf-m').innerHTML = MX(M.str(A));
+      $('#rf-opts').innerHTML = opts.map((o, i) => `<button class="btn" data-i="${i}" type="button">${o}</button>`).join('');
+      $$('#rf-opts .btn').forEach(b => b.addEventListener('click', () => {
+        if (done) return; done = true; asked++;
+        const ok = +b.dataset.i === ans; if (ok) right++;
+        $$('#rf-opts .btn')[ans].classList.add('right'); if (!ok) b.classList.add('wrong');
+        $('#rf-fb').className = 'msg ' + (ok ? 'ok' : 'bad'); $('#rf-fb').textContent = why(A).replace(/-(?=\d)/g, '−');
+        $('#rf-score').textContent = `${right} / ${asked}`;
+      }));
+      $('#rf-fb').className = 'msg'; $('#rf-fb').textContent = 'Pick one.';
+    }
+    $('#rf-next').addEventListener('click', next); next();
+  })();
+
+  /* ---- Lab: system workbench ---- */
+  (() => {
+    const randSys = () => {
+      const A = niceInvertible(3, 1), x = [randInt(-3, 4), randInt(-3, 4), randInt(-3, 4)].map(v => F(v));
+      const b = M.mul(A, x.map(v => [v]));
+      return M.hstack(A, b);
+    };
+    const presets = [
+      { name: 'one solution', A: M.of([[1, 1, 1, 6], [2, -1, 1, 3], [1, 2, -1, 2]]) },
+      { name: 'no solution', A: M.of([[1, 2, -1, 3], [2, 5, 1, 1], [3, 7, 0, 2]]) },
+      { name: 'infinitely many', A: M.of([[1, 2, -1, 3], [2, 5, 1, 1], [3, 7, 0, 4]]) },
+      { name: '2 equations', A: M.of([[2, 4, 10], [3, -1, 1]]), vars: ['x', 'y'] },
+      { name: '🎲 random 3×3', A: randSys }
+    ];
+    const host = $('#wb');
+    workbench(host, { A: presets[0].A, aug: 3, mode: 'system', vars: ['x', 'y', 'z'], presets });
+    // presets have different shapes, so rebuild the workbench with the right bar position each time
+    host.addEventListener('click', e => {
+      const b = e.target.closest('[data-p]'); if (!b) return;
+      e.stopPropagation();
+      const p = presets[+b.dataset.p], A = typeof p.A === 'function' ? p.A() : p.A;
+      workbench(host, { A, aug: A[0].length - 1, mode: 'system', vars: p.vars || ['x', 'y', 'z'], presets });
+    }, true);
+  })();
+
+  /* ---- Lab: traffic network ---- */
+  (() => {
+    const nodes = { A: [90, 80], B: [330, 80], C: [330, 250], D: [90, 250] };
+    const roads = [['x₁', 'A', 'B', s => 300 + s.s - s.t], ['x₂', 'B', 'C', s => s.s - s.t], ['x₃', 'D', 'C', s => 100 + s.s, true], ['x₄', 'A', 'D', s => s.s, true], ['x₅', 'A', 'C', s => s.t]];
+    // road direction: x3 runs C→D, x4 runs D→A
+    const dir = { 'x₃': ['C', 'D'], 'x₄': ['D', 'A'] };
+    const ext = [['A', 0, -1, 500, 'in'], ['A', -1, 0, 200, 'out'], ['B', 0, -1, 100, 'in'], ['B', 1, 0, 400, 'out'], ['C', 1, 0, 250, 'in'], ['C', 0, 1, 150, 'out'], ['D', 0, 1, 100, 'out']];
+    function draw() {
+      const st = { s: +$('#nt-s').value, t: +$('#nt-t').value };
+      $('#nt-sv').textContent = st.s; $('#nt-tv').textContent = st.t;
+      let g = '', bad = [];
+      ext.forEach(([n, dx, dy, v, io]) => {
+        const [x, y] = nodes[n], x2 = x + dx * 60, y2 = y + dy * 55;
+        const [ax, ay] = io === "in" ? [x2, y2] : [x, y], [bx, by] = io === "in" ? [x + dx * 18, y + dy * 18] : [x2, y2];
+        g += `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" style="stroke:var(--faint);stroke-width:3;marker-end:url(#arr)"/>`;
+        g += `<text x="${x2 + (dx ? dx * 4 - (dx < 0 ? 24 : 0) : -12)}" y="${y2 + (dy ? (dy > 0 ? 14 : -4) : -6)}" style="fill:var(--muted)">${v}</text>`;
+      });
+      roads.forEach(([nm, , , f]) => {
+        const [from, to] = dir[nm] || [roads.find(r => r[0] === nm)[1], roads.find(r => r[0] === nm)[2]];
+        const [x1, y1] = nodes[from], [x2, y2] = nodes[to], v = f(st);
+        if (v < 0) bad.push(nm);
+        const w = Math.max(2, Math.min(16, Math.abs(v) / 40 + 2));
+        g += `<line class="road" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="flow${v < 0 ? ' neg' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke-width:${w}"/>`;
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, ang = Math.atan2(y2 - y1, x2 - x1);
+        g += `<polygon points="${mx + 9 * Math.cos(ang)},${my + 9 * Math.sin(ang)} ${mx - 7 * Math.cos(ang) + 7 * Math.sin(ang)},${my - 7 * Math.sin(ang) - 7 * Math.cos(ang)} ${mx - 7 * Math.cos(ang) - 7 * Math.sin(ang)},${my - 7 * Math.sin(ang) + 7 * Math.cos(ang)}" style="fill:${v < 0 ? 'var(--coral)' : 'var(--ink)'}"/>`;
+        const lx = mx + (nm === 'x₅' ? 14 : (y1 === y2 ? 0 : (x1 < 200 ? -58 : 12))), ly = my + (y1 === y2 ? (y1 < 150 ? -12 : 24) : (nm === 'x₅' ? -10 : 4));
+        g += `<text x="${lx - (y1 === y2 ? 28 : 0)}" y="${ly}" style="font-weight:700;fill:${v < 0 ? 'var(--coral)' : 'var(--ink)'}">${nm} = ${v}</text>`.replace(/= -/, '= −');
+      });
+      Object.entries(nodes).forEach(([n, [x, y]]) => { g += `<circle class="node" cx="${x}" cy="${y}" r="14"/><text class="node-t" x="${x - 4}" y="${y + 4}">${n}</text>`; });
+      $('#nt-svg').innerHTML = `<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--faint)"/></marker></defs>` + g;
+      const o = $('#nt-out');
+      if (bad.length) { o.className = 'msg bad'; o.innerHTML = `${bad.join(', ')} is negative: cars would have to drive the wrong way down a one-way street. Mathematically fine, physically impossible. Here that happens whenever t &gt; s.`; }
+      else { o.className = 'msg ok'; o.innerHTML = 'Every flow is ≥ 0 and every junction balances. A: 500 + x₄ = x₁ + x₅ + 200 ✓ — check the others yourself. Any s ≥ t works.'; }
+    }
+    $('#nt-s').addEventListener('input', draw); $('#nt-t').addEventListener('input', draw); draw();
+  })();
+
+  /* ---- Lab: polynomial fit ---- */
+  (() => {
+    const svg = $('#ft-svg');
+    const S = 30, ox = 40, oy = 240, P = (x, y) => [ox + x * S, oy - y * S], U = (px, py) => [(px - ox) / S, (oy - py) / S];
+    const starts = { 2: [[1, 1], [8, 5]], 3: [[1, 2], [4, 6], [8, 3]], 4: [[1, 1], [3, 6], [6, 2], [9, 5]] };
+    let pts = starts[3].map(p => p.slice()), drag = -1;
+    $$('#ft-n .btn').forEach(b => b.addEventListener('click', () => { $$('#ft-n .btn').forEach(x => x.classList.toggle('on', x === b)); pts = starts[b.dataset.n].map(p => p.slice()); draw(); }));
+    const r1 = v => Math.round(v * 2) / 2;
+    function solve() {
+      const n = pts.length;
+      if (new Set(pts.map(p => p[0])).size < n) return null;
+      const Ab = pts.map(([x, y]) => [...Array.from({ length: n }, (_, k) => Fr.parse(String(x)).num() ** k), y].map(v => Fr.parse(String(+v.toFixed(4)))));
+      const R = M.rref(Ab, n);
+      return R.map(r => r[n]);
+    }
+    function draw() {
+      let g = '<g class="grid">'; for (let k = 0; k <= 11; k++) g += `<line x1="${ox + k * S}" y1="0" x2="${ox + k * S}" y2="300"/>`; for (let k = -1; k <= 8; k++) g += `<line x1="0" y1="${oy - k * S}" x2="360" y2="${oy - k * S}"/>`;
+      g += `</g><line class="axis" x1="0" y1="${oy}" x2="360" y2="${oy}"/><line class="axis" x1="${ox}" y1="0" x2="${ox}" y2="300"/>`;
+      const a = solve(), n = pts.length;
+      if (a) {
+        const f = x => a.reduce((s, c, k) => s + c.num() * x ** k, 0);
+        let d = ''; for (let px = 0; px <= 360; px += 3) { const x = U(px, 0)[0], y = f(x); const [, py] = P(x, Math.max(-20, Math.min(30, y))); d += (d ? 'L' : 'M') + px + ',' + py; }
+        g += `<path class="l1" d="${d}"/>`;
+      }
+      pts.forEach(([x, y], i) => { g += `<circle class="pt" cx="${P(x, y)[0]}" cy="${P(x, y)[1]}" r="8" data-i="${i}"/>`; });
+      svg.innerHTML = g;
+      const vars = ['a₀', 'a₁', 'a₂', 'a₃'].slice(0, n);
+      const fmt = v => String(v).replace(/-/g, '−');
+      $('#ft-sys').innerHTML = MX(pts.map(([x]) => Array.from({ length: n }, (_, k) => fmt(+(x ** k).toFixed(3)))) ) + MX(vars.map(v => [v])) + '<span class="op">=</span>' + MX(pts.map(([, y]) => [fmt(y)])) + `<span class="lbl2">one row per point: 1, x, x²${n > 3 ? ', x³' : ''} at that point</span>`;
+      const o = $('#ft-out');
+      if (!a) { o.className = 'msg bad'; o.textContent = 'Two points share an x-value: the matrix has two equal rows, so the system has no unique solution (no function can pass through both).'; return; }
+      const num = c => +c.num().toFixed(3);
+      const terms = a.map((c, k) => ({ c: num(c), k })).filter(t => t.c !== 0);
+      const poly = terms.map((t, i) => `${t.c < 0 ? (i ? ' − ' : '−') : (i ? ' + ' : '')}${Math.abs(t.c)}${t.k ? 'x' : ''}${t.k > 1 ? (t.k === 2 ? '²' : '³') : ''}`).join('') || '0';
+      o.className = 'msg ok'; o.innerHTML = `p(x) = <b class="mono">${poly}</b>`;
+    }
+    const pos = e => { const r = svg.getBoundingClientRect(), t = e.touches ? e.touches[0] : e; return [(t.clientX - r.left) * 360 / r.width, (t.clientY - r.top) * 300 / r.height]; };
+    svg.addEventListener('pointerdown', e => { const c = e.target.closest('.pt'); if (c) { drag = +c.dataset.i; svg.setPointerCapture(e.pointerId); } });
+    svg.addEventListener('pointermove', e => { if (drag < 0) return; const [x, y] = U(...pos(e)); pts[drag] = [Math.max(0, Math.min(10, r1(x))), Math.max(-1, Math.min(8, r1(y)))]; draw(); });
+    svg.addEventListener('pointerup', () => { drag = -1; });
+    draw();
+  })();
+});
+</script>
+</body>
+</html>

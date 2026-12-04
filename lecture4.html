@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch 4 · Determinants — Linear Algebra for Data Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=1">
+<script src="assets/site.js?v=1"></script>
+<script src="assets/la.js?v=1"></script>
+<style>
+.terms{display:grid;gap:.45rem;margin:.5rem 0}
+.term{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;font-family:var(--f-mono);font-size:.84rem;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:.35rem .6rem}
+.term.skip{opacity:.5}
+.checker{display:inline-grid;grid-template-columns:repeat(4,1.9rem);gap:3px;vertical-align:middle;margin:.3rem .5rem}
+.checker span{display:grid;place-items:center;height:1.9rem;border-radius:5px;font-family:var(--f-mono);font-weight:700}
+.checker .p{background:var(--green-soft);color:var(--green)} .checker .m{background:var(--coral-soft);color:var(--coral)}
+.sarrus{display:block;width:100%;max-width:460px;height:auto;margin:.6rem auto}
+.sarrus text{font-family:var(--f-mono);font-size:15px;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:6px;font-weight:600}
+.sarrus .ext{fill:var(--faint)}
+</style>
+</head>
+<body data-page="l4">
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">chapter 4 <b>·</b> determinants</div>
+      <h1>One number that <span class="u">tells a lot</span>.</h1>
+      <p class="lead">Every square matrix has a determinant: a single number that says whether the matrix is invertible, how it scales areas and volumes, and gives formulas for inverses and solutions. This chapter computes it by cofactor expansion, with shortcuts for small and triangular matrices, then covers its properties, how row operations change it, Cramer's rule, the adjoint, and areas and lines in the plane.</p>
+      <div class="tags"><span>det(A)</span><span>minors &amp; cofactors</span><span>cofactor expansion</span><span>diagonal rule</span><span>triangular</span><span>det(AB)</span><span>row operations</span><span>Cramer's rule</span><span>adjoint</span><span>area</span></div>
+      <div class="meta"><span><b>Builds on:</b> chapters 2 and 3 (inverses, row operations, systems)</span><span><b>Hands-on:</b> live NumPy &amp; SymPy cells · 6 labs · quiz</span></div>
+    </div>
+    <div class="repl" aria-hidden="true"><span class="p">&gt;&gt;&gt;</span> np.linalg.det([[1, 2],<br><span class="p">...</span>                [3, 4]])<br><span class="o">-2.0000000000000004</span><br><span class="p">&gt;&gt;&gt;</span> sp.Matrix([[1, 2], [3, 4]]).det()<br><span class="o">-2</span><br><span class="p">&gt;&gt;&gt;</span> <span class="cursor"></span></div>
+  </div>
+</header>
+
+<div class="page">
+<main class="content">
+
+<section class="section" id="s-what">
+  <div class="sec-head"><span class="sec-num">4.1</span><h2>What a determinant is</h2></div>
+  <p>A function like <span class="mono">f(x) = x²</span> turns a number into a number. The <strong>determinant</strong> turns a <strong>square matrix</strong> into a number, written <span class="mono">det(A)</span> or with vertical bars, <span class="mono">|A|</span>. Determinants first came from solving linear systems; today we value them because they tie together much of linear algebra: invertibility, inverses, solutions of systems, areas and volumes, and (later) eigenvalues and linear transformations.</p>
+  <p>You've already met one. Chapter 2 showed that <span class="mx" data-m="a b; c d"></span> is invertible exactly when <span class="mono">ad − bc ≠ 0</span>. That number is its determinant:</p>
+  <div class="math"><span class="mono">1 × 1:</span><span class="mono">det[a₁₁] = a₁₁</span><span style="width:2rem"></span><span class="mono">2 × 2:</span><span class="mx det" data-m="a b; c d"></span><span class="op">=</span><span class="mono">ad − bc</span></div>
+  <div class="math"><span class="mx det" data-m="3 1; 4 -2"></span><span class="op">= (3)(−2) − (1)(4) = −10</span><span style="width:2rem"></span><span class="mx det" data-m="2 6; 1 3"></span><span class="op">= 6 − 6 = 0</span><span class="lbl2">the second matrix is singular: its first row is twice its second</span></div>
+  <p>For bigger matrices, the determinant of an <i class="v">n</i> × <i class="v">n</i> matrix is defined through determinants of (<i class="v">n</i> − 1) × (<i class="v">n</i> − 1) matrices: 3 × 3 through 2 × 2, 4 × 4 through 3 × 3, and so on. That's cofactor expansion.</p>
+</section>
+
+<section class="section" id="s-minors">
+  <div class="sec-head"><span class="sec-num">4.2</span><h2>Minors and cofactors</h2></div>
+  <div class="note plain"><div class="lbl">Definitions</div><p>The <strong>minor</strong> <span class="mono">M<sub>ij</sub></span> of entry <span class="mono">a<sub>ij</sub></span> is the determinant of the smaller matrix left when you delete row <i class="v">i</i> and column <i class="v">j</i>. The <strong>cofactor</strong> is the minor with a sign: <span class="mono">C<sub>ij</sub> = (−1)<sup>i+j</sup> M<sub>ij</sub></span>.</p></div>
+  <p>The sign <span class="mono">(−1)<sup>i+j</sup></span> is + when <i class="v">i</i> + <i class="v">j</i> is even and − when it's odd, which makes a checkerboard starting with + in the top-left corner:</p>
+  <div class="math"><span class="checker" aria-label="sign pattern"><span class="p">+</span><span class="m">−</span><span class="p">+</span><span class="m">−</span><span class="m">−</span><span class="p">+</span><span class="m">−</span><span class="p">+</span><span class="p">+</span><span class="m">−</span><span class="p">+</span><span class="m">−</span><span class="m">−</span><span class="p">+</span><span class="m">−</span><span class="p">+</span></span><span class="lbl2">so a cofactor is either the minor itself or its negative</span></div>
+  <p>Example, with <span class="mx" data-m="2 -1 3; 1 4 0; -2 1 5"></span>:</p>
+  <div class="math"><span class="mono">M₁₁ =</span><span class="mx det" data-m="4 0; 1 5"></span><span class="op">= 20 − 0 = 20,&nbsp; C₁₁ = +20</span><span style="width:1.5rem"></span><span class="mono">M₃₂ =</span><span class="mx det" data-m="2 3; 1 0"></span><span class="op">= 0 − 3 = −3,&nbsp; C₃₂ = −(−3) = 3</span></div>
+  <div class="lab" id="lab-minor">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Minor and cofactor of any entry</span></div>
+    <div class="lab-body">
+      <p class="hint">Click an entry. Its row and column are crossed out; what's left is the minor's matrix. Edit the numbers if you like.</p>
+      <div class="stage"><span class="mx-name">A</span> = <span id="mn-in"></span></div>
+      <div class="work" id="mn-show" style="font-size:1rem"></div>
+      <div class="explain" id="mn-why">Click an entry of the matrix above.</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-expand">
+  <div class="sec-head"><span class="sec-num">4.3</span><h2>Cofactor expansion</h2></div>
+  <div class="note plain"><div class="lbl">Definition</div><p>Pick <strong>any one row or any one column</strong> of an <i class="v">n</i> × <i class="v">n</i> matrix. Multiply each of its entries by its cofactor and add up. The result is <span class="mono">det(A)</span>, and it's the same whichever row or column you pick.</p></div>
+  <span class="formula">det(A) = a<sub>i1</sub>C<sub>i1</sub> + a<sub>i2</sub>C<sub>i2</sub> + ⋯ + a<sub>in</sub>C<sub>in</sub>    (along row i)
+det(A) = a<sub>1j</sub>C<sub>1j</sub> + a<sub>2j</sub>C<sub>2j</sub> + ⋯ + a<sub>nj</sub>C<sub>nj</sub>    (along column j)</span>
+  <p>Along row 1 of the matrix above:</p>
+  <div class="math"><span class="mono">det(A) = 2·C₁₁ + (−1)·C₁₂ + 3·C₁₃ = 2(20) + (−1)(−5) + 3(9) = 40 + 5 + 27 = 72</span></div>
+  <p>Along column 3, which has a zero, there's one term less to compute:</p>
+  <div class="math"><span class="mono">det(A) = 3·C₁₃ + 0·C₂₃ + 5·C₃₃ = 3(9) + 0 + 5(9) = 72</span></div>
+  <div class="note key"><div class="lbl">Choose the line with the most zeros</div><p>Every zero entry kills its whole term, so you never need that minor. For a 4 × 4 matrix with a column like <span class="mono">(0, 0, 3, 0)</span>, the expansion has a single term:</p>
+  <div class="math" style="box-shadow:none"><span class="mx det" data-m="2 0 1 3; 1 0 -1 2; 4 3 2 1; 0 0 5 1" data-hl="c1"></span><span class="op">= 3 · (−1)<sup>3+2</sup></span><span class="mx det" data-m="2 1 3; 1 -1 2; 0 5 1"></span><span class="op">= −3 · (−8) = 24</span></div></div>
+  <div class="lab" id="lab-expand">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Expand along any row or column</span></div>
+    <div class="lab-body">
+      <p class="hint">Choose the line to expand along. Every choice gives the same determinant; the ⭐ marks the cheapest (most zeros).</p>
+      <div class="row"><span class="seg" id="ex-size"><button class="btn on" data-n="3" type="button">3 × 3</button><button class="btn" data-n="4" type="button">4 × 4</button></span><button class="btn" id="ex-rand" type="button">🎲 random with zeros</button></div>
+      <div class="stage"><span class="mx-name">A</span> = <span id="ex-in"></span></div>
+      <div class="row" id="ex-lines"></div>
+      <div class="terms" id="ex-terms"></div>
+      <div class="msg ok" id="ex-out"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-quick">
+  <div class="sec-head"><span class="sec-num">4.4</span><h2>Shortcuts: the diagonal rule and triangular matrices</h2></div>
+  <p><strong>For 3 × 3 matrices only</strong> there's a quick pattern (often called Sarrus's rule). Copy the first two columns to the right. Add the three products going down to the right, and subtract the three products going up to the right:</p>
+  <svg class="sarrus" viewBox="0 0 460 150" role="img" aria-label="the diagonal rule for a 3 by 3 determinant">
+    <g id="sar"></g>
+  </svg>
+  <div class="math"><span class="mono">det = (0 + 16 + 3) − (0 − 36 + 2) = 19 − (−34) = <b>53</b></span></div>
+  <div class="note trap"><div class="lbl">Not for 4 × 4</div><p>The diagonal pattern gives the wrong answer for 4 × 4 and larger matrices. Use cofactor expansion or row reduction there. (For 2 × 2 the same idea is just <span class="mono">ad − bc</span>.)</p></div>
+  <p><strong>Triangular matrices</strong> are even easier. If <i class="v">A</i> is upper triangular, lower triangular or diagonal, its determinant is the <strong>product of the main-diagonal entries</strong>: <span class="mono">det(A) = a₁₁a₂₂⋯aₙₙ</span>. Expand along the first column again and again: each time only the diagonal entry survives.</p>
+  <div class="math"><span class="mx det" data-m="2 7 -3 8; 0 -3 7 5; 0 0 6 7; 0 0 0 9" data-hl="d"></span><span class="op">= 2 · (−3) · 6 · 9 = −324</span></div>
+</section>
+
+<section class="section" id="s-props">
+  <div class="sec-head"><span class="sec-num">4.5</span><h2>Properties of determinants</h2></div>
+  <p>Let <i class="v">A</i> and <i class="v">B</i> be <i class="v">n</i> × <i class="v">n</i> matrices and <i class="v">c</i> a scalar.</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>property</th><th>comment</th></tr>
+    <tr><td class="mono"><b>A is invertible ⇔ det(A) ≠ 0</b></td><td>the most important one: det = 0 means singular</td></tr>
+    <tr><td class="mono">det(AB) = det(A)·det(B)</td><td>products multiply…</td></tr>
+    <tr><td class="mono">det(A + B) ≠ det(A) + det(B)</td><td>…but sums don't add (in general)</td></tr>
+    <tr><td class="mono">det(cA) = cⁿ·det(A)</td><td>every one of the <i class="v">n</i> rows gets multiplied by <i class="v">c</i></td></tr>
+    <tr><td class="mono">det(A⁻¹) = 1 / det(A)</td><td>because det(A)·det(A⁻¹) = det(I) = 1</td></tr>
+    <tr><td class="mono">det(Aᵀ) = det(A)</td><td>so every rule about rows also holds for columns</td></tr>
+  </table></div>
+  <div class="cell" data-label="the properties, checked numerically"><pre class="py">import numpy as np
+det = np.linalg.det
+
+A = np.array([[2, -1, 3], [1, 4, 0], [-2, 1, 5]])
+B = np.array([[1, 2, 0], [0, 1, 3], [2, 0, 1]])
+print(round(det(A)), round(det(B)))
+print(round(det(A @ B)), round(det(A) * det(B)))      # equal
+print(round(det(A + B)), round(det(A) + det(B)))      # not equal
+print(round(det(2 * A)), 2**3 * round(det(A)))        # c^n det(A), n = 3
+print(round(det(A.T)), round(det(np.linalg.inv(A)) * det(A), 10))</pre>
+  <pre class="o">72 13
+936 936
+78 85
+576 576
+72 1.0</pre></div>
+  <div class="note trap"><div class="lbl">Floating-point determinants</div><p><code>np.linalg.det</code> works in floating point, so an integer matrix can give <span class="mono">−2.0000000000000004</span> or <span class="mono">1e-16</span> instead of 0. Round when the entries are integers, compare with <code>np.isclose</code>, or use SymPy for exact answers. Never test <code>det(A) == 0</code> on floats.</p></div>
+  <div class="cell" data-label="NumPy vs exact SymPy"><pre class="py">import sympy as sp
+
+print(np.linalg.det(np.array([[1, 2], [3, 4]])))
+print(sp.Matrix([[1, 2], [3, 4]]).det())
+print(sp.Matrix([[2, 0, 1, 3], [1, 0, -1, 2], [4, 3, 2, 1], [0, 0, 5, 1]]).det())</pre>
+  <pre class="o">-2.0000000000000004
+-2
+24</pre></div>
+</section>
+
+<section class="section" id="s-rowops">
+  <div class="sec-head"><span class="sec-num">4.6</span><h2>How row operations change the determinant</h2></div>
+  <div class="table-wrap"><table class="t">
+    <tr><th>row operation</th><th>effect on det</th></tr>
+    <tr><td>swap two rows</td><td class="mono">det changes <b>sign</b></td></tr>
+    <tr><td>multiply a row by <i class="v">k</i></td><td class="mono">det is <b>multiplied by k</b></td></tr>
+    <tr><td>add a multiple of one row to another</td><td class="mono">det is <b>unchanged</b></td></tr>
+  </table></div>
+  <p>That gives the method computers actually use: <strong>row-reduce to triangular form</strong>, keeping track of swaps and scalings, then multiply the diagonal. It needs about <i class="v">n</i>³ operations, while cofactor expansion needs about <i class="v">n</i>! (for a 20 × 20 matrix, that's 8000 against 2.4 × 10¹⁸).</p>
+  <div class="math left">
+    <span class="mx det" data-m="0 2 4; 1 3 5; 2 4 9"></span>
+    <span class="arrow-step">R₁ ↔ R₂<br>(sign flips)</span>
+    <span class="op">= −</span><span class="mx det" data-m="1 3 5; 0 2 4; 2 4 9"></span>
+    <span class="arrow-step">R₃ − 2R₁<br>(no change)</span>
+    <span class="op">= −</span><span class="mx det" data-m="1 3 5; 0 2 4; 0 -2 -1"></span>
+    <span class="arrow-step">R₃ + R₂</span>
+    <span class="op">= −</span><span class="mx det" data-m="1 3 5; 0 2 4; 0 0 3" data-hl="d"></span>
+    <span class="op">= −(1·2·3) = −6</span>
+  </div>
+  <div class="lab" id="lab-rowdet">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Watch the determinant react</span></div>
+    <div class="lab-body">
+      <p class="hint">Apply random row operations and predict what happens to det before you look.</p>
+      <div class="math" id="rd-show"></div>
+      <div class="row"><button class="btn" data-o="swap" type="button">swap two rows</button><button class="btn" data-o="scale" type="button">multiply a row by k</button><button class="btn" data-o="add" type="button">add a multiple of a row</button><button class="btn" id="rd-new" type="button">🎲 new matrix</button></div>
+      <div class="msg info" id="rd-out">Pick an operation.</div>
+    </div>
+  </div>
+  <h3>When the determinant is zero</h3>
+  <p>If any of these hold, <span class="mono">det(A) = 0</span> at a glance:</p>
+  <ol>
+    <li>A whole row (or column) is zero.</li>
+    <li>Two rows (or two columns) are equal.</li>
+    <li>One row (or column) is a multiple of another.</li>
+  </ol>
+  <p>The last two follow from the table above: subtracting a multiple of one row from the other (no change in det) produces a row of zeros. For example <span class="mx det" data-m="1 -2 7; 3 -6 1; -2 4 5"></span> = 0 because column 2 is −2 times column 1.</p>
+</section>
+
+<section class="section" id="s-cramer">
+  <div class="sec-head"><span class="sec-num">4.7</span><h2>Cramer's rule</h2></div>
+  <p>For a system <span class="mono">Ax = b</span> of <i class="v">n</i> equations in <i class="v">n</i> unknowns with <span class="mono">det(A) ≠ 0</span>, the unique solution is</p>
+  <span class="formula">x<sub>j</sub> = det(A<sub>j</sub>) / det(A)          j = 1, …, n</span>
+  <p>where <span class="mono">A<sub>j</sub></span> is <i class="v">A</i> with its <i class="v">j</i>-th column <strong>replaced by b</strong>. Take the system from chapter 3, <span class="mono">x + y + z = 6, 2x − y + z = 3, x + 2y − z = 2</span>:</p>
+  <div class="math"><span class="mono">det(A) =</span><span class="mx det" data-m="1 1 1; 2 -1 1; 1 2 -1"></span><span class="op">= 7</span><span style="width:1rem"></span><span class="mono">det(A₁) =</span><span class="mx det" data-m="6 1 1; 3 -1 1; 2 2 -1" data-hl="c0"></span><span class="op">= 7</span></div>
+  <div class="math"><span class="mono">det(A₂) =</span><span class="mx det" data-m="1 6 1; 2 3 1; 1 2 -1" data-hl="c1"></span><span class="op">= 14</span><span style="width:1rem"></span><span class="mono">det(A₃) =</span><span class="mx det" data-m="1 1 6; 2 -1 3; 1 2 2" data-hl="c2"></span><span class="op">= 21</span></div>
+  <div class="math"><span class="mono">x = 7/7 = 1,&nbsp;&nbsp; y = 14/7 = 2,&nbsp;&nbsp; z = 21/7 = 3</span></div>
+  <p>Cramer's rule is a neat formula and handy for 2 × 2 and 3 × 3 systems by hand, or when you need just one of the unknowns. For larger systems it's far slower than elimination, and it says nothing when <span class="mono">det(A) = 0</span> (then the system has no solution or infinitely many — use elimination to find out which).</p>
+  <div class="lab" id="lab-cramer">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Cramer's rule, column by column</span></div>
+    <div class="lab-body">
+      <p class="hint">Edit the system <span class="mono">[A | b]</span>. Each <span class="mono">Aⱼ</span> shows <i class="v">b</i> swapped into column <i class="v">j</i>.</p>
+      <div class="row"><span class="seg" id="cr-size"><button class="btn" data-n="2" type="button">2 unknowns</button><button class="btn on" data-n="3" type="button">3 unknowns</button></span></div>
+      <div class="stage"><span class="mono">[A | b] =</span><span id="cr-in"></span></div>
+      <div class="work" id="cr-out"></div>
+    </div>
+  </div>
+  <div class="cell" data-label="Cramer's rule in a few lines"><pre class="py">import numpy as np
+
+def cramer(A, b):
+    A = np.asarray(A, dtype=float)
+    d = np.linalg.det(A)
+    if np.isclose(d, 0):
+        raise ValueError("det(A) = 0: Cramer's rule does not apply")
+    x = []
+    for j in range(A.shape[1]):
+        Aj = A.copy()
+        Aj[:, j] = b                 # replace column j with b
+        x.append(np.linalg.det(Aj) / d)
+    return np.array(x)
+
+print(cramer([[1, 1, 1], [2, -1, 1], [1, 2, -1]], [6, 3, 2]).round(10))</pre>
+  <pre class="o">[1. 2. 3.]</pre></div>
+</section>
+
+<section class="section" id="s-adj">
+  <div class="sec-head"><span class="sec-num">4.8</span><h2>The adjoint and a formula for the inverse</h2></div>
+  <p>Put every cofactor of <i class="v">A</i> in its place to get the <strong>matrix of cofactors</strong> <span class="mono">[C<sub>ij</sub>]</span>. Its <strong>transpose</strong> is the <strong>adjoint</strong> (also called the adjugate) of <i class="v">A</i>, written <span class="mono">adj(A)</span>. Then, whenever <span class="mono">det(A) ≠ 0</span>,</p>
+  <div class="math"><span class="mx-name">A</span><sup>−1</sup><span class="op">=</span><span class="op" style="font-size:1.05rem">1 / det(A) · adj(A)</span></div>
+  <p>The 2 × 2 shortcut from chapter 2 is exactly this formula: the adjoint of <span class="mx" data-m="a b; c d"></span> is <span class="mx" data-m="d -b; -c a"></span>.</p>
+  <h3>Example</h3>
+  <p>For <span class="mx" data-m="1 2 0; 0 1 3; 2 0 1"></span>, expanding along row 1 gives <span class="mono">det(A) = 1(1 − 0) − 2(0 − 6) + 0 = 13</span>. The nine cofactors, then the transpose:</p>
+  <div class="math"><span class="mono">[Cᵢⱼ] =</span><span class="mx" data-m="1 6 -2; -2 1 4; 6 -3 1" data-hl="r0"></span><span style="width:1rem"></span><span class="mono">adj(A) =</span><span class="mx" data-m="1 -2 6; 6 1 -3; -2 4 1" data-hl="c0"></span><span style="width:1rem"></span><span class="mono">A⁻¹ = (1/13)</span><span class="mx" data-m="1 -2 6; 6 1 -3; -2 4 1"></span></div>
+  <div class="cell" data-label="cofactors, adjugate and inverse with SymPy"><pre class="py">import sympy as sp
+
+A = sp.Matrix([[1, 2, 0], [0, 1, 3], [2, 0, 1]])
+print(A.det())
+print(A.cofactor_matrix())
+print(A.adjugate())                      # the transpose of the cofactor matrix
+print(A.adjugate() / A.det() == A.inv())</pre>
+  <pre class="o">13
+Matrix([[1, 6, -2], [-2, 1, 4], [6, -3, 1]])
+Matrix([[1, -2, 6], [6, 1, -3], [-2, 4, 1]])
+True</pre></div>
+  <div class="note ok"><div class="lbl">Good for theory, slow in practice</div><p>The adjoint formula shows that every entry of <i class="v">A</i><sup>−1</sup> is a ratio of determinants, which is useful in proofs (and explains why integer matrices with determinant ±1 have integer inverses, the trick behind chapter 2's cipher keys). To actually compute an inverse, Gauss–Jordan is far faster.</p></div>
+</section>
+
+<section class="section" id="s-geo">
+  <div class="sec-head"><span class="sec-num">4.9</span><h2>Areas, volumes and lines</h2></div>
+  <p>Geometrically, <span class="mono">|det|</span> measures size. For two vectors <i class="v">u</i>, <i class="v">v</i> in the plane, <span class="mono">|det[u v]|</span> (vectors as columns) is the <strong>area of the parallelogram</strong> they span. The <strong>sign</strong> says whether <i class="v">v</i> is anticlockwise (+) or clockwise (−) from <i class="v">u</i>. In 3-D, <span class="mono">|det|</span> of three vectors is the volume of the box they span. If the vectors lie along one line (or in one plane), the area (volume) collapses to 0 — the same condition as "singular".</p>
+  <div class="lab" id="lab-area">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">The determinant is an area</span></div>
+    <div class="lab-body">
+      <p class="hint">Drag the tips of <i class="v">u</i> (blue) and <i class="v">v</i> (green). Make the area negative, then make it zero.</p>
+      <svg class="plot" id="ar-svg" viewBox="0 0 360 300" role="img" aria-label="parallelogram spanned by two vectors"></svg>
+      <div class="math" id="ar-out"></div>
+    </div>
+  </div>
+  <div class="note key"><div class="lbl">Matrices scale areas by |det|</div><p>This is the link to chapter 1's "matrices that move pictures": a 2 × 2 matrix <i class="v">A</i> multiplies the area of every shape by <span class="mono">|det(A)|</span>, and flips it over if <span class="mono">det(A) &lt; 0</span>. A matrix with det 0 squashes the plane onto a line, which is why it can't be undone (no inverse).</p></div>
+  <h3>Area of a triangle</h3>
+  <p>The triangle with vertices (<i class="v">x</i><sub>1</sub>, <i class="v">y</i><sub>1</sub>), (<i class="v">x</i><sub>2</sub>, <i class="v">y</i><sub>2</sub>), (<i class="v">x</i><sub>3</sub>, <i class="v">y</i><sub>3</sub>) has</p>
+  <div class="math"><span class="op">Area = ± ½</span><span class="mx det" data-m="x₁ y₁ 1; x₂ y₂ 1; x₃ y₃ 1"></span><span class="lbl2">choose the sign that makes the area positive; the order of the vertices doesn't matter</span></div>
+  <p>For (1, 1), (5, 2), (2, 4): the determinant is <span class="mono">1(2 − 4) − 1(5 − 2) + 1(20 − 4) = 11</span>, so the area is <span class="mono">11/2 = 5.5</span>.</p>
+  <h3>Collinear points and the line through two points</h3>
+  <p>Three points lie on one line exactly when that "triangle" has area 0:</p>
+  <div class="math"><span class="mono">(x₁,y₁), (x₂,y₂), (x₃,y₃) collinear ⇔</span><span class="mx det" data-m="x₁ y₁ 1; x₂ y₂ 1; x₃ y₃ 1"></span><span class="op">= 0</span></div>
+  <p>Replace the first point by a general point (<i class="v">x</i>, <i class="v">y</i>) and this becomes the <strong>equation of the line</strong> through the other two. Through (1, 3) and (4, 9):</p>
+  <div class="math"><span class="mx det" data-m="x y 1; 1 3 1; 4 9 1"></span><span class="op">= x(3 − 9) − y(1 − 4) + (9 − 12) = −6x + 3y − 3 = 0</span><span class="op">⇒ y = 2x + 1</span></div>
+  <div class="lab" id="lab-tri">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Triangle area and the collinear test</span></div>
+    <div class="lab-body">
+      <p class="hint">Drag the three points (they snap to the grid). Line them up to make the determinant 0.</p>
+      <svg class="plot" id="tr-svg" viewBox="0 0 360 300" role="img" aria-label="triangle from three draggable points"></svg>
+      <div class="math" id="tr-out"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-quiz">
+  <div class="sec-head"><span class="sec-num">4.10</span><h2>Check yourself</h2></div>
+  <div class="quiz" data-id="l4">
+    <div class="quiz-top"><h3>Chapter 4 quiz</h3><span class="quiz-score"></span></div>
+    <div class="q" data-a="1"><div class="q-text">What is <span class="mx det" data-m="5 2; 3 4"></span>?</div>
+      <div class="q-opts"><button class="q-opt">26</button><button class="q-opt">14</button><button class="q-opt">−14</button><button class="q-opt">2</button></div>
+      <div class="q-fb"><span class="mono">ad − bc = 20 − 6 = 14</span>.</div></div>
+    <div class="q" data-a="3"><div class="q-text">What sign goes with the cofactor <span class="mono">C₂₃</span>?</div>
+      <div class="q-opts"><button class="q-opt">+ always</button><button class="q-opt">+, because 2 and 3 are both positive</button><button class="q-opt">it depends on the entry</button><button class="q-opt">−, because 2 + 3 is odd</button></div>
+      <div class="q-fb"><span class="mono">(−1)<sup>2+3</sup> = −1</span>, so <span class="mono">C₂₃ = −M₂₃</span>.</div></div>
+    <div class="q" data-a="0"><div class="q-text">To expand <span class="mx det" data-m="3 0 7; 1 0 2; 4 5 6"></span> with the least work, use …</div>
+      <div class="q-opts"><button class="q-opt">column 2</button><button class="q-opt">row 1</button><button class="q-opt">row 3</button><button class="q-opt">the diagonal rule — expansion is never shorter</button></div>
+      <div class="q-fb">Column 2 has two zeros, so only one term remains: <span class="mono">5 · (−1)<sup>3+2</sup> · (3·2 − 7·1) = −5 · (−1) = 5</span>.</div></div>
+    <div class="q" data-a="2"><div class="q-text">What is the determinant of an upper triangular matrix with diagonal 2, −1, 4?</div>
+      <div class="q-opts"><button class="q-opt">5</button><button class="q-opt">0</button><button class="q-opt">−8</button><button class="q-opt">it depends on the entries above the diagonal</button></div>
+      <div class="q-fb">Product of the diagonal: 2 · (−1) · 4 = −8. The entries above the diagonal don't matter.</div></div>
+    <div class="q" data-a="1"><div class="q-text"><i class="v">A</i> is 3 × 3 with <span class="mono">det(A) = 5</span>. What is <span class="mono">det(2A)</span>?</div>
+      <div class="q-opts"><button class="q-opt">10</button><button class="q-opt">40</button><button class="q-opt">25</button><button class="q-opt">7</button></div>
+      <div class="q-fb"><span class="mono">det(cA) = cⁿ det(A) = 2³ · 5 = 40</span>: each of the three rows is doubled.</div></div>
+    <div class="q" data-a="3"><div class="q-text"><span class="mono">det(A) = 4</span> and <span class="mono">det(B) = −2</span> (same size). What is <span class="mono">det(AB⁻¹)</span>?</div>
+      <div class="q-opts"><button class="q-opt">−8</button><button class="q-opt">2</button><button class="q-opt">8</button><button class="q-opt">−2</button></div>
+      <div class="q-fb"><span class="mono">det(A)·det(B⁻¹) = 4 · (1/−2) = −2</span>.</div></div>
+    <div class="q" data-a="0"><div class="q-text">You swap two rows of <i class="v">A</i>, then multiply a row by 3. The new determinant is …</div>
+      <div class="q-opts"><button class="q-opt">−3 det(A)</button><button class="q-opt">3 det(A)</button><button class="q-opt">det(A)</button><button class="q-opt">−det(A)/3</button></div>
+      <div class="q-fb">The swap flips the sign, the scaling multiplies by 3.</div></div>
+    <div class="q" data-a="2"><div class="q-text">Which matrix is certainly singular?</div>
+      <div class="q-opts"><button class="q-opt">one with a zero on the diagonal</button><button class="q-opt">one with all entries negative</button><button class="q-opt">one where row 3 is 4 times row 1</button><button class="q-opt">a symmetric matrix</button></div>
+      <div class="q-fb">A row that's a multiple of another gives det = 0. A zero on the diagonal alone doesn't (e.g. <span class="mx" data-m="0 1; 1 0"></span> has det −1).</div></div>
+    <div class="q" data-a="1"><div class="q-text">In Cramer's rule for <span class="mono">Ax = b</span>, how is <span class="mono">A₂</span> formed?</div>
+      <div class="q-opts"><button class="q-opt">delete row 2 and column 2 of A</button><button class="q-opt">replace column 2 of A by b</button><button class="q-opt">replace row 2 of A by b</button><button class="q-opt">multiply column 2 of A by b</button></div>
+      <div class="q-fb"><span class="mono">x₂ = det(A₂)/det(A)</span>, where <i class="v">b</i> takes the place of the second column. (Deleting a row and column is how you form a <em>minor</em>.)</div></div>
+    <div class="q" data-a="0"><div class="q-text">Points (0, 0), (4, 0) and (0, 3) form a triangle. What does the determinant formula give for its area?</div>
+      <div class="q-opts"><button class="q-opt">6</button><button class="q-opt">12</button><button class="q-opt">7</button><button class="q-opt">0</button></div>
+      <div class="q-fb">The determinant is <span class="mono">12</span> (or −12, depending on the order of the points), and the area is half of its absolute value: 6. Check: ½ · base 4 · height 3.</div></div>
+    <div class="row"><button class="btn quiz-reset" type="button">↺ reset quiz</button></div>
+  </div>
+</section>
+
+<section class="section" id="s-sum">
+  <div class="sec-head"><span class="sec-num">✓</span><h2>Summary</h2></div>
+  <div class="summary"><ul>
+    <li>The determinant turns a square matrix into a number. 2 × 2: <code>ad − bc</code>.</li>
+    <li>Minor <i>M</i><sub>ij</sub>: det after deleting row <i>i</i> and column <i>j</i>. Cofactor <i>C</i><sub>ij</sub> = (−1)<sup>i+j</sup><i>M</i><sub>ij</sub>, signs in a checkerboard.</li>
+    <li>Cofactor expansion along any row or column gives det(<i>A</i>); pick the line with the most zeros. The diagonal rule works for 3 × 3 only. Triangular: multiply the diagonal.</li>
+    <li><i>A</i> invertible ⇔ det(<i>A</i>) ≠ 0. det(<i>AB</i>) = det(<i>A</i>)det(<i>B</i>), det(<i>cA</i>) = <i>c</i>ⁿdet(<i>A</i>), det(<i>A</i>⁻¹) = 1/det(<i>A</i>), det(<i>A</i>ᵀ) = det(<i>A</i>), but det(<i>A</i> + <i>B</i>) ≠ det(<i>A</i>) + det(<i>B</i>).</li>
+    <li>Row swap: sign flips. Row × <i>k</i>: det × <i>k</i>. Adding a multiple of a row: no change. A zero row, equal rows or proportional rows mean det = 0.</li>
+    <li>Cramer's rule: <i>x</i><sub>j</sub> = det(<i>A</i><sub>j</sub>)/det(<i>A</i>), with <i>b</i> in column <i>j</i>. Adjoint: <i>A</i>⁻¹ = adj(<i>A</i>)/det(<i>A</i>), adj = transpose of the cofactor matrix.</li>
+    <li>|det| is an area (2-D) or volume (3-D). Triangle area = ±½ det[<i>x</i> <i>y</i> 1]; det = 0 means collinear, and gives the line through two points.</li>
+    <li>NumPy's <code>det</code> is floating point: round or use <code>np.isclose</code>; SymPy's <code>det()</code>, <code>adjugate()</code> are exact.</li>
+  </ul></div>
+</section>
+
+<div id="lec-nav"></div>
+</main>
+<aside class="toc"></aside>
+</div>
+
+<script>
+document.addEventListener('ds:ready', () => {
+  const { F, M, Fr, randInt, randMat, matInput, sub } = LA;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const MX = window.DS_MX;
+  const m = v => String(v).replace(/(^|[^\w])-/g, '$1−');
+
+  /* ---- diagram: the diagonal rule ---- */
+  (() => {
+    const A = [[3, 2, -1], [1, 0, 4], [2, -3, 1]], X = j => 60 + j * 70, Y = i => 40 + i * 38;
+    let g = '';
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 5; j++) g += `<text x="${X(j)}" y="${Y(i)}" dominant-baseline="central" class="${j > 2 ? 'ext' : ''}">${m(A[i][j % 3])}</text>`;
+    for (let k = 0; k < 3; k++) {
+      g += `<line x1="${X(k) - 17}" y1="${Y(0) - 9}" x2="${X(k + 2) + 17}" y2="${Y(2) + 9}" style="stroke:var(--green);stroke-width:2;opacity:.75"/>`;
+      g += `<line x1="${X(k) - 17}" y1="${Y(2) + 9}" x2="${X(k + 2) + 17}" y2="${Y(0) - 9}" style="stroke:var(--coral);stroke-width:2;opacity:.75;stroke-dasharray:5 3"/>`;
+    }
+    g += `<line x1="${X(0) - 22}" y1="${Y(0) - 18}" x2="${X(0) - 22}" y2="${Y(2) + 14}" style="stroke:var(--ink);stroke-width:2"/><line x1="${X(2) + 22}" y1="${Y(0) - 18}" x2="${X(2) + 22}" y2="${Y(2) + 14}" style="stroke:var(--ink);stroke-width:2"/>`;
+    g += `<text x="400" y="${Y(2) + 26}" style="fill:var(--green);font-size:12px">+ products down</text><text x="400" y="${Y(0) - 18}" style="fill:var(--coral);font-size:12px">− products up</text>`;
+    $('#sar').innerHTML = g;
+  })();
+
+  /* ---- Lab: minor & cofactor ---- */
+  (() => {
+    const inp = matInput($('#mn-in'), 3, 3, [[2, -1, 3], [1, 4, 0], [-2, 1, 5]], { name: 'A' });
+    let sel = [2, 1];
+    function draw() {
+      const A = inp.get(); if (!A) return;
+      const [i, j] = sel, Mi = M.minor(A, i, j), mi = M.det(Mi), c = M.cof(A, i, j), even = (i + j) % 2 === 0;
+      $('#mn-show').innerHTML = `<div class="math left" style="box-shadow:none;border:none;margin:0">${MX(M.str(A), { cell: (r, q) => r === i && q === j ? 'hx pick' : (r === i || q === j ? 'dim pick' : 'pick') })}<span class="op">→</span><span class="mono">M${sub(i + 1)}${sub(j + 1)} =</span>${MX(M.str(Mi), { det: true })}<span class="op">= ${m(`(${Mi[0][0]})(${Mi[1][1]}) − (${Mi[0][1]})(${Mi[1][0]})`)} = <b>${m(mi)}</b></span></div>`;
+      $('#mn-why').innerHTML = `Entry a${sub(i + 1)}${sub(j + 1)} = ${m(A[i][j])}. Sign: (−1)<sup>${i + 1}+${j + 1}</sup> = ${even ? '+1 (even)' : '−1 (odd)'}, so <b>C${sub(i + 1)}${sub(j + 1)} = ${even ? '' : '−'}${even ? m(mi) : '(' + m(mi) + ')'} = ${m(c)}</b>.`;
+    }
+    $('#mn-show').addEventListener('click', e => { const s = e.target.closest('.mx > span.pick'); if (s) { sel = [+s.dataset.i, +s.dataset.j]; draw(); } });
+    inp.on(draw); draw();
+  })();
+
+  /* ---- Lab: expansion along any line ---- */
+  (() => {
+    let n = 3, inp, line = ['r', 0];
+    const start = { 3: [[2, -1, 3], [1, 4, 0], [-2, 1, 5]], 4: [[2, 0, 1, 3], [1, 0, -1, 2], [4, 3, 2, 1], [0, 0, 5, 1]] };
+    function build(vals) { inp = matInput($('#ex-in'), n, n, vals, { name: 'A' }); inp.on(draw); line = ['r', 0]; draw(); }
+    $$('#ex-size .btn').forEach(b => b.addEventListener('click', () => { $$('#ex-size .btn').forEach(x => x.classList.toggle('on', x === b)); n = +b.dataset.n; build(start[n]); }));
+    $('#ex-rand').addEventListener('click', () => build(Array.from({ length: n }, () => Array.from({ length: n }, () => Math.random() < .35 ? 0 : randInt(-4, 5)))));
+    function draw() {
+      const A = inp.get(); if (!A) return;
+      const zeros = [];
+      for (let k = 0; k < n; k++) { zeros.push(['r', k, A[k].filter(v => v.zero).length]); zeros.push(['c', k, A.filter(r => r[k].zero).length]); }
+      const best = Math.max(...zeros.map(z => z[2]));
+      $('#ex-lines').innerHTML = zeros.map(([t, k, z]) => `<button class="btn${t === line[0] && k === line[1] ? ' on' : ''}" data-t="${t}" data-k="${k}" type="button">${t === 'r' ? 'row' : 'column'} ${k + 1}${z === best && best > 0 ? ' ⭐' : ''}</button>`).join('');
+      $$('#ex-lines .btn').forEach(b => b.addEventListener('click', () => { line = [b.dataset.t, +b.dataset.k]; draw(); }));
+      const [t, k] = line;
+      let total = F(0), work = 0, html = '';
+      for (let q = 0; q < n; q++) {
+        const i = t === 'r' ? k : q, j = t === 'r' ? q : k, a = A[i][j];
+        const mi = M.minor(A, i, j), sign = (i + j) % 2 ? '−' : '+';
+        if (a.zero) { html += `<div class="term skip">a${sub(i + 1)}${sub(j + 1)} = 0 → term is 0, no minor needed</div>`; continue; }
+        const md = M.det(mi), c = M.cof(A, i, j); total = total.add(a.mul(c)); work++;
+        html += `<div class="term">a${sub(i + 1)}${sub(j + 1)} · C${sub(i + 1)}${sub(j + 1)} = ${m(a)} · (${sign}1) ·${MX(M.str(mi), { det: true })}= ${m(a)} · (${sign}1) · ${m(md)} = <b>${m(a.mul(c))}</b></div>`;
+      }
+      $('#ex-terms').innerHTML = html;
+      $('#ex-out').innerHTML = `det(A) = <b>${m(total)}</b> — ${work} minor${work === 1 ? '' : 's'} of size ${n - 1} × ${n - 1} needed along this ${t === 'r' ? 'row' : 'column'}. (Check: ${m(M.det(A))} by elimination.)`;
+    }
+    build(start[3]);
+  })();
+
+  /* ---- Lab: row operations vs det ---- */
+  (() => {
+    let A, prev = null, note = '';
+    const fresh = () => { do A = randMat(3, 3, -3, 4); while (M.det(A).zero); prev = null; note = ''; draw(); };
+    function draw() {
+      const d = M.det(A);
+      $('#rd-show').innerHTML = (prev ? `${MX(M.str(prev.A), { det: true })}<span class="op">= ${m(prev.d)}</span><span class="arrow-step">${prev.op}</span>` : '') + `${MX(M.str(A), { det: true, hl: prev ? prev.hl : '' })}<span class="op">= <b>${m(d)}</b></span>`;
+      $('#rd-out').innerHTML = note || 'Pick an operation. Predict the new determinant first.';
+    }
+    $$('#lab-rowdet [data-o]').forEach(b => b.addEventListener('click', () => {
+      const t = b.dataset.o, i = randInt(0, 2); let j = randInt(0, 2); if (j === i) j = (i + 1) % 3;
+      const d0 = M.det(A); let op;
+      if (t === 'swap') op = { t, i, j };
+      else if (t === 'scale') op = { t, i, k: F([2, 3, -1, -2, 5][randInt(0, 4)]) };
+      else op = { t, i, j, k: F([2, -1, 3, -2][randInt(0, 3)]) };
+      prev = { A, d: d0, op: LA.opText(op), hl: 'r' + i + (t === 'swap' ? ' r' + j : '') };
+      A = M.apply(A, op);
+      const d1 = M.det(A);
+      note = t === 'swap' ? `Swapping two rows <b>flips the sign</b>: ${m(d0)} → ${m(d1)}.` : t === 'scale' ? `Multiplying a row by ${m(op.k)} <b>multiplies det by ${m(op.k)}</b>: ${m(d0)} × ${m(op.k)} = ${m(d1)}.` : `Adding a multiple of another row <b>doesn't change det</b>: still ${m(d1)}.`;
+      draw();
+    }));
+    $('#rd-new').addEventListener('click', fresh);
+    fresh();
+  })();
+
+  /* ---- Lab: Cramer ---- */
+  (() => {
+    let n = 3, inp;
+    const start = { 2: [[2, 3, 8], [1, -1, -1]], 3: [[1, 1, 1, 6], [2, -1, 1, 3], [1, 2, -1, 2]] };
+    const vars = ['x', 'y', 'z'];
+    function build() { inp = matInput($('#cr-in'), n, n + 1, start[n], { name: 'system', aug: n }); inp.on(draw); draw(); }
+    $$('#cr-size .btn').forEach(b => b.addEventListener('click', () => { $$('#cr-size .btn').forEach(x => x.classList.toggle('on', x === b)); n = +b.dataset.n; build(); }));
+    function draw() {
+      const Ab = inp.get(); if (!Ab) return;
+      const A = Ab.map(r => r.slice(0, n)), b = Ab.map(r => r[n]), d = M.det(A);
+      let h = `<div class="math left" style="box-shadow:none;border:none;margin:0 0 .4rem;padding:0"><span class="mono">det(A) =</span>${MX(M.str(A), { det: true })}<span class="op">= <b>${m(d)}</b></span></div>`;
+      if (d.zero) { $('#cr-out').innerHTML = h + '<div class="msg bad">det(A) = 0, so Cramer\'s rule doesn\'t apply: the system has either no solution or infinitely many. Use elimination (chapter 3) to find out which.</div>'; return; }
+      const sol = [];
+      for (let j = 0; j < n; j++) {
+        const Aj = A.map((r, i) => r.map((v, q) => q === j ? b[i] : v)), dj = M.det(Aj);
+        sol.push(dj.div(d));
+        h += `<div class="math left" style="box-shadow:none;border:none;margin:0;padding:.15rem 0"><span class="mono">${vars[j]} = det(A${sub(j + 1)}) / det(A) =</span>${MX(M.str(Aj), { det: true, hl: 'c' + j })}<span class="op">/ ${m(d)} = ${m(dj)} / ${m(d)} = <b>${m(dj.div(d))}</b></span></div>`;
+      }
+      h += `<div class="msg ok">Solution: <b class="mono">${sol.map((v, j) => `${vars[j]} = ${m(v)}`).join(', ')}</b></div>`;
+      $('#cr-out').innerHTML = h;
+    }
+    build();
+  })();
+
+  /* ---- shared plotting for the two geometry labs ---- */
+  function plane(svg, S, ox, oy) {
+    let g = '<g class="grid">';
+    for (let x = ox % S; x <= 360; x += S) g += `<line x1="${x}" y1="0" x2="${x}" y2="300"/>`;
+    for (let y = oy % S; y <= 300; y += S) g += `<line x1="0" y1="${y}" x2="360" y2="${y}"/>`;
+    return g + `</g><line class="axis" x1="0" y1="${oy}" x2="360" y2="${oy}"/><line class="axis" x1="${ox}" y1="0" x2="${ox}" y2="300"/>`;
+  }
+  function draggable(svg, pts, toU, onMove) {
+    let drag = -1;
+    const pos = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * 360 / r.width, (e.clientY - r.top) * 300 / r.height]; };
+    svg.addEventListener('pointerdown', e => { const c = e.target.closest('[data-i]'); if (c) { drag = +c.dataset.i; svg.setPointerCapture(e.pointerId); e.preventDefault(); } });
+    svg.addEventListener('pointermove', e => { if (drag < 0) return; pts[drag] = toU(...pos(e)); onMove(); });
+    svg.addEventListener('pointerup', () => { drag = -1; });
+  }
+
+  /* ---- Lab: area ---- */
+  (() => {
+    const svg = $('#ar-svg'), S = 30, ox = 150, oy = 180;
+    const P = ([x, y]) => [ox + x * S, oy - y * S];
+    const pts = [[4, 1], [1, 3]];
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    function draw() {
+      const [u, v] = pts, d = u[0] * v[1] - u[1] * v[0];
+      let g = plane(svg, S, ox, oy);
+      const poly = [[0, 0], u, [u[0] + v[0], u[1] + v[1]], v].map(p => P(p).join(',')).join(' ');
+      g += `<polygon class="area${d < 0 ? ' neg' : ''}" points="${poly}"/>`;
+      g += `<line class="vec" x1="${ox}" y1="${oy}" x2="${P(u)[0]}" y2="${P(u)[1]}" style="stroke:var(--py-blue)"/><line class="vec" x1="${ox}" y1="${oy}" x2="${P(v)[0]}" y2="${P(v)[1]}" style="stroke:var(--green)"/>`;
+      g += `<circle class="pt b" data-i="0" cx="${P(u)[0]}" cy="${P(u)[1]}" r="8"/><circle class="pt g" data-i="1" cx="${P(v)[0]}" cy="${P(v)[1]}" r="8"/>`;
+      g += `<text class="lab2" x="${P(u)[0] + 10}" y="${P(u)[1] + 4}">u</text><text class="lab2" x="${P(v)[0] + 10}" y="${P(v)[1] + 4}">v</text>`;
+      svg.innerHTML = g;
+      $('#ar-out').innerHTML = `<span class="mono">det[u v] =</span>${MX([[u[0], v[0]], [u[1], v[1]]], { det: true, hl: '' })}<span class="op">= (${m(u[0])})(${m(v[1])}) − (${m(v[0])})(${m(u[1])}) = <b>${m(d)}</b></span><span class="lbl2">${d === 0 ? 'u and v lie on one line: the parallelogram is flat, area 0 — the matrix [u v] is singular' : `area = |${m(d)}| = ${Math.abs(d)} grid squares · ${d > 0 ? 'v is anticlockwise from u (positive)' : 'v is clockwise from u (negative: orientation flipped)'}`}</span>`;
+    }
+    draggable(svg, pts, (px, py) => [clamp(Math.round((px - ox) / S), -5, 7), clamp(Math.round((oy - py) / S), -3, 6)], draw);
+    draw();
+  })();
+
+  /* ---- Lab: triangle ---- */
+  (() => {
+    const svg = $('#tr-svg'), S = 30, ox = 30, oy = 270;
+    const P = ([x, y]) => [ox + x * S, oy - y * S];
+    const pts = [[1, 1], [5, 2], [2, 4]];
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    function draw() {
+      const [[x1, y1], [x2, y2], [x3, y3]] = pts;
+      const d = x1 * (y2 - y3) - y1 * (x2 - x3) + (x2 * y3 - x3 * y2);
+      let g = plane(svg, S, ox, oy);
+      g += `<polygon class="area" points="${pts.map(p => P(p).join(',')).join(' ')}"/>`;
+      if (d === 0) { const a = pts.reduce((p, q) => (q[0] < p[0] || (q[0] === p[0] && q[1] < p[1])) ? q : p), b = pts.reduce((p, q) => (q[0] > p[0] || (q[0] === p[0] && q[1] > p[1])) ? q : p); g += `<line class="l2" x1="${P(a)[0]}" y1="${P(a)[1]}" x2="${P(b)[0]}" y2="${P(b)[1]}"/>`; }
+      pts.forEach((p, i) => { g += `<circle class="pt" data-i="${i}" cx="${P(p)[0]}" cy="${P(p)[1]}" r="8"/><text class="lab2" x="${P(p)[0] + 10}" y="${P(p)[1] - 8}">(${p[0]}, ${p[1]})</text>`; });
+      svg.innerHTML = g;
+      $('#tr-out').innerHTML = MX(pts.map(([x, y]) => [x, y, 1]), { det: true }) + `<span class="op">= <b>${m(d)}</b></span><span class="lbl2">${d === 0 ? 'determinant 0: the three points are <b>collinear</b> (no triangle)' : `area = ½ · |${m(d)}| = <b>${Math.abs(d) / 2}</b>`}</span>`;
+    }
+    draggable(svg, pts, (px, py) => [clamp(Math.round((px - ox) / S), 0, 10), clamp(Math.round((oy - py) / S), 0, 8)], draw);
+    draw();
+  })();
+});
+</script>
+</body>
+</html>

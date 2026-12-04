@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linear Algebra for Data Science</title>
+<meta name="description" content="Free interactive notes on linear algebra for data science: matrices, inverses, linear systems and determinants, with live NumPy and SymPy in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=1">
+<script src="assets/site.js?v=1"></script>
+</head>
+<body data-page="home">
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">linear algebra <b>·</b> interactive notes <b>·</b> free</div>
+      <h1>Linear Algebra for <span class="u">Data Science</span></h1>
+      <p class="lead">Interactive notes for anyone who wants to understand the matrix maths behind data science and machine learning. Every idea is worked by hand, explored in a hands-on lab, and computed in Python — a real Python with NumPy and SymPy runs in your browser, so you can edit any cell and run it yourself. No installation, nothing to set up.</p>
+      <div class="tags"><span>matrices</span><span>matrix multiplication</span><span>inverses</span><span>row operations</span><span>linear systems</span><span>Gauss–Jordan</span><span>determinants</span><span>Cramer's rule</span><span>NumPy</span></div>
+      <div class="meta"><span><b>You need:</b> school algebra; basic Python helps for the code</span><span><b>Inside:</b> 4 chapters · 46 live cells · 24 labs · 4 quizzes</span></div>
+    </div>
+    <div class="repl" aria-hidden="true"><span class="p">&gt;&gt;&gt;</span> import numpy as np<br><span class="p">&gt;&gt;&gt;</span> X = np.array([[1.2, 3], [0.8, 2]])<br><span class="p">&gt;&gt;&gt;</span> w = np.array([50, 10])<br><span class="p">&gt;&gt;&gt;</span> X @ w      <span class="c"># predictions</span><br><span class="o">array([90., 60.])</span><br><span class="p">&gt;&gt;&gt;</span> <span class="cursor"></span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="sec-title"><h2>Chapters</h2><span class="c2">pick up where you left off</span></div>
+  <div class="lecs">
+    <a class="lec" href="lecture1.html" data-id="l1">
+      <div class="ty">chapter <b>01</b> · lecture1.html</div>
+      <div class="bd">
+        <h3>Matrices &amp; Matrix Algebra</h3>
+        <p>Why data science needs linear algebra; scalars, vectors, matrices and tensors; a dataset as a matrix; notation and special matrices; addition, scalar and matrix multiplication; the transpose, powers, symmetric matrices and the trace.</p>
+        <div class="tags"><span>aᵢⱼ</span><span>AB ≠ BA</span><span>Aᵀ</span><span>Aᵏ</span><span>tr(A)</span><span>@ vs *</span></div>
+        <div class="prog"></div>
+      </div>
+    </a>
+    <a class="lec" href="lecture2.html" data-id="l2">
+      <div class="ty">chapter <b>02</b> · lecture2.html</div>
+      <div class="bd">
+        <h3>The Inverse of a Matrix</h3>
+        <p>Simplifying matrix expressions; what an inverse is and when it exists; the three elementary row operations; finding <span class="mono">A⁻¹</span> by Gauss–Jordan elimination; the 2 × 2 formula; rules for inverses; and a matrix cipher.</p>
+        <div class="tags"><span>A⁻¹</span><span>singular</span><span>[A | I]</span><span>ad − bc</span><span>cryptography</span></div>
+        <div class="prog"></div>
+      </div>
+    </a>
+    <a class="lec" href="lecture3.html" data-id="l3">
+      <div class="ty">chapter <b>03</b> · lecture3.html</div>
+      <div class="bd">
+        <h3>Systems of Linear Equations</h3>
+        <p>Linear equations and systems; one, none or infinitely many solutions; augmented matrices; row-echelon forms; Gaussian and Gauss–Jordan elimination; free variables; and applications to traffic networks, electrical circuits and curve fitting.</p>
+        <div class="tags"><span>Ax = b</span><span>REF / RREF</span><span>back-substitution</span><span>Kirchhoff</span><span>np.linalg.solve</span></div>
+        <div class="prog"></div>
+      </div>
+    </a>
+    <a class="lec" href="lecture4.html" data-id="l4">
+      <div class="ty">chapter <b>04</b> · lecture4.html</div>
+      <div class="bd">
+        <h3>Determinants</h3>
+        <p>Minors, cofactors and cofactor expansion; shortcuts for 3 × 3 and triangular matrices; properties of determinants and how row operations change them; Cramer's rule; the adjoint; areas, collinear points and lines.</p>
+        <div class="tags"><span>det(A)</span><span>cofactors</span><span>det(AB)</span><span>Cramer</span><span>adj(A)</span><span>area</span></div>
+        <div class="prog"></div>
+      </div>
+    </a>
+    <a class="lec" href="reference.html" data-id="ref">
+      <div class="ty">reference · reference.html</div>
+      <div class="bd">
+        <h3>Cheat sheet</h3>
+        <p>Every definition, rule and formula from the four chapters on one searchable page, each with its NumPy or SymPy one-liner, plus a glossary.</p>
+        <div class="tags"><span>formulas</span><span>NumPy</span><span>SymPy</span><span>glossary</span></div>
+        <div class="prog"></div>
+      </div>
+    </a>
+  </div>
+
+  <div class="sec-title"><h2>How to use these notes</h2></div>
+  <div class="grid">
+    <div class="obj"><div class="ty"><b>cells</b></div><div class="bd"><p>Each grey box is a code cell with its saved output underneath, exactly as Python produced it. Press <strong>▶ run</strong> to run it live, <strong>✎ edit</strong> to change the code (Shift+Enter runs), and <strong>⏫ run all above</strong> if a cell needs variables from earlier ones.</p></div></div>
+    <div class="obj"><div class="ty"><b>live Python</b></div><div class="bd"><p>The first run downloads Python (about 10 MB, then cached), and NumPy or SymPy the first time a cell imports them — give it a few seconds. All cells on a page share one namespace, like one notebook. The pill in the corner shows its state; <strong>restart</strong> clears every variable.</p></div></div>
+    <div class="obj"><div class="ty"><b>labs</b></div><div class="bd"><p>Dark-headed panels are hands-on labs: a row-reduction workbench with exact fractions, a matrix cipher, shapes moved by matrices, traffic networks, curve fitting, draggable areas. Click around — you can't break anything.</p></div></div>
+    <div class="obj"><div class="ty"><b>colour key</b></div><div class="bd"><p><span style="color:#9a5d00;font-weight:700">amber</span> definitions and plain-English explanations · <span style="color:var(--coral);font-weight:700">coral</span> common traps · <span style="color:var(--violet);font-weight:700">violet</span> key ideas · <span style="color:var(--green);font-weight:700">green</span> where it's used and practical advice. In matrices, a dashed bar separates the right-hand side of an augmented matrix.</p></div></div>
+  </div>
+
+  <div class="sec-title"><h2>Scratchpad</h2><span class="c2">a free cell — try anything</span></div>
+  <div class="cell" data-label="scratchpad — edit me and press run"><pre class="py">import numpy as np
+
+A = np.array([[2, 1], [5, 3]])
+print("A @ A =\n", A @ A)
+print("det(A) =", round(np.linalg.det(A)))
+print("A^-1 =\n", np.linalg.inv(A))</pre>
+  <pre class="o">A @ A =
+ [[ 9  5]
+ [25 14]]
+det(A) = 1
+A^-1 =
+ [[ 3. -1.]
+ [-5.  2.]]</pre></div>
+</div>
+
+<script>
+document.addEventListener('ds:ready', () => {
+  const S = window.DS_STORE, visited = S.get('visited', {}), quiz = S.get('quiz', {});
+  document.querySelectorAll('.lec[data-id]').forEach(card => {
+    const id = card.dataset.id, q = quiz[id], el = card.querySelector('.prog');
+    if (id === 'ref') { el.innerHTML = visited[id] ? '<b>✓</b> opened' : 'not opened yet'; return; }
+    el.innerHTML = (visited[id] ? '<b>✓</b> opened' : 'not opened yet') + ' · ' + (q ? `quiz <b>${q.right}/${q.total}</b>` : 'quiz not done');
+  });
+});
+</script>
+</body>
+</html>
