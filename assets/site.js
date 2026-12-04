@@ -8,6 +8,7 @@
     { id: 'l2', href: 'lecture2.html', short: 'Ch 2', title: 'The Inverse of a Matrix' },
     { id: 'l3', href: 'lecture3.html', short: 'Ch 3', title: 'Systems of Linear Equations' },
     { id: 'l4', href: 'lecture4.html', short: 'Ch 4', title: 'Determinants' },
+    { id: 'l5', href: 'lecture5.html', short: 'Ch 5', title: 'Vectors' },
     { id: 'ref', href: 'reference.html', short: 'Formulas', title: 'Cheat sheet' }
   ];
   window.DS_PAGES = PAGES;

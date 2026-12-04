@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=2">
-<script src="assets/site.js?v=2"></script>
+<link rel="stylesheet" href="assets/style.css?v=3">
+<script src="assets/site.js?v=3"></script>
 <style>
 .content .grid{grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr))}
 .obj pre.hl-py{font-family:var(--f-mono);font-size:.8rem;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:.55rem .75rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:.4rem 0}
@@ -28,7 +28,7 @@ dl.gl dd{color:var(--ink2)}
 <header class="hero">
   <div class="hero-inner">
     <div>
-      <div class="eyebrow">reference <b>·</b> chapters 1–4</div>
+      <div class="eyebrow">reference <b>·</b> chapters 1–5</div>
       <h1>Every formula on <span class="u">one page</span>.</h1>
       <p class="lead">Definitions, rules and methods from every chapter, short and searchable, each with the NumPy or SymPy line that computes it. Each card says which chapter it comes from, so you can jump back for the full explanation.</p>
     </div>
@@ -116,8 +116,28 @@ M.cofactor_matrix(); M.adjugate()</pre><div class="from">chapter 4 · 4.8</div><
   </div>
 </section>
 
+<section class="section" id="r-vec">
+  <div class="sec-head"><span class="sec-num">5</span><h2>Vectors</h2></div>
+  <div class="grid">
+    <div class="obj"><div class="ty"><b>vectors</b> in ℝⁿ</div><div class="bd"><div class="f">v = (v₁, v₂, …, vₙ): n components, a point or an arrow<br>position vector: tail at the origin, head at the point<br>zero vector 0 = (0, …, 0)</div><pre class="hl-py">v = np.array([4, 2])  # shape (2,)
+v.shape, len(v)</pre><div class="from">chapter 5 · 5.1, 5.2</div></div></div>
+    <div class="obj"><div class="ty">head <b>minus</b> tail</div><div class="bd"><div class="f">from P₁ to P₂: P₁P₂ = P₂ − P₁<br>moving an arrow doesn't change the vector</div><pre class="hl-py">P1 = np.array([1, 4, -2]); P2 = np.array([6, 1, 3])
+P2 - P1  # [ 5 -3  5]</pre><div class="from">chapter 5 · 5.3</div></div></div>
+    <div class="obj"><div class="ty"><b>equal</b> vectors</div><div class="bd"><div class="f">u = v ⇔ same ℝⁿ and uᵢ = vᵢ for every i<br>one equation per component</div><pre class="hl-py">np.array_equal(u, v)</pre><div class="from">chapter 5 · 5.5</div></div></div>
+    <div class="obj"><div class="ty"><b>add</b>, <b>scale</b>, <b>subtract</b></div><div class="bd"><div class="f">u + v = (u₁ + v₁, …, uₙ + vₙ): tip-to-tail / parallelogram<br>kv = (kv₁, …, kvₙ): k &lt; 0 flips it, |k| stretches it<br>u − v = u + (−1)v (same ℝⁿ only)<br>parallel: one is a scalar multiple of the other</div><pre class="hl-py">u + v; 3 * v; u - v
+v + 1  # NumPy allows it, maths doesn't</pre><div class="from">chapter 5 · 5.6–5.8</div></div></div>
+    <div class="obj"><div class="ty">vector <b>rules</b></div><div class="bd"><div class="f">u + v = v + u · (u + v) + w = u + (v + w)<br>u + 0 = u · u + (−u) = 0<br>k(u + v) = ku + kv · (k + m)u = ku + mu<br>k(mu) = (km)u · 1u = u<br>solve for x like a number: 4x − 2u = v + x ⇒ x = ⅓(v + 2u)</div><div class="from">chapter 5 · 5.9</div></div></div>
+    <div class="obj"><div class="ty"><b>linear combination</b></div><div class="bd"><div class="f">w = k₁v₁ + k₂v₂ + ⋯ + kᵣvᵣ<br>find the k's: solve the system whose <b>columns</b> are v₁ … vᵣ<br>0, 1 or infinitely many ways</div><pre class="hl-py">A = np.column_stack([u1, u2, u3])
+k = np.linalg.solve(A, w)  # unique case
+k1, k2, k3 = sp.symbols('k1:4')
+sp.linsolve((sp.Matrix(A), sp.Matrix(w)), k1, k2, k3)  # any case</pre><div class="from">chapter 5 · 5.10</div></div></div>
+    <div class="obj"><div class="ty"><b>RGB</b> colours</div><div class="bd"><div class="f">colour = c₁r + c₂g + c₃b, 0 ≤ cᵢ ≤ 1<br>r = (1,0,0), g = (0,1,0), b = (0,0,1)<br>grey = 0.299R + 0.587G + 0.114B</div><pre class="hl-py">(255 * c).round().astype(int)  # 0–255 scale
+grey = img @ np.array([0.299, 0.587, 0.114])</pre><div class="from">chapter 5 · 5.11</div></div></div>
+  </div>
+</section>
+
 <section class="section" id="r-py">
-  <div class="sec-head"><span class="sec-num">5</span><h2>NumPy &amp; SymPy at a glance</h2></div>
+  <div class="sec-head"><span class="sec-num">6</span><h2>NumPy &amp; SymPy at a glance</h2></div>
   <div class="grid">
     <div class="obj"><div class="ty"><b>NumPy</b> (floating point)</div><div class="bd"><pre class="hl-py">import numpy as np
 A = np.array([[1, 2], [3, 4]])
@@ -142,7 +162,7 @@ A, B = sp.symbols('A B', commutative=False)</pre></div></div>
 </section>
 
 <section class="section" id="r-gloss">
-  <div class="sec-head"><span class="sec-num">6</span><h2>Glossary</h2></div>
+  <div class="sec-head"><span class="sec-num">7</span><h2>Glossary</h2></div>
   <dl class="gl">
     <dt>scalar</dt><dd>a single number</dd>
     <dt>vector</dt><dd>an ordered list of numbers, written as a row or a column</dd>
@@ -169,6 +189,12 @@ A, B = sp.symbols('A B', commutative=False)</pre></div></div>
     <dt>adjoint (adjugate)</dt><dd>the transpose of the matrix of cofactors</dd>
     <dt>determinant</dt><dd>the number det(A) of a square matrix; nonzero exactly when A is invertible</dd>
     <dt>collinear</dt><dd>lying on one straight line</dd>
+    <dt>ℝⁿ</dt><dd>the set of all vectors with n real components</dd>
+    <dt>components</dt><dd>the numbers v₁, …, vₙ that make up a vector</dd>
+    <dt>position vector</dt><dd>the vector from the origin to a point; it has the point's coordinates</dd>
+    <dt>zero vector</dt><dd>0 = (0, …, 0); u + 0 = u</dd>
+    <dt>parallel vectors</dt><dd>vectors that are scalar multiples of each other</dd>
+    <dt>linear combination</dt><dd>a sum of scalar multiples, k₁v₁ + ⋯ + kᵣvᵣ</dd>
   </dl>
 </section>
 

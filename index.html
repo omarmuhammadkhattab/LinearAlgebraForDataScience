@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Linear Algebra for Data Science</title>
-<meta name="description" content="Free interactive notes on linear algebra for data science: matrices, inverses, linear systems and determinants, with live NumPy and SymPy in the browser.">
+<meta name="description" content="Free interactive notes on linear algebra for data science: matrices, inverses, linear systems, determinants and vectors, with live NumPy and SymPy in the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=2">
-<script src="assets/site.js?v=2"></script>
+<link rel="stylesheet" href="assets/style.css?v=3">
+<script src="assets/site.js?v=3"></script>
 </head>
 <body data-page="home">
 
@@ -19,8 +19,8 @@
       <div class="eyebrow">linear algebra <b>·</b> interactive notes <b>·</b> free</div>
       <h1>Linear Algebra for <span class="u">Data Science</span></h1>
       <p class="lead">Interactive notes for anyone who wants to understand the matrix maths behind data science and machine learning. Every idea is worked by hand, explored in a hands-on lab, and computed in Python — a real Python with NumPy and SymPy runs in your browser, so you can edit any cell and run it yourself. No installation, nothing to set up.</p>
-      <div class="tags"><span>matrices</span><span>matrix multiplication</span><span>inverses</span><span>row operations</span><span>linear systems</span><span>Gauss–Jordan</span><span>determinants</span><span>Cramer's rule</span><span>NumPy</span></div>
-      <div class="meta"><span><b>You need:</b> school algebra; basic Python helps for the code</span><span><b>Inside:</b> 4 chapters · 46 live cells · 24 labs · 4 quizzes</span></div>
+      <div class="tags"><span>matrices</span><span>matrix multiplication</span><span>inverses</span><span>row operations</span><span>linear systems</span><span>Gauss–Jordan</span><span>determinants</span><span>Cramer's rule</span><span>vectors</span><span>linear combinations</span><span>NumPy</span></div>
+      <div class="meta"><span><b>You need:</b> school algebra; basic Python helps for the code</span><span><b>Inside:</b> 5 chapters · 59 live cells · 30 labs · 5 quizzes</span></div>
     </div>
     <div class="repl" aria-hidden="true"><span class="p">&gt;&gt;&gt;</span> import numpy as np<br><span class="p">&gt;&gt;&gt;</span> X = np.array([[1.2, 3], [0.8, 2]])<br><span class="p">&gt;&gt;&gt;</span> w = np.array([50, 10])<br><span class="p">&gt;&gt;&gt;</span> X @ w      <span class="c"># predictions</span><br><span class="o">array([90., 60.])</span><br><span class="p">&gt;&gt;&gt;</span> <span class="cursor"></span></div>
   </div>
@@ -65,11 +65,20 @@
         <div class="prog"></div>
       </div>
     </a>
+    <a class="lec" href="lecture5.html" data-id="l5">
+      <div class="ty">chapter <b>05</b> · lecture5.html</div>
+      <div class="bd">
+        <h3>Vectors</h3>
+        <p>Vectors in ℝ², ℝ³ and ℝⁿ as arrows, points and rows of data; head minus tail; equal vectors; adding, scaling and subtracting; the rules of vector arithmetic; linear combinations as linear systems; colours as vectors.</p>
+        <div class="tags"><span>ℝⁿ</span><span>u + v</span><span>kv</span><span>linear combination</span><span>RGB</span></div>
+        <div class="prog"></div>
+      </div>
+    </a>
     <a class="lec" href="reference.html" data-id="ref">
       <div class="ty">reference · reference.html</div>
       <div class="bd">
         <h3>Cheat sheet</h3>
-        <p>Every definition, rule and formula from the four chapters on one searchable page, each with its NumPy or SymPy one-liner, plus a glossary.</p>
+        <p>Every definition, rule and formula from all five chapters on one searchable page, each with its NumPy or SymPy one-liner, plus a glossary.</p>
         <div class="tags"><span>formulas</span><span>NumPy</span><span>SymPy</span><span>glossary</span></div>
         <div class="prog"></div>
       </div>

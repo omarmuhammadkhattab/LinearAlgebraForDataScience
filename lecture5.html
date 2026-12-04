@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch 5 · Vectors — Linear Algebra for Data Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=3">
+<script src="assets/site.js?v=3"></script>
+<script src="assets/la.js?v=3"></script>
+<style>
+.swatch{display:inline-block;width:1.1rem;height:1.1rem;border-radius:4px;border:1px solid var(--line2);vertical-align:middle;margin-right:.35rem}
+.big-swatch{width:100%;max-width:260px;height:110px;border-radius:12px;border:1px solid var(--line2);margin:.4rem auto;box-shadow:var(--shadow)}
+.mixbar{height:26px;border-radius:8px;border:1px solid var(--line2);margin:.3rem 0}
+.drill-in{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-family:var(--f-mono)}
+.drill-in input{width:4.6rem;text-align:center}
+.drill-in input.ok{border-color:var(--green);background:var(--green-soft)}
+.drill-in input.no{border-color:var(--coral);background:var(--coral-soft)}
+.rgbrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:1rem;align-items:center}
+</style>
+</head>
+<body data-page="l5">
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">chapter 5 <b>·</b> vectors</div>
+      <h1>Arrows, lists and <span class="u">mixtures</span>.</h1>
+      <p class="lead">A vector is both an arrow (a size and a direction) and a list of numbers. This chapter connects the two views: components and position vectors, vectors that don't start at the origin, vectors in ℝⁿ, equality, addition, scalar multiples and subtraction, the rules they follow, and the idea the rest of the subject is built on: the linear combination, with colour mixing as an application.</p>
+      <div class="tags"><span>ℝ² · ℝ³ · ℝⁿ</span><span>components</span><span>P₁P₂ = P₂ − P₁</span><span>u + v</span><span>kv</span><span>w − v</span><span>zero vector</span><span>linear combination</span><span>RGB colours</span></div>
+      <div class="meta"><span><b>Builds on:</b> chapters 1 and 3 (matrices, linear systems)</span><span><b>Hands-on:</b> live NumPy &amp; SymPy cells · 6 labs · quiz</span></div>
+    </div>
+    <div class="repl" aria-hidden="true"><span class="p">&gt;&gt;&gt;</span> u = np.array([2, 1, 3])<br><span class="p">&gt;&gt;&gt;</span> v = np.array([1, -4, 0])<br><span class="p">&gt;&gt;&gt;</span> 2*u - v<br><span class="o">array([3, 6, 6])</span><br><span class="p">&gt;&gt;&gt;</span> <span class="cursor"></span></div>
+  </div>
+</header>
+
+<div class="page">
+<main class="content">
+
+<section class="section" id="s-what">
+  <div class="sec-head"><span class="sec-num">5.1</span><h2>Scalars and vectors</h2></div>
+  <p>Some quantities are described completely by one number: a mass of 3 kg, a temperature of 21 °C, a price of $40. These are <strong>scalars</strong>, written with small italic letters such as <i class="v">c</i>, <i class="v">k</i>, <i class="v">r</i>, <i class="v">s</i>, <i class="v">t</i>.</p>
+  <p>Others need a <strong>size and a direction</strong>. Pushing a shopping trolley, it matters how hard you push <em>and</em> which way. Velocity, force, acceleration and displacement are like this. Such quantities are <strong>vectors</strong>.</p>
+  <div class="grid">
+    <div class="obj"><div class="ty"><b>scalar</b></div><div class="bd"><p>Magnitude only. <span class="mono">mass = 3 kg</span>, <span class="mono">speed = 50 km/h</span>.</p></div></div>
+    <div class="obj"><div class="ty"><b>vector</b></div><div class="bd"><p>Magnitude <em>and</em> direction. <span class="mono">velocity = 50 km/h heading north-east</span>.</p></div></div>
+  </div>
+  <p>Vectors are drawn as <strong>arrows</strong>: the length shows the magnitude, the way it points shows the direction. They're written in <strong>bold</strong> (<b>v</b>, <b>w</b>) or with an arrow on top (v⃗). On this site they're bold italic letters like <i class="v"><b>u</b></i>, <i class="v"><b>v</b></i>, <i class="v"><b>w</b></i>.</p>
+  <div class="note plain"><div class="lbl">In data science</div><p>The "arrow" picture is only half the story. To a data scientist, a vector is mostly an <strong>ordered list of numbers</strong>: one customer's age, income and number of visits; one house's size, rooms and price; one word's position in an embedding space. The arithmetic is the same whichever picture you use, which is why ideas you can see in 2-D carry over to data with hundreds of features.</p></div>
+</section>
+
+<section class="section" id="s-rn">
+  <div class="sec-head"><span class="sec-num">5.2</span><h2>Vectors in ℝ², ℝ³ and ℝⁿ</h2></div>
+  <p>Put a coordinate system on the plane. The point <i class="v">A</i> = (4, 2) is a certain distance in a certain direction from the origin <i class="v">O</i> = (0, 0). The arrow from <i class="v">O</i> to <i class="v">A</i> is the <strong>position vector</strong> of <i class="v">A</i>, written <span class="mono">OA→</span>. <i class="v">O</i> is its <strong>initial point</strong> (tail) and <i class="v">A</i> its <strong>terminal point</strong> (head).</p>
+  <div class="note plain"><div class="lbl">Definition</div><p>A <strong>vector in the plane</strong> is a 2 × 1 matrix <span class="mx" data-m="x; y"></span>, where the real numbers <i class="v">x</i> and <i class="v">y</i> are its <strong>components</strong> (or entries). It's also written as an ordered pair <span class="mono">(x, y)</span>. The set of all of them is <span class="mono">ℝ²</span>.</p></div>
+  <p>The same idea works with more numbers. Ordered triples such as (2, 4, 3) form <span class="mono">ℝ³</span>, three-dimensional space. An ordered list of <i class="v">n</i> real numbers is a vector in <span class="mono">ℝⁿ</span>:</p>
+  <div class="math"><span class="mono">v = (v₁, v₂, …, vₙ)</span><span class="op">=</span><span class="mx" data-m="v₁; v₂; ⋮; vₙ"></span><span class="lbl2">the same vector as a row (ordered n-tuple) or as an n × 1 column matrix</span></div>
+  <p>We can't picture four or more dimensions, but the algebra doesn't care: <span class="mono">c = (2, 1, 0)</span> lives in ℝ³ and <span class="mono">d = (2, 1, 3, 4)</span> in ℝ⁴, and you compute with them in exactly the same way. That's what makes vectors so useful in machine learning, where a data point can easily have hundreds of components.</p>
+  <div class="cell" data-label="vectors are 1-D NumPy arrays"><pre class="py">import numpy as np
+
+u = np.array([2, 3])            # a vector in R^2
+c = np.array([2, 1, 0])         # R^3
+d = np.array([2, 1, 3, 4])      # R^4
+print(u.shape, c.shape, d.shape)
+col = u.reshape(2, 1)           # the same vector as a 2x1 column matrix
+print(col)
+print(col.shape)</pre>
+  <pre class="o">(2,) (3,) (4,)
+[[2]
+ [3]]
+(2, 1)</pre></div>
+  <div class="note trap"><div class="lbl">Shape (n,) is neither a row nor a column</div><p>A 1-D NumPy array like <code>np.array([2, 3])</code> has shape <code>(2,)</code>: just a list of components, with no "row or column" attached. Most of the time that's what you want. When a formula needs an explicit column (for matrix products), reshape it to <code>(n, 1)</code>.</p></div>
+</section>
+
+<section class="section" id="s-tail">
+  <div class="sec-head"><span class="sec-num">5.3</span><h2>Vectors that don't start at the origin</h2></div>
+  <p>A vector is defined by its length and direction, not by where it's drawn. If an arrow starts at <span class="mono">P₁(x₁, y₁)</span> and ends at <span class="mono">P₂(x₂, y₂)</span>, its components are</p>
+  <span class="formula">P₁P₂→ = (x₂ − x₁, y₂ − y₁)          head minus tail</span>
+  <p>and the same in any dimension: subtract the coordinates of the initial point from those of the terminal point. Example in ℝ³: from <span class="mono">P₁(1, 4, −2)</span> to <span class="mono">P₂(6, 1, 3)</span>,</p>
+  <div class="math"><span class="mono">P₁P₂→ = (6 − 1, 1 − 4, 3 − (−2)) = (5, −3, 5)</span></div>
+  <div class="lab" id="lab-tail">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Same vector, different place</span></div>
+    <div class="lab-body">
+      <p class="hint">Drag the tail <span style="color:var(--coral);font-weight:700">P₁</span> and the head <span style="color:var(--py-blue);font-weight:700">P₂</span>. The dashed arrow is the same vector moved so it starts at the origin. Move both points by the same amount and the components don't change.</p>
+      <svg class="plot" id="tl-svg" viewBox="0 0 360 300" role="img" aria-label="a vector from P1 to P2 and its copy at the origin"></svg>
+      <div class="math" id="tl-out"></div>
+    </div>
+  </div>
+  <div class="cell" data-label="head minus tail"><pre class="py">import numpy as np
+
+P1 = np.array([1, 4, -2])
+P2 = np.array([6, 1, 3])
+v = P2 - P1                     # head minus tail
+print(v)
+Q1 = np.array([10, 10, 10])     # start somewhere else ...
+Q2 = Q1 + v                     # ... and move by the same vector
+print(Q2, Q2 - Q1)              # a different arrow, the same components</pre>
+  <pre class="o">[ 5 -3  5]
+[15  7 15] [ 5 -3  5]</pre></div>
+</section>
+
+<section class="section" id="s-data">
+  <div class="sec-head"><span class="sec-num">5.4</span><h2>Vectors as data</h2></div>
+  <p>Chapter 1 called each row of a data matrix an observation. Each of those rows is a <strong>vector</strong> in ℝ<sup><i class="v">p</i></sup>, one component per feature, and each column is a vector in ℝ<sup><i class="v">n</i></sup>, one component per observation. Vector arithmetic then has a direct meaning: the difference of two customers' vectors says how they differ feature by feature.</p>
+  <div class="cell" data-label="a customer is a vector in R^5"><pre class="py">features = ["age", "income (k$)", "visits", "purchases", "rating"]
+alice = np.array([34, 52.0, 12, 4, 4.5])
+bob   = np.array([29, 47.5, 30, 9, 3.8])
+X = np.vstack([alice, bob])          # rows of a data matrix are vectors
+print(X.shape)
+print(bob - alice)                   # how Bob differs from Alice, feature by feature</pre>
+  <pre class="o">(2, 5)
+[-5.  -4.5 18.   5.  -0.7]</pre></div>
+  <div class="note ok"><div class="lbl">Where it goes next</div><p>Machine-learning models live in these spaces. A recommender compares users' vectors; a classifier draws a boundary between groups of vectors; a text model turns every word into a vector (an <em>embedding</em>) so that words with similar meanings get nearby vectors. All of it starts with the operations in this chapter.</p></div>
+</section>
+
+<section class="section" id="s-equal">
+  <div class="sec-head"><span class="sec-num">5.5</span><h2>Equal vectors</h2></div>
+  <p>Two vectors are <strong>equal</strong> when they have the same length and the same direction, which in components means they're in the same ℝⁿ and <strong>every pair of corresponding components is equal</strong>. It's the same rule as for equal matrices in chapter 1. Where an arrow is drawn doesn't matter: all the arrows in the lab above with the same components are equal vectors.</p>
+  <h3>Example</h3>
+  <p>For which <i class="v">a</i> and <i class="v">b</i> are <span class="mx" data-m="a+2b; 4"></span> and <span class="mx" data-m="7; a−b"></span> equal?</p>
+  <div class="math"><div class="eqs">a + 2b = 7<br>4 = a − b</div><span class="op">⇒</span><span class="mono">subtract: 3b = 3, so b = 1 and a = 5</span></div>
+  <p>Check: <span class="mono">(5 + 2·1, 4) = (7, 4)</span> and <span class="mono">(7, 5 − 1) = (7, 4)</span> ✓. One vector equation gave two ordinary equations, a small linear system.</p>
+  <div class="cell" data-label="equal vectors give equations"><pre class="py">import sympy as sp
+
+a, b = sp.symbols('a b')
+lhs = sp.Matrix([a + 2*b, 4])
+rhs = sp.Matrix([7, a - b])
+print(sp.solve(list(lhs - rhs), [a, b]))     # every component must match</pre>
+  <pre class="o">{a: 5, b: 1}</pre></div>
+</section>
+
+<section class="section" id="s-add">
+  <div class="sec-head"><span class="sec-num">5.6</span><h2>Vector addition</h2></div>
+  <p><strong>Geometrically</strong>: to add <i class="v"><b>u</b></i> and <i class="v"><b>v</b></i>, slide a copy of <i class="v"><b>v</b></i> so its tail sits on the head of <i class="v"><b>u</b></i> (it's still the same vector). The sum <i class="v"><b>u</b></i> + <i class="v"><b>v</b></i> is the arrow from the tail of <i class="v"><b>u</b></i> to the head of that copy. Equivalently, it's the diagonal of the parallelogram that <i class="v"><b>u</b></i> and <i class="v"><b>v</b></i> span.</p>
+  <p><strong>In components</strong> there's no drawing needed, which is what makes it work in any dimension: add corresponding components.</p>
+  <span class="formula">u + v = (u₁ + v₁, u₂ + v₂, …, uₙ + vₙ)          only for vectors in the same ℝⁿ</span>
+  <div class="lab" id="lab-add">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Adding and subtracting arrows</span></div>
+    <div class="lab-body">
+      <p class="hint">Drag the heads of <span style="color:var(--py-blue);font-weight:700">u</span> and <span style="color:var(--green);font-weight:700">v</span>. Switch between the tip-to-tail picture, the parallelogram, and the difference.</p>
+      <div class="row"><span class="seg" id="ad-mode"><button class="btn on" data-m="tip" type="button">u + v · tip to tail</button><button class="btn" data-m="par" type="button">u + v · parallelogram</button><button class="btn" data-m="sub" type="button">u − v</button></span></div>
+      <svg class="plot" id="ad-svg" viewBox="0 0 360 300" role="img" aria-label="vector addition and subtraction"></svg>
+      <div class="math" id="ad-out"></div>
+      <div class="explain" id="ad-why"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-scale">
+  <div class="sec-head"><span class="sec-num">5.7</span><h2>Scalar multiplication</h2></div>
+  <p>Multiplying a vector by a scalar <i class="v">k</i> multiplies every component by <i class="v">k</i>: <span class="mono">kv = (kv₁, kv₂, …, kvₙ)</span>. Geometrically it changes the length, and a negative <i class="v">k</i> also reverses the direction:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>scalar</th><th>effect on <b>v</b></th><th>example with v = (2, 1)</th></tr>
+    <tr><td class="mono">k &gt; 1</td><td>same direction, longer</td><td class="mono">2v = (4, 2)</td></tr>
+    <tr><td class="mono">0 &lt; k &lt; 1</td><td>same direction, shorter</td><td class="mono">½v = (1, ½)</td></tr>
+    <tr><td class="mono">k = 0</td><td>the zero vector</td><td class="mono">0v = (0, 0)</td></tr>
+    <tr><td class="mono">k = −1</td><td>same length, opposite direction: the <strong>negative</strong> −v</td><td class="mono">−v = (−2, −1)</td></tr>
+    <tr><td class="mono">k &lt; −1</td><td>opposite direction, longer</td><td class="mono">−2v = (−4, −2)</td></tr>
+  </table></div>
+  <p>Two nonzero vectors are <strong>parallel</strong> when one is a scalar multiple of the other. All the multiples of one nonzero vector lie on a single line through the origin.</p>
+  <div class="lab" id="lab-scale">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Stretch, shrink, flip</span></div>
+    <div class="lab-body">
+      <p class="hint">Drag the head of <span style="color:var(--py-blue);font-weight:700">v</span> and move the slider. Every <span style="color:var(--coral);font-weight:700">kv</span> stays on the dashed line through <b>v</b>.</p>
+      <div class="sliders"><label class="sl">k <input type="range" id="sc-k" min="-3" max="3" step="0.25" value="2"><b id="sc-kv">2</b></label></div>
+      <svg class="plot" id="sc-svg" viewBox="0 0 360 300" role="img" aria-label="a vector and a scalar multiple of it"></svg>
+      <div class="math" id="sc-out"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-sub">
+  <div class="sec-head"><span class="sec-num">5.8</span><h2>The zero vector, negatives and subtraction</h2></div>
+  <p>The vector whose components are all zero is the <strong>zero vector</strong>, <b>0</b> = (0, 0, …, 0). It's the only vector with no direction (length 0), and adding it changes nothing. A vector plus its negative gives it: <span class="mono">(3, −2) + (−3, 2) = (0, 0)</span>.</p>
+  <p>Subtraction is defined through addition, just as <span class="mono">a − b = a + (−b)</span> for numbers:</p>
+  <span class="formula">w − v = w + (−v) = (w₁ − v₁, …, wₙ − vₙ)</span>
+  <p>Geometrically, with <i class="v"><b>v</b></i> and <i class="v"><b>w</b></i> starting at the same point, <i class="v"><b>w</b></i> − <i class="v"><b>v</b></i> is the arrow <strong>from the head of <b>v</b> to the head of <b>w</b></strong>. (That's "head minus tail" from 5.3 again.) The "u − v" view in the lab above shows it.</p>
+  <h3>Example</h3>
+  <p>With <span class="mono">v = (2, −1, 4)</span> and <span class="mono">w = (3, 5, −2)</span>:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><td class="mono">v + w</td><td class="mono">(2 + 3, −1 + 5, 4 + (−2)) = (5, 4, 2)</td></tr>
+    <tr><td class="mono">3v</td><td class="mono">(6, −3, 12)</td></tr>
+    <tr><td class="mono">−w</td><td class="mono">(−3, −5, 2)</td></tr>
+    <tr><td class="mono">v − w = v + (−w)</td><td class="mono">(2 − 3, −1 − 5, 4 − (−2)) = (−1, −6, 6)</td></tr>
+  </table></div>
+  <div class="cell" data-label="the example in NumPy"><pre class="py">import numpy as np
+
+v = np.array([2, -1, 4])
+w = np.array([3, 5, -2])
+print("v + w =", v + w)
+print("3v    =", 3 * v)
+print("-w    =", -w)
+print("v - w =", v - w)
+print(np.array_equal(v - w, v + (-w)))     # subtraction = adding the negative</pre>
+  <pre class="o">v + w = [5 4 2]
+3v    = [ 6 -3 12]
+-w    = [-3 -5  2]
+v - w = [-1 -6  6]
+True</pre></div>
+  <div class="note trap"><div class="lbl">Sizes must match (and NumPy may not tell you)</div><p>A vector in ℝ² and one in ℝ³ can't be added. NumPy refuses that too. But "vector + number" is also undefined in maths, and NumPy happily does it: <code>v + 1</code> adds 1 to every component (broadcasting, as in chapter 1).</p></div>
+  <div class="cell" data-label="what NumPy allows and what maths allows"><pre class="py">a = np.array([1, 2])
+b = np.array([1, 2, 3])
+try:
+    a + b
+except ValueError:
+    print("undefined: a is in R^2, b is in R^3")
+print(b + 1)    # NumPy adds 1 to each component; in maths, v + 1 is undefined</pre>
+  <pre class="o">undefined: a is in R^2, b is in R^3
+[2 3 4]</pre></div>
+</section>
+
+<section class="section" id="s-props">
+  <div class="sec-head"><span class="sec-num">5.9</span><h2>Rules of vector arithmetic</h2></div>
+  <p>Because the operations work component by component, they inherit the rules of ordinary numbers.</p>
+  <div class="note plain"><div class="lbl">Theorem</div><p>If <b>u</b>, <b>v</b> and <b>w</b> are vectors in ℝⁿ and <i class="v">k</i>, <i class="v">m</i> are scalars, then:</p></div>
+  <div class="table-wrap"><table class="t">
+    <tr><th></th><th>rule</th><th>name</th></tr>
+    <tr><td>(a)</td><td class="mono">u + v = v + u</td><td>commutative law</td></tr>
+    <tr><td>(b)</td><td class="mono">(u + v) + w = u + (v + w)</td><td>associative law</td></tr>
+    <tr><td>(c)</td><td class="mono">u + 0 = 0 + u = u</td><td>zero vector</td></tr>
+    <tr><td>(d)</td><td class="mono">u + (−u) = 0</td><td>negatives</td></tr>
+    <tr><td>(e)</td><td class="mono">k(u + v) = ku + kv</td><td>distributive (over vectors)</td></tr>
+    <tr><td>(f)</td><td class="mono">(k + m)u = ku + mu</td><td>distributive (over scalars)</td></tr>
+    <tr><td>(g)</td><td class="mono">k(mu) = (km)u</td><td>associative for scalars</td></tr>
+    <tr><td>(h)</td><td class="mono">1u = u</td><td>multiplying by 1</td></tr>
+  </table></div>
+  <div class="cell" data-label="the rules, checked on random vectors in R^4"><pre class="py">rng = np.random.default_rng(0)
+u, v, w = rng.integers(-5, 6, size=(3, 4))     # three random vectors in R^4
+k, m = 3, -2
+checks = {
+    "u + v = v + u":             np.array_equal(u + v, v + u),
+    "(u + v) + w = u + (v + w)": np.array_equal((u + v) + w, u + (v + w)),
+    "u + (-u) = 0":              np.array_equal(u + (-u), np.zeros(4)),
+    "k(u + v) = ku + kv":        np.array_equal(k * (u + v), k * u + k * v),
+    "(k + m)u = ku + mu":        np.array_equal((k + m) * u, k * u + m * u),
+    "k(mu) = (km)u":             np.array_equal(k * (m * u), (k * m) * u),
+}
+for rule, ok in checks.items():
+    print(f"{rule:27} {ok}")</pre>
+  <pre class="o">u + v = v + u               True
+(u + v) + w = u + (v + w)   True
+u + (-u) = 0                True
+k(u + v) = ku + kv          True
+(k + m)u = ku + mu          True
+k(mu) = (km)u               True</pre></div>
+  <h3>Solving a vector equation</h3>
+  <p>The rules let you solve for an unknown vector exactly as you would for a number. Solve <span class="mono">4x − 2u = v + x</span> for <b>x</b>:</p>
+  <div class="math left"><div class="eqs">4x − 2u = v + x<br>4x − x = v + 2u &nbsp;&nbsp;&nbsp;<span class="muted small">(add 2u and −x to both sides)</span><br>3x = v + 2u<br>x = ⅓(v + 2u)</div></div>
+  <p>With <span class="mono">u = (1, 0, −2)</span> and <span class="mono">v = (1, 3, 4)</span>: <span class="mono">v + 2u = (3, 3, 0)</span>, so <span class="mono">x = (1, 1, 0)</span>.</p>
+  <div class="cell" data-label="check the solution"><pre class="py">u = np.array([1, 0, -2])
+v = np.array([1, 3, 4])
+x = (v + 2 * u) / 3
+print(x)
+print(np.allclose(4 * x - 2 * u, v + x))</pre>
+  <pre class="o">[1. 1. 0.]
+True</pre></div>
+  <div class="lab" id="lab-drill">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Vector arithmetic practice</span></div>
+    <div class="lab-body">
+      <p class="hint">Compute the expression component by component and type the answer (fractions like <span class="mono">1/2</span> are fine).</p>
+      <div class="math" id="dr-q"></div>
+      <div class="drill-in" id="dr-in"></div>
+      <div class="row"><button class="btn primary" id="dr-check" type="button">check</button><button class="btn" id="dr-next" type="button">next ▸</button><span class="stat"><span class="k2">score</span><span class="v" id="dr-score">0 / 0</span></span></div>
+      <div class="msg" id="dr-fb">Type each component, then check.</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-combo">
+  <div class="sec-head"><span class="sec-num">5.10</span><h2>Linear combinations</h2></div>
+  <p>Addition and scalar multiplication are usually used together: <span class="mono">2v₁ + 3v₂ + v₃</span> or <span class="mono">7v₁ − 6v₂ + 8v₃</span>. These are the most important vectors in linear algebra.</p>
+  <div class="note plain"><div class="lbl">Definition</div><p>A vector <b>w</b> in ℝⁿ is a <strong>linear combination</strong> of the vectors <b>v</b>₁, <b>v</b>₂, …, <b>v</b><sub>r</sub> in ℝⁿ if it can be written</p>
+  <span class="formula">w = k₁v₁ + k₂v₂ + ⋯ + kᵣvᵣ</span>
+  <p>for some scalars <i class="v">k</i>₁, …, <i class="v">k</i><sub>r</sub>, called the <strong>coefficients</strong> of the combination. With just one vector (<i class="v">r</i> = 1), a linear combination is simply a scalar multiple, <span class="mono">w = k₁v₁</span>.</p></div>
+  <div class="lab" id="lab-combo">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Reach the target with a·u + b·v</span></div>
+    <div class="lab-body">
+      <p class="hint">Choose the coefficients <i class="v">a</i> and <i class="v">b</i> so that <i class="v">a</i><b>u</b> + <i class="v">b</i><b>v</b> lands on the <span style="color:var(--coral);font-weight:700">target</span>. Then switch to parallel <b>u</b> and <b>v</b> and see which targets become impossible.</p>
+      <div class="row"><span class="seg" id="cb-mode"><button class="btn on" data-m="ind" type="button">u, v in different directions</button><button class="btn" data-m="par" type="button">u, v parallel</button></span><button class="btn" id="cb-new" type="button">🎯 new target</button><button class="btn" id="cb-solve" type="button">solve it for me</button></div>
+      <div class="sliders"><label class="sl">a <input type="range" id="cb-a" min="-3" max="3" step="0.5" value="1"><b id="cb-av">1</b></label><label class="sl">b <input type="range" id="cb-b" min="-3" max="3" step="0.5" value="1"><b id="cb-bv">1</b></label></div>
+      <svg class="plot" id="cb-svg" viewBox="0 0 360 300" role="img" aria-label="a linear combination of two vectors and a target point"></svg>
+      <div class="math" id="cb-out"></div>
+      <div class="msg" id="cb-msg"></div>
+    </div>
+  </div>
+  <h3>Finding the coefficients</h3>
+  <p>Is <span class="mono">v = (4, 3, 0)</span> a linear combination of <span class="mono">u₁ = (1, 2, 1)</span>, <span class="mono">u₂ = (0, 1, 3)</span> and <span class="mono">u₃ = (2, 0, 1)</span>? Write <span class="mono">v = a·u₁ + b·u₂ + c·u₃</span> and compare components:</p>
+  <div class="math"><span class="mono">(4, 3, 0) = a(1, 2, 1) + b(0, 1, 3) + c(2, 0, 1) = (a + 2c, 2a + b, a + 3b + c)</span></div>
+  <div class="math"><div class="eqs">a &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ 2c = 4 &nbsp;&nbsp;<span class="muted small">first component</span><br>2a + b &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= 3 &nbsp;&nbsp;<span class="muted small">second component</span><br>a + 3b + c = 0 &nbsp;&nbsp;<span class="muted small">third component</span></div><span class="op">→</span><span class="mx" data-m="1 0 2 4; 2 1 0 3; 1 3 1 0" data-aug="3"></span></div>
+  <p>That's a linear system, and the coefficient matrix has the vectors <strong>as its columns</strong>. Gaussian elimination (chapter 3) gives <span class="mono">a = 2, b = −1, c = 1</span>, so</p>
+  <div class="math"><span class="mono"><b>v = 2u₁ − u₂ + u₃</b></span><span class="lbl2">check: 2(1, 2, 1) − (0, 1, 3) + (2, 0, 1) = (2 − 0 + 2, 4 − 1 + 0, 2 − 3 + 1) = (4, 3, 0) ✓</span></div>
+  <div class="cell" data-label="the coefficients from np.linalg.solve"><pre class="py">import numpy as np
+
+u1 = np.array([1, 2, 1])
+u2 = np.array([0, 1, 3])
+u3 = np.array([2, 0, 1])
+v  = np.array([4, 3, 0])
+A = np.column_stack([u1, u2, u3])     # the vectors become the columns
+print(A)
+k = np.linalg.solve(A, v)
+print(k.round(10))                     # the coefficients a, b, c
+print(k[0] * u1 + k[1] * u2 + k[2] * u3)</pre>
+  <pre class="o">[[1 0 2]
+ [2 1 0]
+ [1 3 1]]
+[ 2. -1.  1.]
+[4. 3. 0.]</pre></div>
+  <div class="note key"><div class="lbl">One, none or infinitely many — again</div><p>Because it's a linear system, there are three possible answers. The coefficients may be <strong>unique</strong> (as above), there may be <strong>none</strong> (the vector simply isn't a combination of the others), or there may be <strong>infinitely many</strong> ways to write it. The last two happen when the given vectors are redundant, for example when one of them is itself a combination of the others.</p></div>
+  <p>Take <span class="mono">u₁ = (1, 0, 1)</span>, <span class="mono">u₂ = (0, 1, 1)</span> and <span class="mono">u₃ = (1, 1, 2)</span>. Here <span class="mono">u₃ = u₁ + u₂</span>, so every combination has third component = first + second. The vector (1, 2, 4) breaks that pattern and can't be reached, while (1, 2, 3) can be reached in infinitely many ways:</p>
+  <div class="cell" data-label="no way, and infinitely many ways"><pre class="py">import sympy as sp
+
+a, b, c = sp.symbols('a b c')
+U = sp.Matrix([[1, 0, 1],
+               [0, 1, 1],
+               [1, 1, 2]])          # columns u1, u2, u3 (u3 = u1 + u2)
+print(sp.linsolve((U, sp.Matrix([1, 2, 4])), a, b, c))  # not a combination: none
+print(sp.linsolve((U, sp.Matrix([1, 2, 3])), a, b, c))  # infinitely many: c free</pre>
+  <pre class="o">EmptySet
+{(1 - c, 2 - c, c)}</pre></div>
+  <div class="note ok"><div class="lbl">Averages are linear combinations</div><p>The mean of <i class="v">n</i> data vectors is <span class="mono">(1/n)x₁ + (1/n)x₂ + ⋯ + (1/n)xₙ</span>, a linear combination with equal coefficients. A weighted average uses other coefficients. Every prediction <span class="mono">Xw</span> from chapter 1 is a linear combination of the columns of <i class="v">X</i>, with the weights as coefficients.</p></div>
+  <div class="cell" data-label="the mean is a linear combination of the rows"><pre class="py">X = np.array([[34, 52.0, 12],
+              [29, 47.5, 30],
+              [41, 60.0,  8]])
+mean = (1/3) * X[0] + (1/3) * X[1] + (1/3) * X[2]
+print(mean.round(2))
+print(np.allclose(mean, X.mean(axis=0)))</pre>
+  <pre class="o">[34.67 53.17 16.67]
+True</pre></div>
+</section>
+
+<section class="section" id="s-rgb">
+  <div class="sec-head"><span class="sec-num">5.11</span><h2>Application: colours are vectors</h2></div>
+  <p>Screens make colours with the <strong>RGB colour model</strong>: every colour is a mix of the three primaries red, green and blue. Identify the primaries with vectors in ℝ³,</p>
+  <div class="math"><span class="mono"><span class="swatch" style="background:rgb(255,0,0)"></span>r = (1, 0, 0)</span><span style="width:1rem"></span><span class="mono"><span class="swatch" style="background:rgb(0,255,0)"></span>g = (0, 1, 0)</span><span style="width:1rem"></span><span class="mono"><span class="swatch" style="background:rgb(0,0,255)"></span>b = (0, 0, 1)</span></div>
+  <p>and every other colour is a <strong>linear combination</strong> of them, with coefficients between 0 and 1 (the share of each primary in the mix):</p>
+  <span class="formula">c = k₁r + k₂g + k₃b = k₁(1, 0, 0) + k₂(0, 1, 0) + k₃(0, 0, 1) = (k₁, k₂, k₃)          0 ≤ kᵢ ≤ 1</span>
+  <p>All these colour vectors fill a cube, the <strong>RGB colour cube</strong>. Its corners are the primaries and these colours:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>corner</th><th>vector</th><th>corner</th><th>vector</th></tr>
+    <tr><td><span class="swatch" style="background:#000"></span>black</td><td class="mono">(0, 0, 0)</td><td><span class="swatch" style="background:#fff"></span>white</td><td class="mono">(1, 1, 1)</td></tr>
+    <tr><td><span class="swatch" style="background:#ff0"></span>yellow</td><td class="mono">(1, 1, 0) = r + g</td><td><span class="swatch" style="background:#0ff"></span>cyan</td><td class="mono">(0, 1, 1) = g + b</td></tr>
+    <tr><td><span class="swatch" style="background:#f0f"></span>magenta</td><td class="mono">(1, 0, 1) = r + b</td><td><span class="swatch" style="background:#808080"></span>greys</td><td class="mono">(t, t, t): the diagonal from black to white</td></tr>
+  </table></div>
+  <p>Image files usually store each coefficient as a whole number from 0 to 255 instead of 0 to 1: that's the same vector multiplied by the scalar 255.</p>
+  <div class="lab" id="lab-rgb">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Mix a colour</span></div>
+    <div class="lab-body">
+      <p class="hint">Set the coefficients of <b>r</b>, <b>g</b> and <b>b</b>, or start from a corner of the cube. Then mix two colours with the slider <i class="v">t</i>: <span class="mono">(1 − t)·c₁ + t·c₂</span> is a linear combination too.</p>
+      <div class="row" id="rg-presets"></div>
+      <div class="rgbrow">
+        <div class="sliders" style="grid-template-columns:1fr"><label class="sl">k₁ (red) <input type="range" id="rg-r" min="0" max="1" step="0.05" value="1"><b id="rg-rv">1</b></label><label class="sl">k₂ (green) <input type="range" id="rg-g" min="0" max="1" step="0.05" value="0.5"><b id="rg-gv">0.5</b></label><label class="sl">k₃ (blue) <input type="range" id="rg-b" min="0" max="1" step="0.05" value="0"><b id="rg-bv">0</b></label></div>
+        <div><div class="big-swatch" id="rg-sw"></div></div>
+      </div>
+      <div class="math" id="rg-out"></div>
+      <h3 style="margin-top:1rem">Mixing two colours</h3>
+      <div class="row"><label class="small">c₁ <select class="txt" id="rg-c1"></select></label><label class="small">c₂ <select class="txt" id="rg-c2"></select></label></div>
+      <div class="sliders"><label class="sl">t <input type="range" id="rg-t" min="0" max="1" step="0.05" value="0.5"><b id="rg-tv">0.5</b></label></div>
+      <div class="mixbar" id="rg-bar"></div>
+      <div class="math" id="rg-mix"></div>
+    </div>
+  </div>
+  <div class="cell" data-label="colours in NumPy"><pre class="py">import numpy as np
+
+r = np.array([1, 0, 0])
+g = np.array([0, 1, 0])
+b = np.array([0, 0, 1])
+orange = 1.0 * r + 0.5 * g + 0.0 * b
+print(orange, (orange * 255).round().astype(int))     # 0-1 scale and 0-255 scale
+purple = 0.5 * r + 0.5 * b                            # halfway between red and blue
+print(purple)</pre>
+  <pre class="o">[1.  0.5 0. ] [255 128   0]
+[0.5 0.  0.5]</pre></div>
+  <p>Turning a colour photo into black and white is a linear combination as well. A standard recipe weights the channels by how bright they look to the eye: <span class="mono">grey = 0.299·R + 0.587·G + 0.114·B</span>. An image is an array of shape (rows, columns, 3), so one matrix–vector product converts every pixel at once:</p>
+  <div class="cell" data-label="a colour image to greyscale"><pre class="py">weights = np.array([0.299, 0.587, 0.114])
+img = np.array([[[1.0, 0.5, 0.0], [0.0, 0.0, 1.0]],
+                [[1.0, 1.0, 1.0], [0.2, 0.8, 0.2]]])    # a 2x2 image, 3 colour channels
+print(img.shape)                 # (rows, columns, channels): a 3-D tensor
+grey = img @ weights             # one weighted sum (linear combination) per pixel
+print(grey.round(3))</pre>
+  <pre class="o">(2, 2, 3)
+[[0.592 0.114]
+ [1.    0.552]]</pre></div>
+</section>
+
+<section class="section" id="s-quiz">
+  <div class="sec-head"><span class="sec-num">5.12</span><h2>Check yourself</h2></div>
+  <div class="quiz" data-id="l5">
+    <div class="quiz-top"><h3>Chapter 5 quiz</h3><span class="quiz-score"></span></div>
+    <div class="q" data-a="2"><div class="q-text">Which of these is a vector quantity?</div>
+      <div class="q-opts"><button class="q-opt">mass</button><button class="q-opt">temperature</button><button class="q-opt">velocity</button><button class="q-opt">time</button></div>
+      <div class="q-fb">Velocity has a size (speed) and a direction. The others are described by a single number: scalars.</div></div>
+    <div class="q" data-a="0"><div class="q-text">What are the components of the vector from <span class="mono">P₁(3, −1)</span> to <span class="mono">P₂(1, 4)</span>?</div>
+      <div class="q-opts"><button class="q-opt">(−2, 5)</button><button class="q-opt">(4, 3)</button><button class="q-opt">(2, −5)</button><button class="q-opt">(−2, 3)</button></div>
+      <div class="q-fb">Head minus tail: <span class="mono">(1 − 3, 4 − (−1)) = (−2, 5)</span>. (2, −5) is the vector the other way, from P₂ to P₁.</div></div>
+    <div class="q" data-a="1"><div class="q-text"><span class="mx" data-m="2a; b+1"></span> = <span class="mx" data-m="6; −3"></span>. What are <i class="v">a</i> and <i class="v">b</i>?</div>
+      <div class="q-opts"><button class="q-opt">a = 4, b = −2</button><button class="q-opt">a = 3, b = −4</button><button class="q-opt">a = 3, b = −2</button><button class="q-opt">a = 12, b = −4</button></div>
+      <div class="q-fb">Match components: <span class="mono">2a = 6</span> gives a = 3, and <span class="mono">b + 1 = −3</span> gives b = −4.</div></div>
+    <div class="q" data-a="3"><div class="q-text"><span class="mono">u = (1, −2, 3)</span> and <span class="mono">v = (4, 0, −1)</span>. What is <span class="mono">u − 2v</span>?</div>
+      <div class="q-opts"><button class="q-opt">(−3, −2, 4)</button><button class="q-opt">(9, −2, 1)</button><button class="q-opt">(−7, −2, 1)</button><button class="q-opt">(−7, −2, 5)</button></div>
+      <div class="q-fb"><span class="mono">2v = (8, 0, −2)</span>, so <span class="mono">u − 2v = (1 − 8, −2 − 0, 3 − (−2)) = (−7, −2, 5)</span>. Watch the sign on the last component.</div></div>
+    <div class="q" data-a="1"><div class="q-text">What is <span class="mono">(1, 2) + (1, 2, 3)</span>?</div>
+      <div class="q-opts"><button class="q-opt">(2, 4, 3)</button><button class="q-opt">undefined: the vectors are in different spaces</button><button class="q-opt">(2, 4)</button><button class="q-opt">(2, 4, 4)</button></div>
+      <div class="q-fb">Only vectors in the same ℝⁿ can be added. Padding with zeros is not allowed.</div></div>
+    <div class="q" data-a="0"><div class="q-text">Compared with <b>v</b>, the vector <span class="mono">−3v</span> is …</div>
+      <div class="q-opts"><button class="q-opt">three times as long, pointing the opposite way</button><button class="q-opt">a third as long, pointing the opposite way</button><button class="q-opt">three times as long, same direction</button><button class="q-opt">perpendicular to v</button></div>
+      <div class="q-fb">The size of the scalar (3) stretches it; the minus sign reverses it.</div></div>
+    <div class="q" data-a="2"><div class="q-text">With <b>v</b> and <b>w</b> drawn from the same point, the arrow <span class="mono">w − v</span> goes …</div>
+      <div class="q-opts"><button class="q-opt">from the head of w to the head of v</button><button class="q-opt">along the diagonal of the parallelogram from the common tail</button><button class="q-opt">from the head of v to the head of w</button><button class="q-opt">from the origin to the midpoint of v and w</button></div>
+      <div class="q-fb">Head minus tail: it ends at <b>w</b>'s head and starts at <b>v</b>'s head, since <span class="mono">v + (w − v) = w</span>. The diagonal from the tail is <b>v</b> + <b>w</b>.</div></div>
+    <div class="q" data-a="3"><div class="q-text">Is <span class="mono">(2, 5)</span> a linear combination of <span class="mono">(1, 2)</span> and <span class="mono">(2, 4)</span>?</div>
+      <div class="q-opts"><button class="q-opt">Yes: (2, 5) = 2(1, 2) + (0, 1)</button><button class="q-opt">Yes, in exactly one way</button><button class="q-opt">Yes, in infinitely many ways</button><button class="q-opt">No</button></div>
+      <div class="q-fb">(2, 4) = 2(1, 2), so every combination is a multiple of (1, 2) and lies on the line y = 2x. (2, 5) isn't on it. (The first option uses a third vector, (0, 1), which isn't allowed.)</div></div>
+    <div class="q" data-a="1"><div class="q-text">Finding coefficients with <span class="mono">w = k₁v₁ + k₂v₂ + k₃v₃</span> (vectors in ℝ³) means solving a linear system whose coefficient matrix …</div>
+      <div class="q-opts"><button class="q-opt">has v₁, v₂, v₃ as its rows</button><button class="q-opt">has v₁, v₂, v₃ as its columns</button><button class="q-opt">is the identity</button><button class="q-opt">has w as its first column</button></div>
+      <div class="q-fb">Each component of the equation gives one equation, so <b>v</b>ⱼ supplies the coefficients of <i class="v">k</i>ⱼ: it is column <i class="v">j</i>. <b>w</b> goes on the right-hand side.</div></div>
+    <div class="q" data-a="0"><div class="q-text">In the RGB model, which colour is <span class="mono">(1, 1, 0)</span>?</div>
+      <div class="q-opts"><button class="q-opt">yellow</button><button class="q-opt">cyan</button><button class="q-opt">magenta</button><button class="q-opt">white</button></div>
+      <div class="q-fb">Full red plus full green, no blue: r + g = yellow on screens. Cyan is (0, 1, 1), magenta (1, 0, 1), white (1, 1, 1).</div></div>
+    <div class="row"><button class="btn quiz-reset" type="button">↺ reset quiz</button></div>
+  </div>
+</section>
+
+<section class="section" id="s-sum">
+  <div class="sec-head"><span class="sec-num">✓</span><h2>Summary</h2></div>
+  <div class="summary"><ul>
+    <li>Scalars have only a size; vectors have a size and a direction. A vector is an arrow and also an ordered list of numbers, its components.</li>
+    <li>A vector in ℝⁿ is an ordered n-tuple <i>(v</i>₁, …, <i>v</i>ₙ<i>)</i>, equivalently an n × 1 column matrix. In NumPy, a 1-D array of shape <code>(n,)</code>.</li>
+    <li>The vector from <i>P</i>₁ to <i>P</i>₂ is <i>P</i>₂ − <i>P</i>₁ (head minus tail). Where an arrow is drawn doesn't change the vector.</li>
+    <li>Equal vectors: same ℝⁿ and every component equal, so one vector equation is a set of ordinary equations.</li>
+    <li><i>u</i> + <i>v</i> adds components (tip to tail, or the parallelogram diagonal); <i>kv</i> scales every component (<i>k</i> &lt; 0 reverses the direction); <i>w</i> − <i>v</i> = <i>w</i> + (−<i>v</i>). Only vectors in the same ℝⁿ combine.</li>
+    <li>The rules (commutative, associative, zero, negatives, distributive, 1u = u) are the rules of numbers, applied component by component.</li>
+    <li>A linear combination is <i>k</i>₁<i>v</i>₁ + ⋯ + <i>k</i>ᵣ<i>v</i>ᵣ. Finding the coefficients is a linear system with the vectors as columns: one, none or infinitely many solutions.</li>
+    <li>RGB colours are linear combinations of r, g, b; greyscale conversion and averages are linear combinations too.</li>
+  </ul></div>
+</section>
+
+<div id="lec-nav"></div>
+</main>
+<aside class="toc"></aside>
+</div>
+
+<script>
+document.addEventListener('ds:ready', () => {
+  const { F, Fr, randInt } = LA;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const MX = window.DS_MX;
+  const m = v => String(v).replace(/(^|[^\w])-/g, '$1−');
+  const fmt = x => m(+x.toFixed(2));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  /* ---- shared drawing helpers ---- */
+  const COLS = { b: 'var(--py-blue)', g: 'var(--green)', c: 'var(--coral)', k: 'var(--ink)', f: 'var(--faint)' };
+  const defs = id => '<defs>' + Object.entries(COLS).map(([k, c]) => `<marker id="${id}-${k}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:${c}"/></marker>`).join('') + '</defs>';
+  function plane(S, ox, oy) {
+    let g = '<g class="grid">';
+    for (let x = ox % S; x <= 360; x += S) g += `<line x1="${x}" y1="0" x2="${x}" y2="300"/>`;
+    for (let y = oy % S; y <= 300; y += S) g += `<line x1="0" y1="${y}" x2="360" y2="${y}"/>`;
+    return g + `</g><line class="axis" x1="0" y1="${oy}" x2="360" y2="${oy}"/><line class="axis" x1="${ox}" y1="0" x2="${ox}" y2="300"/>`;
+  }
+  function arrow(id, P, a, b, k, extra = '') {
+    const [x1, y1] = P(a), [x2, y2] = P(b);
+    if (Math.hypot(x2 - x1, y2 - y1) < 2) return '';
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${COLS[k]};stroke-width:2.6;fill:none;${extra}" marker-end="url(#${id}-${k})"/>`;
+  }
+  const label = (P, p, txt, k, dx = 8, dy = -8) => `<text class="lab2" x="${P(p)[0] + dx}" y="${P(p)[1] + dy}" style="fill:${COLS[k]}">${txt}</text>`;
+  // a see-through ring around the arrowhead, so the head stays visible while it is the drag handle
+  const dot = (P, p, i, cls) => `<circle class="pt ${cls}" data-i="${i}" cx="${P(p)[0]}" cy="${P(p)[1]}" r="10" style="fill-opacity:.22;stroke:${cls === 'b' ? COLS.b : cls === 'g' ? COLS.g : COLS.c};stroke-width:2"/>`;
+  function draggable(svg, pts, toU, onMove) {
+    let drag = -1;
+    const pos = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * 360 / r.width, (e.clientY - r.top) * 300 / r.height]; };
+    svg.addEventListener('pointerdown', e => { const c = e.target.closest('[data-i]'); if (c) { drag = +c.dataset.i; svg.setPointerCapture(e.pointerId); e.preventDefault(); } });
+    svg.addEventListener('pointermove', e => { if (drag < 0) return; const p = toU(...pos(e)); if (p[0] !== pts[drag][0] || p[1] !== pts[drag][1]) { pts[drag] = p; onMove(); } });
+    svg.addEventListener('pointerup', () => { drag = -1; });
+    svg.addEventListener('pointercancel', () => { drag = -1; });
+  }
+  const col = v => MX(v.map(x => [m(x)]));
+
+  /* ---- Lab: same vector, different place ---- */
+  (() => {
+    const svg = $('#tl-svg'), S = 30, ox = 150, oy = 180, id = 'tl';
+    const P = ([x, y]) => [ox + x * S, oy - y * S];
+    const pts = [[-3, -2], [2, 1]];
+    function draw() {
+      const [p1, p2] = pts, v = [p2[0] - p1[0], p2[1] - p1[1]];
+      let g = defs(id) + plane(S, ox, oy);
+      g += arrow(id, P, [0, 0], v, 'f', 'stroke-dasharray:6 4');
+      g += arrow(id, P, p1, p2, 'b');
+      g += dot(P, p1, 0, '') + dot(P, p2, 1, 'b');
+      g += label(P, p1, `P₁(${m(p1[0])}, ${m(p1[1])})`, 'c', -10, 22) + label(P, p2, `P₂(${m(p2[0])}, ${m(p2[1])})`, 'b');
+      if (v[0] || v[1]) g += label(P, v, 'from O', 'f', 6, 14);
+      svg.innerHTML = g;
+      const len = Math.hypot(...v);
+      $('#tl-out').innerHTML = `<span class="mono">P₁P₂→ = (${m(p2[0])} − ${p1[0] < 0 ? '(' + m(p1[0]) + ')' : p1[0]}, ${m(p2[1])} − ${p1[1] < 0 ? '(' + m(p1[1]) + ')' : p1[1]}) = <b>(${m(v[0])}, ${m(v[1])})</b></span><span class="lbl2">${v[0] || v[1] ? `length √(${m(v[0])}² + ${m(v[1])}²) ≈ ${len.toFixed(2)} by Pythagoras · the dashed arrow from the origin has the same components, so it is the same vector` : 'tail and head coincide: this is the zero vector (0, 0)'}</span>`;
+    }
+    draggable(svg, pts, (px, py) => [clamp(Math.round((px - ox) / S), -5, 7), clamp(Math.round((oy - py) / S), -4, 6)], draw);
+    draw();
+  })();
+
+  /* ---- Lab: adding and subtracting ---- */
+  (() => {
+    const svg = $('#ad-svg'), S = 30, ox = 120, oy = 180, id = 'ad';
+    const P = ([x, y]) => [ox + x * S, oy - y * S];
+    const pts = [[4, 1], [1, 3]];
+    let mode = 'tip';
+    $$('#ad-mode .btn').forEach(b => b.addEventListener('click', () => { $$('#ad-mode .btn').forEach(x => x.classList.toggle('on', x === b)); mode = b.dataset.m; draw(); }));
+    function draw() {
+      const [u, v] = pts, s = [u[0] + v[0], u[1] + v[1]], d = [u[0] - v[0], u[1] - v[1]], O = [0, 0];
+      let g = defs(id) + plane(S, ox, oy);
+      if (mode === 'tip') {
+        g += arrow(id, P, u, s, 'g', 'stroke-dasharray:6 4') + arrow(id, P, O, s, 'k') + arrow(id, P, O, u, 'b') + arrow(id, P, O, v, 'g', 'opacity:.35');
+        g += label(P, s, 'u + v', 'k');
+      } else if (mode === 'par') {
+        g += arrow(id, P, u, s, 'g', 'stroke-dasharray:6 4;opacity:.6') + arrow(id, P, v, s, 'b', 'stroke-dasharray:6 4;opacity:.6') + arrow(id, P, O, s, 'k') + arrow(id, P, O, u, 'b') + arrow(id, P, O, v, 'g');
+        g += label(P, s, 'u + v', 'k');
+      } else {
+        const nv = [-v[0], -v[1]];
+        g += arrow(id, P, O, nv, 'g', 'stroke-dasharray:6 4') + arrow(id, P, v, u, 'c', 'stroke-dasharray:6 4;opacity:.6') + arrow(id, P, O, d, 'c') + arrow(id, P, O, u, 'b') + arrow(id, P, O, v, 'g');
+        g += label(P, nv, '−v', 'g') + label(P, d, 'u − v', 'c');
+      }
+      g += dot(P, u, 0, 'b') + dot(P, v, 1, 'g') + label(P, u, 'u', 'b', 10, 16) + label(P, v, 'v', 'g', 10, 16);
+      svg.innerHTML = g;
+      const sub = mode === 'sub', r = sub ? d : s;
+      $('#ad-out').innerHTML = `<span class="mx-name">u</span><span class="op">${sub ? '−' : '+'}</span><span class="mx-name">v</span><span class="op">=</span>${col(u)}<span class="op">${sub ? '−' : '+'}</span>${col(v)}<span class="op">=</span>${MX([[`${m(u[0])} ${sub ? '−' : '+'} ${v[0] < 0 ? '(' + m(v[0]) + ')' : v[0]}`], [`${m(u[1])} ${sub ? '−' : '+'} ${v[1] < 0 ? '(' + m(v[1]) + ')' : v[1]}`]])}<span class="op">=</span>${col(r)}`;
+      $('#ad-why').innerHTML = mode === 'tip' ? 'Slide <b>v</b> (dashed copy) so its tail sits on the head of <b>u</b>. The sum runs from the tail of <b>u</b> to the head of the copy.' : mode === 'par' ? 'Both orders, <b>u</b> then <b>v</b> or <b>v</b> then <b>u</b>, reach the same corner: that\'s why <b>u</b> + <b>v</b> = <b>v</b> + <b>u</b>. The sum is the diagonal of the parallelogram.' : '<b>u</b> − <b>v</b> = <b>u</b> + (−<b>v</b>). The faint arrow from the head of <b>v</b> to the head of <b>u</b> has the same components: head minus tail.';
+    }
+    draggable(svg, pts, (px, py) => [clamp(Math.round((px - ox) / S), -4, 6), clamp(Math.round((oy - py) / S), -3, 5)], draw);
+    draw();
+  })();
+
+  /* ---- Lab: scalar multiples ---- */
+  (() => {
+    const svg = $('#sc-svg'), S = 20, ox = 180, oy = 150, id = 'sc';
+    const P = ([x, y]) => [ox + x * S, oy - y * S];
+    const pts = [[2, 1]], k = $('#sc-k');
+    function draw() {
+      const v = pts[0], kk = +k.value, kv = [kk * v[0], kk * v[1]];
+      $('#sc-kv').textContent = m(kk);
+      let g = defs(id) + plane(S, ox, oy);
+      if (v[0] || v[1]) { const t = 30; g += `<line x1="${P([-t * v[0], -t * v[1]])[0]}" y1="${P([-t * v[0], -t * v[1]])[1]}" x2="${P([t * v[0], t * v[1]])[0]}" y2="${P([t * v[0], t * v[1]])[1]}" style="stroke:var(--faint);stroke-width:1.2;stroke-dasharray:5 4"/>`; }
+      g += arrow(id, P, [0, 0], kv, 'c') + arrow(id, P, [0, 0], v, 'b');
+      g += dot(P, v, 0, 'b') + label(P, v, 'v', 'b', 10, 16);
+      if (kk !== 0 && kk !== 1) g += label(P, kv, m(kk) + 'v', 'c');
+      svg.innerHTML = g;
+      const what = kk === 0 ? 'k = 0 gives the <b>zero vector</b>: no length, no direction' : kk === 1 ? 'k = 1 leaves v unchanged (rule h: 1v = v)' : kk === -1 ? 'k = −1 gives the <b>negative</b> −v: same length, opposite direction' : kk > 1 ? 'same direction, longer' : kk > 0 ? 'same direction, shorter' : kk > -1 ? 'opposite direction, shorter' : 'opposite direction, longer';
+      $('#sc-out').innerHTML = `<span class="mono">${m(kk)}</span>${col(v)}<span class="op">=</span>${MX([[`${m(kk)}·${v[0] < 0 ? '(' + m(v[0]) + ')' : v[0]}`], [`${m(kk)}·${v[1] < 0 ? '(' + m(v[1]) + ')' : v[1]}`]])}<span class="op">=</span>${col(kv.map(x => +x.toFixed(2)))}<span class="lbl2">${what}${v[0] || v[1] ? '' : ' · v is the zero vector, so every multiple is 0'}</span>`;
+    }
+    k.addEventListener('input', draw);
+    draggable(svg, pts, (px, py) => [clamp(Math.round((px - ox) / S), -3, 3), clamp(Math.round((oy - py) / S), -3, 3)], draw);
+    draw();
+  })();
+
+  /* ---- Lab: practice ---- */
+  (() => {
+    const half = F(1, 2);
+    const EX = [['u + v', F(1), F(1)], ['u − v', F(1), F(-1)], ['2u + v', F(2), F(1)], ['3u − 2v', F(3), F(-2)], ['−u + 4v', F(-1), F(4)], ['½(u + v)', half, half], ['2(u − 3v)', F(2), F(-6)], ['v − u', F(-1), F(1)]];
+    let u, v, ex, want, asked = 0, right = 0, done = false;
+    const fr = x => m(String(x));
+    function next() {
+      const n = randInt(3, 4);
+      u = Array.from({ length: n }, () => F(randInt(-5, 6)));
+      v = Array.from({ length: n }, () => F(randInt(-5, 6)));
+      ex = EX[randInt(0, EX.length - 1)]; done = false;
+      want = u.map((x, i) => ex[1].mul(x).add(ex[2].mul(v[i])));
+      $('#dr-q').innerHTML = `<span class="mono">u = (${u.map(fr).join(', ')})</span><span style="width:1rem"></span><span class="mono">v = (${v.map(fr).join(', ')})</span><span style="width:1rem"></span><span class="mono">find <b>${ex[0]}</b></span>`;
+      $('#dr-in').innerHTML = '(' + want.map((_, i) => `<input class="txt" type="text" inputmode="decimal" aria-label="component ${i + 1}">`).join(', ') + ')';
+      $('#dr-fb').className = 'msg'; $('#dr-fb').textContent = 'Type each component, then check.';
+    }
+    $('#dr-check').addEventListener('click', () => {
+      if (done) return;
+      const ins = $$('#dr-in input'), got = ins.map(i => Fr.parse(i.value));
+      if (got.some(x => !x)) { $('#dr-fb').className = 'msg bad'; $('#dr-fb').textContent = 'Fill in every component with a number or a fraction.'; return; }
+      done = true; asked++;
+      let ok = true;
+      ins.forEach((inp, i) => { const g = got[i].eq(want[i]); inp.classList.add(g ? 'ok' : 'no'); if (!g) ok = false; });
+      if (ok) right++;
+      $('#dr-score').textContent = `${right} / ${asked}`;
+      const a = ex[1], b = ex[2], op = b.sign() < 0 ? '−' : '+', bb = b.sign() < 0 ? b.neg() : b;
+      const coef = c => c.one ? '' : c.eq(-1) ? '−' : c.d !== 1 ? '(' + fr(c) + ')' : fr(c);
+      const term = (c, x) => (c.one ? '' : c.eq(-1) ? '−' : fr(c) + '·') + (x.sign() < 0 ? '(' + fr(x) + ')' : fr(x));
+      const work = u.map((x, i) => `${term(a, x)} ${op} ${term(bb, v[i])} = ${fr(want[i])}`);
+      const plain = `${coef(a)}u ${op} ${coef(bb)}v`, head = plain.replace(/\s/g, '') === ex[0].replace(/\s/g, '') ? ex[0] : `${ex[0]} = ${plain}`;
+      $('#dr-fb').className = 'msg ' + (ok ? 'ok' : 'bad');
+      $('#dr-fb').innerHTML = (ok ? '<b>All correct.</b>' : `<b>Not quite.</b> The answer is <span class="mono">(${want.map(fr).join(', ')})</span>.`) + `<br><span class="mono small">${head}, component by component:<br>${work.join('<br>')}</span>`;
+    });
+    $('#dr-next').addEventListener('click', next);
+    next();
+  })();
+
+  /* ---- Lab: reach the target ---- */
+  (() => {
+    const svg = $('#cb-svg'), S = 20, ox = 180, oy = 150, id = 'cb';
+    const P = ([x, y]) => [ox + x * S, oy - y * S];
+    const A = $('#cb-a'), B = $('#cb-b');
+    const SETS = { ind: [[2, 1], [-1, 2]], par: [[2, 1], [-2, -1]] };
+    let mode = 'ind', u, v, tgt;
+    const inPlot = p => Math.abs(p[0]) <= 8 && Math.abs(p[1]) <= 7;
+    function newTarget() {
+      [u, v] = SETS[mode];
+      for (let tries = 0; tries < 200; tries++) {
+        let t;
+        if (mode === 'ind') { const a = randInt(-4, 4) / 2, b = randInt(-4, 4) / 2; t = [a * u[0] + b * v[0], a * u[1] + b * v[1]]; }
+        else t = Math.random() < .5 ? (() => { const a = randInt(-6, 6) / 2; return [a * u[0], a * u[1]]; })() : [randInt(-6, 6), randInt(-5, 5)];
+        if (inPlot(t) && (t[0] || t[1]) && !(tgt && t[0] === tgt[0] && t[1] === tgt[1])) { tgt = t; break; }
+      }
+      draw();
+    }
+    function solve() {
+      const det = u[0] * v[1] - u[1] * v[0];
+      if (det !== 0) return { a: (tgt[0] * v[1] - tgt[1] * v[0]) / det, b: (u[0] * tgt[1] - u[1] * tgt[0]) / det };
+      const onLine = u[0] * tgt[1] - u[1] * tgt[0] === 0;
+      return onLine ? { many: true, a: tgt[0] !== 0 ? tgt[0] / u[0] : tgt[1] / u[1] } : { none: true };
+    }
+    function draw() {
+      const a = +A.value, b = +B.value;
+      $('#cb-av').textContent = m(a); $('#cb-bv').textContent = m(b);
+      const au = [a * u[0], a * u[1]], res = [au[0] + b * v[0], au[1] + b * v[1]];
+      let g = defs(id) + plane(S, ox, oy);
+      if (mode === 'par') { const t = 30; g += `<line x1="${P([-t * u[0], -t * u[1]])[0]}" y1="${P([-t * u[0], -t * u[1]])[1]}" x2="${P([t * u[0], t * u[1]])[0]}" y2="${P([t * u[0], t * u[1]])[1]}" style="stroke:var(--py-blue);stroke-width:1.2;stroke-dasharray:5 4;opacity:.5"/>`; }
+      g += `<circle cx="${P(tgt)[0]}" cy="${P(tgt)[1]}" r="9" style="fill:none;stroke:var(--coral);stroke-width:2.5"/><circle cx="${P(tgt)[0]}" cy="${P(tgt)[1]}" r="3" style="fill:var(--coral)"/>`;
+      g += arrow(id, P, [0, 0], u, 'b', 'opacity:.35') + arrow(id, P, [0, 0], v, 'g', 'opacity:.35');
+      g += arrow(id, P, [0, 0], au, 'b') + arrow(id, P, au, res, 'g') + arrow(id, P, [0, 0], res, 'k', 'stroke-width:1.8;stroke-dasharray:4 3');
+      g += label(P, u, 'u', 'b', 6, 14) + label(P, v, 'v', 'g', 6, 14) + label(P, tgt, 'target', 'c', 10, -10);
+      svg.innerHTML = g;
+      const hit = Math.abs(res[0] - tgt[0]) < 1e-9 && Math.abs(res[1] - tgt[1]) < 1e-9;
+      $('#cb-out').innerHTML = `<span class="mono">${m(a)}</span>${col(u)}<span class="op">+</span><span class="mono">${m(b)}</span>${col(v)}<span class="op">=</span>${col(res.map(x => +x.toFixed(2)))}<span class="op">${hit ? '=' : '≠'}</span>${col(tgt)}`;
+      const msg = $('#cb-msg'), sol = solve();
+      if (hit) { msg.className = 'msg ok'; msg.innerHTML = `<b>On target.</b> (${m(tgt[0])}, ${m(tgt[1])}) = ${m(a)}u ${b < 0 ? '−' : '+'} ${m(Math.abs(b))}v is a linear combination of u and v.${mode === 'par' ? ' With parallel u and v there are infinitely many other (a, b) that work too.' : ''}`; }
+      else if (sol.none) { msg.className = 'msg bad'; msg.innerHTML = 'u and v are parallel, so every a·u + b·v lies on the dashed line. This target is off the line: it is <b>not</b> a linear combination of u and v, and the linear system for a and b has <b>no solution</b>. Try a new target.'; }
+      else { msg.className = 'msg info'; msg.innerHTML = `Move the sliders until the dashed arrow ends on the target. The equations are <span class="mono">${m(u[0])}a ${v[0] < 0 ? '−' : '+'} ${m(Math.abs(v[0]))}b = ${m(tgt[0])}</span> and <span class="mono">${m(u[1])}a ${v[1] < 0 ? '−' : '+'} ${m(Math.abs(v[1]))}b = ${m(tgt[1])}</span>, one per component.`; }
+    }
+    $('#cb-solve').addEventListener('click', () => {
+      const s = solve(), msg = $('#cb-msg');
+      if (s.none) { draw(); return; }
+      const a = s.a, b = s.many ? 0 : s.b;
+      if (Math.abs(a) > 3 || Math.abs(b) > 3) { msg.className = 'msg info'; msg.innerHTML = `The solution is a = ${fmt(a)}, b = ${fmt(b)}, outside the sliders' range.`; return; }
+      A.value = a; B.value = b; draw();
+      if (s.many) $('#cb-msg').innerHTML += ' (This is one of infinitely many solutions: b was set to 0.)';
+    });
+    $$('#cb-mode .btn').forEach(b => b.addEventListener('click', () => { $$('#cb-mode .btn').forEach(x => x.classList.toggle('on', x === b)); mode = b.dataset.m; tgt = null; newTarget(); }));
+    [A, B].forEach(s => s.addEventListener('input', draw));
+    $('#cb-new').addEventListener('click', newTarget);
+    [u, v] = SETS.ind; tgt = [3, 4];          // reachable: 2u + 1v = (3, 4)
+    draw();
+  })();
+
+  /* ---- Lab: colours ---- */
+  (() => {
+    const C = { black: [0, 0, 0], white: [1, 1, 1], red: [1, 0, 0], green: [0, 1, 0], blue: [0, 0, 1], yellow: [1, 1, 0], cyan: [0, 1, 1], magenta: [1, 0, 1], grey: [.5, .5, .5], orange: [1, .5, 0] };
+    const rgb = c => `rgb(${c.map(x => Math.round(x * 255)).join(',')})`;
+    const sl = ['#rg-r', '#rg-g', '#rg-b'].map(s => $(s));
+    $('#rg-presets').innerHTML = Object.entries(C).map(([n, c]) => `<button class="btn" type="button" data-c="${n}"><span class="swatch" style="background:${rgb(c)}"></span>${n}</button>`).join('');
+    $$('#rg-presets .btn').forEach(b => b.addEventListener('click', () => { C[b.dataset.c].forEach((x, i) => sl[i].value = x); draw(); }));
+    const opts = Object.keys(C).map(n => `<option value="${n}">${n}</option>`).join('');
+    $('#rg-c1').innerHTML = opts; $('#rg-c2').innerHTML = opts; $('#rg-c1').value = 'red'; $('#rg-c2').value = 'blue';
+    const n2 = x => +(+x).toFixed(3);
+    function draw() {
+      const k = sl.map(s => +s.value);
+      ['#rg-rv', '#rg-gv', '#rg-bv'].forEach((s, i) => $(s).textContent = k[i]);
+      $('#rg-sw').style.background = rgb(k);
+      const name = Object.entries(C).find(([, c]) => c.every((x, i) => Math.abs(x - k[i]) < 1e-9));
+      $('#rg-out').innerHTML = `<span class="mono">c = ${k[0]}r + ${k[1]}g + ${k[2]}b = (${k.join(', ')})</span><span class="lbl2">${name ? `a corner of the cube or a named colour: <b>${name[0]}</b> · ` : ''}${k[0] === k[1] && k[1] === k[2] ? 'equal coefficients: a shade of grey on the black–white diagonal · ' : ''}0–255 scale: 255·c = (${k.map(x => Math.round(x * 255)).join(', ')})</span>`;
+    }
+    function mix() {
+      const c1 = C[$('#rg-c1').value], c2 = C[$('#rg-c2').value], t = +$('#rg-t').value;
+      $('#rg-tv').textContent = t;
+      const c = c1.map((x, i) => (1 - t) * x + t * c2[i]);
+      $('#rg-bar').style.background = `linear-gradient(90deg, ${rgb(c1)}, ${rgb(c2)})`;
+      $('#rg-mix').innerHTML = `<span class="mono">(1 − ${t})·(${c1.join(', ')}) + ${t}·(${c2.join(', ')}) = (${c.map(n2).join(', ')})</span><span class="swatch" style="width:2.2rem;height:2.2rem;background:${rgb(c)}"></span><span class="lbl2">t = 0 gives c₁, t = 1 gives c₂, and the colours in between lie on the line segment joining them in the cube</span>`;
+    }
+    sl.forEach(s => s.addEventListener('input', draw));
+    ['#rg-c1', '#rg-c2'].forEach(s => $(s).addEventListener('change', mix));
+    $('#rg-t').addEventListener('input', mix);
+    draw(); mix();
+  })();
+});
+</script>
+</body>
+</html>
