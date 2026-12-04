@@ -7,9 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=1">
-<script src="assets/site.js?v=1"></script>
-<script src="assets/la.js?v=1"></script>
+<link rel="stylesheet" href="assets/style.css?v=2">
+<script src="assets/site.js?v=2"></script>
+<script src="assets/la.js?v=2"></script>
 <style>
 .sys{display:inline-grid;grid-template-columns:repeat(7,auto);column-gap:.35rem;font-family:var(--f-mono);font-size:.9rem;text-align:right;vertical-align:middle;border-left:2px solid var(--line2);padding-left:.6rem}
 .eqs{font-family:var(--f-mono);font-size:.9rem;line-height:1.7}
@@ -255,9 +255,13 @@ Ab = sp.Matrix([[1,  0,  0, -1, 1,  300],
                 [1, -1,  0,  0, 0,  300],
                 [0,  1, -1,  0, 1, -100],
                 [0,  0,  1, -1, 0,  100]])
-print(Ab.rref()[0])
+for row in Ab.rref()[0].tolist():      # the RREF, one row per line
+    print(row)
 print(sp.linsolve(Ab, x1, x2, x3, x4, x5))</pre>
-  <pre class="o">Matrix([[1, 0, 0, -1, 1, 300], [0, 1, 0, -1, 1, 0], [0, 0, 1, -1, 0, 100], [0, 0, 0, 0, 0, 0]])
+  <pre class="o">[1, 0, 0, -1, 1, 300]
+[0, 1, 0, -1, 1, 0]
+[0, 0, 1, -1, 0, 100]
+[0, 0, 0, 0, 0, 0]
 {(x4 - x5 + 300, x4 - x5, x4 + 100, x4, x5)}</pre></div>
   <p>Four equations, five unknowns, and one equation is redundant (the outside flows balance, 850 in and 850 out), so there are two free variables. Call <i class="v">x</i><sub>4</sub> = <i class="v">s</i> and <i class="v">x</i><sub>5</sub> = <i class="v">t</i>: then <span class="mono">x₁ = 300 + s − t, x₂ = s − t, x₃ = 100 + s</span>. If a city could control the flow on two streets, it would control the whole network.</p>
   <div class="lab" id="lab-net">

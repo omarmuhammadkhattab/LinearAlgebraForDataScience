@@ -7,9 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=1">
-<script src="assets/site.js?v=1"></script>
-<script src="assets/la.js?v=1"></script>
+<link rel="stylesheet" href="assets/style.css?v=2">
+<script src="assets/site.js?v=2"></script>
+<script src="assets/la.js?v=2"></script>
 <style>
 .terms{display:grid;gap:.45rem;margin:.5rem 0}
 .term{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;font-family:var(--f-mono);font-size:.84rem;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:.35rem .6rem}
@@ -218,7 +218,7 @@ print(cramer([[1, 1, 1], [2, -1, 1], [1, 2, -1]], [6, 3, 2]).round(10))</pre>
 <section class="section" id="s-adj">
   <div class="sec-head"><span class="sec-num">4.8</span><h2>The adjoint and a formula for the inverse</h2></div>
   <p>Put every cofactor of <i class="v">A</i> in its place to get the <strong>matrix of cofactors</strong> <span class="mono">[C<sub>ij</sub>]</span>. Its <strong>transpose</strong> is the <strong>adjoint</strong> (also called the adjugate) of <i class="v">A</i>, written <span class="mono">adj(A)</span>. Then, whenever <span class="mono">det(A) ≠ 0</span>,</p>
-  <div class="math"><span class="mx-name">A</span><sup>−1</sup><span class="op">=</span><span class="op" style="font-size:1.05rem">1 / det(A) · adj(A)</span></div>
+  <div class="math"><span class="mx-name">A⁻¹</span><span class="op">=</span><span class="op" style="font-size:1.05rem">1 / det(A) · adj(A)</span></div>
   <p>The 2 × 2 shortcut from chapter 2 is exactly this formula: the adjoint of <span class="mx" data-m="a b; c d"></span> is <span class="mx" data-m="d -b; -c a"></span>.</p>
   <h3>Example</h3>
   <p>For <span class="mx" data-m="1 2 0; 0 1 3; 2 0 1"></span>, expanding along row 1 gives <span class="mono">det(A) = 1(1 − 0) − 2(0 − 6) + 0 = 13</span>. The nine cofactors, then the transpose:</p>
@@ -337,11 +337,11 @@ document.addEventListener('ds:ready', () => {
   (() => {
     const A = [[3, 2, -1], [1, 0, 4], [2, -3, 1]], X = j => 60 + j * 70, Y = i => 40 + i * 38;
     let g = '';
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 5; j++) g += `<text x="${X(j)}" y="${Y(i)}" dominant-baseline="central" class="${j > 2 ? 'ext' : ''}">${m(A[i][j % 3])}</text>`;
     for (let k = 0; k < 3; k++) {
       g += `<line x1="${X(k) - 17}" y1="${Y(0) - 9}" x2="${X(k + 2) + 17}" y2="${Y(2) + 9}" style="stroke:var(--green);stroke-width:2;opacity:.75"/>`;
       g += `<line x1="${X(k) - 17}" y1="${Y(2) + 9}" x2="${X(k + 2) + 17}" y2="${Y(0) - 9}" style="stroke:var(--coral);stroke-width:2;opacity:.75;stroke-dasharray:5 3"/>`;
     }
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 5; j++) g += `<text x="${X(j)}" y="${Y(i)}" dominant-baseline="central" class="${j > 2 ? 'ext' : ''}">${m(A[i][j % 3])}</text>`;   // numbers on top of the lines
     g += `<line x1="${X(0) - 22}" y1="${Y(0) - 18}" x2="${X(0) - 22}" y2="${Y(2) + 14}" style="stroke:var(--ink);stroke-width:2"/><line x1="${X(2) + 22}" y1="${Y(0) - 18}" x2="${X(2) + 22}" y2="${Y(2) + 14}" style="stroke:var(--ink);stroke-width:2"/>`;
     g += `<text x="400" y="${Y(2) + 26}" style="fill:var(--green);font-size:12px">+ products down</text><text x="400" y="${Y(0) - 18}" style="fill:var(--coral);font-size:12px">− products up</text>`;
     $('#sar').innerHTML = g;

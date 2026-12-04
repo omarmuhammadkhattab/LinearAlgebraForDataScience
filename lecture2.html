@@ -7,9 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=1">
-<script src="assets/site.js?v=1"></script>
-<script src="assets/la.js?v=1"></script>
+<link rel="stylesheet" href="assets/style.css?v=2">
+<script src="assets/site.js?v=2"></script>
+<script src="assets/la.js?v=2"></script>
 <style>
 .cipher-grid{display:flex;flex-wrap:wrap;gap:.35rem;margin:.4rem 0}
 .cipher-grid .blk{display:flex;flex-direction:column;align-items:center;gap:.1rem;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:.3rem .45rem;font-family:var(--f-mono);font-size:.76rem}
@@ -155,7 +155,7 @@ print(B @ A)        # both orders give I, so B = A^-1</pre>
 <section class="section" id="s-2x2">
   <div class="sec-head"><span class="sec-num">2.5</span><h2>The 2 × 2 shortcut</h2></div>
   <p>For a 2 × 2 matrix there's a formula. <span class="mx" data-m="a b; c d"></span> is invertible <strong>if and only if <span class="mono">ad − bc ≠ 0</span></strong>, and then</p>
-  <div class="math"><span class="mx-name">A</span><sup>−1</sup><span class="op">=</span><span class="op" style="font-size:1.05rem">1 / (ad − bc)</span><span class="mx" data-m="d -b; -c a"></span></div>
+  <div class="math"><span class="mx-name">A⁻¹</span><span class="op">=</span><span class="op" style="font-size:1.05rem">1 / (ad − bc)</span><span class="mx" data-m="d -b; -c a"></span></div>
   <p>In words: <strong>swap</strong> the two diagonal entries, <strong>change the sign</strong> of the other two, and <strong>divide</strong> by <span class="mono">ad − bc</span>. The number <span class="mono">ad − bc</span> is the <strong>determinant</strong> of <i class="v">A</i>; chapter 4 extends it to bigger matrices. This shortcut only works for 2 × 2 matrices.</p>
   <div class="lab" id="lab-two">
     <div class="lab-head"><span class="badge">try it</span><span class="title">The 2 × 2 formula, step by step</span></div>
@@ -426,7 +426,7 @@ document.addEventListener('ds:ready', () => {
       if (det.zero) h += `<div class="msg bad">ad − bc = 0, so this matrix is <b>singular</b>: there's no inverse. (Its rows are multiples of each other.)</div>`;
       else {
         const adj = [[d, b.neg()], [c.neg(), a]], inv = M.scale(det.inv(), adj);
-        h += `<div class="math left" style="box-shadow:none;border:none;margin:.4rem 0 0;padding:0"><span class="mx-name">A</span><sup>−1</sup><span class="op">=</span><span class="op">1/${String(det).replace('-', '−')}</span>${MX(s(adj), { hl: 'd' })}<span class="op">=</span>${MX(s(inv))}</div>`;
+        h += `<div class="math left" style="box-shadow:none;border:none;margin:.4rem 0 0;padding:0"><span class="mx-name">A⁻¹</span><span class="op">=</span><span class="op">1/${String(det).replace('-', '−')}</span>${MX(s(adj), { hl: 'd' })}<span class="op">=</span>${MX(s(inv))}</div>`;
         h += `<div class="small muted">swap ${a} and ${d} on the diagonal, flip the signs of ${b} and ${c}, divide by ${det}. Check: A·A⁻¹ = ${MX(s(M.mul(A, inv)))}</div>`.replace(/(\s)-(?=\d)/g, '$1−');
       }
       $('#two-out').innerHTML = h;
@@ -456,7 +456,7 @@ document.addEventListener('ds:ready', () => {
     $$('#cp-keys .btn').forEach(b => b.addEventListener('click', () => { $$('#cp-keys .btn').forEach(x => x.classList.toggle('on', x === b)); key = keys[+b.dataset.k]; enc(); }));
     function enc() {
       const n = key.A.length, Ai = M.inv(key.A);
-      $('#cp-key').innerHTML = `<span class="mx-name">A</span>=${MX(M.str(key.A))}<span style="width:1.5rem"></span><span class="mx-name">A</span><sup>−1</sup>=${MX(M.str(Ai))}`;
+      $('#cp-key').innerHTML = `<span class="mx-name">A</span>=${MX(M.str(key.A))}<span style="width:1.5rem"></span><span class="mx-name">A⁻¹</span>=${MX(M.str(Ai))}`;
       const txt = $('#cp-msg').value.toUpperCase().replace(/[^A-Z ]/g, '');
       const nums = txt.split('').map(c => c === ' ' ? 0 : c.charCodeAt(0) - 64);
       while (nums.length % n || !nums.length) nums.push(0);
