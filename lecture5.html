@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="assets/style.css?v=4">
 <script src="assets/site.js?v=4"></script>
 <script src="assets/la.js?v=4"></script>
+<script src="assets/plot.js?v=4"></script>
 <style>
 .swatch{display:inline-block;width:1.1rem;height:1.1rem;border-radius:4px;border:1px solid var(--line2);vertical-align:middle;margin-right:.35rem}
 .big-swatch{width:100%;max-width:260px;height:110px;border-radius:12px;border:1px solid var(--line2);margin:.4rem auto;box-shadow:var(--shadow)}
@@ -80,6 +81,8 @@ print(col.shape)</pre>
   <span class="formula">P₁P₂→ = (x₂ − x₁, y₂ − y₁)          head minus tail</span>
   <p>and the same in any dimension: subtract the coordinates of the initial point from those of the terminal point. Example in ℝ³: from <span class="mono">P₁(1, 4, −2)</span> to <span class="mono">P₂(6, 1, 3)</span>,</p>
   <div class="math"><span class="mono">P₁P₂→ = (6 − 1, 1 − 4, 3 − (−2)) = (5, −3, 5)</span></div>
+  <p><strong>Why it works.</strong> Draw the position vectors <span class="mono">OP₁→</span> and <span class="mono">OP₂→</span>. Going from O to P₁ and then along <span class="mono">P₁P₂→</span> ends at P₂, so <span class="mono">OP₁→ + P₁P₂→ = OP₂→</span>, which gives <span class="mono">P₁P₂→ = OP₂→ − OP₁→</span>: the head's coordinates minus the tail's. Another example, from <span class="mono">P₁(2, −1, 4)</span> to <span class="mono">P₂(7, 5, −8)</span>:</p>
+  <div class="math"><span class="mono">P₁P₂→ = (7 − 2, 5 − (−1), −8 − 4) = (5, 6, −12)</span></div>
   <div class="lab" id="lab-tail">
     <div class="lab-head"><span class="badge">try it</span><span class="title">Same vector, different place</span></div>
     <div class="lab-body">
@@ -96,9 +99,11 @@ v = P2 - P1                     # head minus tail
 print(v)
 Q1 = np.array([10, 10, 10])     # start somewhere else ...
 Q2 = Q1 + v                     # ... and move by the same vector
-print(Q2, Q2 - Q1)              # a different arrow, the same components</pre>
+print(Q2, Q2 - Q1)              # a different arrow, the same components
+print(np.array([7, 5, -8]) - np.array([2, -1, 4]))    # the second example</pre>
   <pre class="o">[ 5 -3  5]
-[15  7 15] [ 5 -3  5]</pre></div>
+[15  7 15] [ 5 -3  5]
+[  5   6 -12]</pre></div>
 </section>
 
 <section class="section" id="s-data">
@@ -118,6 +123,14 @@ print(bob - alice)                   # how Bob differs from Alice, feature by fe
 <section class="section" id="s-equal">
   <div class="sec-head"><span class="sec-num">5.5</span><h2>Equal vectors</h2></div>
   <p>Two vectors are <strong>equal</strong> when they have the same length and the same direction, which in components means they're in the same ℝⁿ and <strong>every pair of corresponding components is equal</strong>. It's the same rule as for equal matrices in chapter 1. Where an arrow is drawn doesn't matter: all the arrows in the lab above with the same components are equal vectors.</p>
+  <p>In the picture below the three arrows start at different points, but each one goes 2 to the right and 3 up, so they are all the same vector <span class="mono">(2, 3)</span>:</p>
+  <svg class="plot" id="eq-svg" viewBox="0 0 360 300" role="img" aria-label="three parallel arrows of equal length, each equal to the vector (2, 3)" style="max-width:420px"></svg>
+  <div class="table-wrap"><table class="t">
+    <tr><th>tail</th><th>head</th><th>head − tail</th></tr>
+    <tr><td class="mono">P₁(3, 2)</td><td class="mono">Q₁(5, 5)</td><td class="mono">(5 − 3, 5 − 2) = (2, 3)</td></tr>
+    <tr><td class="mono">P₂(0, 0)</td><td class="mono">Q₂(2, 3)</td><td class="mono">(2 − 0, 3 − 0) = (2, 3)</td></tr>
+    <tr><td class="mono">P₃(−3, 1)</td><td class="mono">Q₃(−1, 4)</td><td class="mono">(−1 − (−3), 4 − 1) = (2, 3)</td></tr>
+  </table></div>
   <h3>Example</h3>
   <p>For which <i class="v">a</i> and <i class="v">b</i> are <span class="mx" data-m="a+2b; 4"></span> and <span class="mx" data-m="7; a−b"></span> equal?</p>
   <div class="math"><div class="eqs">a + 2b = 7<br>4 = a − b</div><span class="op">⇒</span><span class="mono">subtract: 3b = 3, so b = 1 and a = 5</span></div>
@@ -159,6 +172,7 @@ print(sp.solve(list(lhs - rhs), [a, b]))     # every component must match</pre>
     <tr><td class="mono">k = −1</td><td>same length, opposite direction: the <strong>negative</strong> −v</td><td class="mono">−v = (−2, −1)</td></tr>
     <tr><td class="mono">k &lt; −1</td><td>opposite direction, longer</td><td class="mono">−2v = (−4, −2)</td></tr>
   </table></div>
+  <p>Another example: with <span class="mono">u = (2, −3)</span>, <span class="mono">2u = (4, −6)</span> points the same way and is twice as long, while <span class="mono">−3u = (−6, 9)</span> points the opposite way and is three times as long. All three arrows lie on one line through the origin.</p>
   <p>Two nonzero vectors are <strong>parallel</strong> when one is a scalar multiple of the other. All the multiples of one nonzero vector lie on a single line through the origin.</p>
   <div class="lab" id="lab-scale">
     <div class="lab-head"><span class="badge">try it</span><span class="title">Stretch, shrink, flip</span></div>
@@ -185,6 +199,7 @@ print(sp.solve(list(lhs - rhs), [a, b]))     # every component must match</pre>
     <tr><td class="mono">−w</td><td class="mono">(−3, −5, 2)</td></tr>
     <tr><td class="mono">v − w = v + (−w)</td><td class="mono">(2 − 3, −1 − 5, 4 − (−2)) = (−1, −6, 6)</td></tr>
   </table></div>
+  <p>Another example: with <span class="mono">v = (1, −3, 2)</span> and <span class="mono">w = (4, 2, 1)</span>, <span class="mono">v + w = (5, −1, 3)</span>, <span class="mono">2v = (2, −6, 4)</span>, <span class="mono">−w = (−4, −2, −1)</span> and <span class="mono">v − w = v + (−w) = (−3, −5, 1)</span>.</p>
   <div class="cell" data-label="the example in NumPy"><pre class="py">import numpy as np
 
 v = np.array([2, -1, 4])
@@ -343,7 +358,25 @@ True</pre></div>
     <tr><td><span class="swatch" style="background:#ff0"></span>yellow</td><td class="mono">(1, 1, 0) = r + g</td><td><span class="swatch" style="background:#0ff"></span>cyan</td><td class="mono">(0, 1, 1) = g + b</td></tr>
     <tr><td><span class="swatch" style="background:#f0f"></span>magenta</td><td class="mono">(1, 0, 1) = r + b</td><td><span class="swatch" style="background:#808080"></span>greys</td><td class="mono">(t, t, t): the diagonal from black to white</td></tr>
   </table></div>
-  <p>Image files usually store each coefficient as a whole number from 0 to 255 instead of 0 to 1: that's the same vector multiplied by the scalar 255.</p>
+  <p>Image files usually store each coefficient as a whole number from 0 to 255 instead of 0 to 1: that's the same vector multiplied by the scalar 255. Web pages and colour pickers often write those three whole numbers as a <strong>hex code</strong>: two base-16 digits per channel, so <span class="mono">#ff993d</span> means <span class="mono">(ff, 99, 3d) = (255, 153, 61)</span>, which is <span class="mono">(1, 0.6, 0.24)</span> on the 0–1 scale. Three ways of writing the same colour vector:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>colour</th><th>hex</th><th>0–255</th><th>0–1 (the coefficients k₁, k₂, k₃)</th></tr>
+    <tr><td><span class="swatch" style="background:#ff0000"></span> red</td><td class="mono">#ff0000</td><td class="mono">(255, 0, 0)</td><td class="mono">(1, 0, 0)</td></tr>
+    <tr><td><span class="swatch" style="background:#ff993d"></span> orange</td><td class="mono">#ff993d</td><td class="mono">(255, 153, 61)</td><td class="mono">(1, 0.6, 0.24)</td></tr>
+    <tr><td><span class="swatch" style="background:#844c75"></span> plum</td><td class="mono">#844c75</td><td class="mono">(132, 76, 117)</td><td class="mono">(0.52, 0.30, 0.46)</td></tr>
+  </table></div>
+  <div class="cell" data-label="hex code to colour vector"><pre class="py">import numpy as np
+
+def hex_to_vector(code):
+    code = code.lstrip("#")
+    rgb = np.array([int(code[i:i + 2], 16) for i in (0, 2, 4)])   # each pair of hex digits is one channel
+    return rgb, (rgb / 255).round(2)
+
+for code in ["#ff0000", "#ff993d", "#844c75"]:
+    print(code, *hex_to_vector(code))</pre>
+  <pre class="o">#ff0000 [255   0   0] [1. 0. 0.]
+#ff993d [255 153  61] [1.   0.6  0.24]
+#844c75 [132  76 117] [0.52 0.3  0.46]</pre></div>
   <div class="lab" id="lab-rgb">
     <div class="lab-head"><span class="badge">try it</span><span class="title">Mix a colour</span></div>
     <div class="lab-body">
@@ -444,6 +477,17 @@ print(grey.round(3))</pre>
 <script>
 document.addEventListener('ds:ready', () => {
   const { F, Fr, randInt } = LA;
+
+  /* ---- figure: three equal arrows ---- */
+  (() => {
+    const S = 30, ox = 150, oy = 250, P = ([x, y]) => [ox + x * S, oy - y * S], id = 'eq';
+    let g = LP.defs(id) + LP.plane(S, ox, oy);
+    [[[3, 2], [5, 5], '1', 'b'], [[0, 0], [2, 3], '2', 'g'], [[-3, 1], [-1, 4], '3', 'c']].forEach(([t, h, n, k]) => {
+      g += LP.arrow(id, P, t, h, k) + `<circle cx="${P(t)[0]}" cy="${P(t)[1]}" r="3.5" style="fill:${LP.COLS[k]}"/>`;
+      g += LP.label(P, t, `P${'₀₁₂₃'[n]}`, k, n === '2' ? 6 : -30, 16) + LP.label(P, h, `Q${'₀₁₂₃'[n]}`, k, -26, -4);
+    });
+    document.getElementById('eq-svg').innerHTML = g;
+  })();
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const MX = window.DS_MX;
@@ -661,7 +705,7 @@ document.addEventListener('ds:ready', () => {
       ['#rg-rv', '#rg-gv', '#rg-bv'].forEach((s, i) => $(s).textContent = k[i]);
       $('#rg-sw').style.background = rgb(k);
       const name = Object.entries(C).find(([, c]) => c.every((x, i) => Math.abs(x - k[i]) < 1e-9));
-      $('#rg-out').innerHTML = `<span class="mono">c = ${k[0]}r + ${k[1]}g + ${k[2]}b = (${k.join(', ')})</span><span class="lbl2">${name ? `a corner of the cube or a named colour: <b>${name[0]}</b> · ` : ''}${k[0] === k[1] && k[1] === k[2] ? 'equal coefficients: a shade of grey on the black–white diagonal · ' : ''}0–255 scale: 255·c = (${k.map(x => Math.round(x * 255)).join(', ')})</span>`;
+      $('#rg-out').innerHTML = `<span class="mono">c = ${k[0]}r + ${k[1]}g + ${k[2]}b = (${k.join(', ')})</span><span class="lbl2">${name ? `a corner of the cube or a named colour: <b>${name[0]}</b> · ` : ''}${k[0] === k[1] && k[1] === k[2] ? 'equal coefficients: a shade of grey on the black–white diagonal · ' : ''}0–255 scale: 255·c = (${k.map(x => Math.round(x * 255)).join(', ')}) · hex #${k.map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join('')}</span>`;
     }
     function mix() {
       const c1 = C[$('#rg-c1').value], c2 = C[$('#rg-c2').value], t = +$('#rg-t').value;
