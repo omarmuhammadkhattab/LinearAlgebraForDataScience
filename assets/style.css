@@ -246,6 +246,9 @@ svg.dia .muted{fill:var(--muted)}
 .kernel .dot.idle{background:#5fd38d} .kernel .dot.busy{background:var(--py-yellow);animation:blink 1s steps(2) infinite} .kernel .dot.err{background:#ff6b5b}
 .kernel button{background:none;border:1px solid #3a4856;color:#cfd9e2;border-radius:6px;font-family:var(--f-mono);font-size:.68rem;padding:.1rem .45rem;cursor:pointer}
 .kernel button:hover{border-color:var(--py-yellow);color:var(--py-yellow)}
+.kernel .stop{border-color:#8a3b33;color:#ff9b8f}
+.kernel .stop[hidden]{display:none}
+.cell.running .cbtn.run{background:#c0392b;border-color:#c0392b}
 
 /* ── home ── */
 .wrap{max-width:1150px;margin:0 auto;padding:0 1.5rem}

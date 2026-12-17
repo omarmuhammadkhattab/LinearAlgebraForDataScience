@@ -151,6 +151,14 @@ def _show(v):
         m = v.__module__
         return v.__qualname__ if m == "builtins" else f"{m}.{v.__qualname__}"
     return repr(v)
+class OutputLimitError(Exception):
+    pass
+class _Cap(io.StringIO):
+    LIMIT = 100_000
+    def write(self, s):
+        if self.tell() > self.LIMIT:
+            raise OutputLimitError("the cell printed more than 100,000 characters (an endless loop of print?), so it was stopped")
+        return super().write(s)
 def _run_cell(src, inputs=None):
     import builtins
     feed = [str(v) for v in inputs] if inputs is not None else []
@@ -161,7 +169,7 @@ def _run_cell(src, inputs=None):
         print(f"{prompt}{v}")
         return v
     real_input, builtins.input = builtins.input, _input
-    out = io.StringIO()
+    out = _Cap()
     shown, err = None, None
     try:
         tree = ast.parse(src, "<cell>", "exec")
@@ -180,54 +188,122 @@ def _run_cell(src, inputs=None):
         err = f"{type(e).__name__}: {e}"
     finally:
         builtins.input = real_input
-    return out.getvalue(), shown, err
+    txt = out.getvalue()
+    if len(txt) > 20_000:
+        txt = txt[:20_000] + chr(10) + "... (output cut)"
+    return txt, shown, err
 def _reset():
     _ns.clear(); _ns["__name__"] = "__main__"
 `;
+  const PKG_RE = /^\s*(import|from)\s+(numpy|pandas|matplotlib|scipy|sympy)/m;
+  /* Python runs in a background worker, so a cell that never finishes (an
+     infinite loop) can't freeze the page: it can be stopped, and is stopped
+     automatically after LIMIT seconds. Stopping restarts Python. */
+  const WORKER_SRC = 'const PYODIDE = ' + JSON.stringify(PYODIDE) + ', BOOT = ' + JSON.stringify(BOOT) + `;
+let py = null;
+const ready = (async () => {
+  importScripts(PYODIDE + 'pyodide.js');
+  py = await loadPyodide({ indexURL: PYODIDE });
+  py.runPython(BOOT);
+})();
+ready.then(() => postMessage({ ready: true }), e => postMessage({ fatal: String((e && e.message) || e) }));
+onmessage = async ev => {
+  const { id, src, inputs, needPkgs, reset } = ev.data;
+  try {
+    await ready;
+    if (reset) { py.runPython('_reset()'); postMessage({ id, result: { out: '', shown: null, err: null } }); return; }
+    if (needPkgs) { postMessage({ id, phase: 'packages' }); await py.loadPackagesFromImports(src); }
+    postMessage({ id, phase: 'running' });
+    const pin = inputs ? py.toPy(inputs) : null;
+    const r = py.globals.get('_run_cell')(src, pin); if (pin) pin.destroy();
+    const [out, shown, err] = r.toJs(); r.destroy();
+    postMessage({ id, result: { out, shown, err } });
+  } catch (e) { postMessage({ id, error: String((e && e.message) || e) }); }
+};`;
   const Kernel = {
-    py: null, loading: null, count: 0, queue: Promise.resolve(), pill: null,
+    worker: null, loading: null, count: 0, seq: 0, epoch: 0, queue: Promise.resolve(), pill: null,
+    pending: null, timer: null, tick: null, LIMIT: 30,
     status(s, msg) {
       if (!this.pill) return;
       $('.dot', this.pill).className = 'dot ' + s;
       $('.lbl', this.pill).textContent = msg;
+      $('.stop', this.pill).hidden = !this.pending;
     },
     build() {
       const p = document.createElement('div'); p.className = 'kernel';
-      p.innerHTML = '<span class="dot"></span><span class="lbl">Python: not started</span><button type="button" title="Clear all variables, like Jupyter\'s Restart kernel">restart</button>';
+      p.innerHTML = '<span class="dot"></span><span class="lbl">Python: not started</span><button type="button" class="stop" hidden title="Stop the running cell (Python restarts)">■ stop</button><button type="button" class="rst" title="Clear all variables, like Jupyter\'s Restart kernel">restart</button>';
       document.body.appendChild(p); this.pill = p;
-      $('button', p).addEventListener('click', () => this.restart());
+      $('.rst', p).addEventListener('click', () => this.restart());
+      $('.stop', p).addEventListener('click', () => this.stop('stopped by you'));
     },
-    async ensure() {
+    onmsg(m) {
+      const pd = this.pending;
+      if (!pd || m.id !== pd.id) return;
+      if (m.phase === 'packages') this.status('busy', 'Python: downloading packages…');
+      else if (m.phase === 'running') this.startClock();
+      else { this.clearClock(); this.pending = null; if (m.error) pd.reject(new Error(m.error)); else pd.resolve(m.result); }
+    },
+    startClock() {
+      const t0 = Date.now();
+      this.status('busy', 'Python: running…');
+      this.tick = setInterval(() => {
+        const s = Math.floor((Date.now() - t0) / 1000);
+        if (s >= 2) this.status('busy', `Python: running… ${s} s`);
+      }, 1000);
+      this.timer = setTimeout(() => this.stop(`stopped after ${this.LIMIT} s (an infinite loop?)`), this.LIMIT * 1000);
+    },
+    clearClock() { clearTimeout(this.timer); clearInterval(this.tick); this.timer = this.tick = null; },
+    ensure() {
       if (this.loading) return this.loading;
-      this.loading = (async () => {
-        this.status('busy', 'Python: loading (first time ~10 MB)…');
-        if (!window.loadPyodide) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = PYODIDE + 'pyodide.js'; s.onload = res; s.onerror = () => rej(new Error('could not download Python (check your internet connection)')); document.head.appendChild(s); });
-        this.py = await window.loadPyodide({ indexURL: PYODIDE });
-        this.py.runPython(BOOT);
-        this.status('idle', 'Python 3.12: ready');
-      })().catch(e => { this.loading = null; this.status('err', 'Python: failed to load'); throw e; });
+      this.status('busy', 'Python: loading (first time ~10 MB)…');
+      const w = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' })));
+      this.worker = w;
+      this.loading = new Promise((res, rej) => {
+        w.onmessage = e => { const m = e.data; if (m.ready) res(); else if (m.fatal) rej(new Error(m.fatal)); else this.onmsg(m); };
+        w.onerror = e => { e.preventDefault(); rej(new Error('could not download Python (check your internet connection)')); };
+      }).then(() => this.status('idle', 'Python 3.12: ready'),
+        e => { w.terminate(); if (this.worker === w) { this.worker = null; this.loading = null; } this.status('err', 'Python: failed to load'); throw e; });
       return this.loading;
     },
+    send(msg) {
+      return new Promise((resolve, reject) => {
+        const id = ++this.seq;
+        this.pending = { id, resolve, reject };
+        this.worker.postMessage(Object.assign({ id }, msg));
+      });
+    },
     run(src, inputs) {
+      const epoch = this.epoch;
       const job = this.queue.then(async () => {
+        if (epoch !== this.epoch) return { out: '', shown: null, err: null, n: 0, skipped: true };
         await this.ensure();
-        this.status('busy', 'Python: running…');
-        if (/^\s*(import|from)\s+(numpy|pandas|matplotlib|scipy|sympy)/m.test(src)) {
-          this.status('busy', 'Python: downloading packages…');
-          await this.py.loadPackagesFromImports(src);
-        }
-        const pin = inputs ? this.py.toPy(inputs) : null;
-        const r = this.py.globals.get('_run_cell')(src, pin); if (pin) pin.destroy();
-        const [out, shown, err] = r.toJs(); r.destroy();
-        this.status('idle', 'Python 3.12: ready');
-        return { out, shown, err, n: ++this.count };
+        const needPkgs = PKG_RE.test(src);
+        const p = this.send({ src, inputs: inputs || null, needPkgs });
+        this.status('busy', needPkgs ? 'Python: starting…' : 'Python: running…');
+        const r = await p;
+        if (!r.stopped) this.status('idle', 'Python 3.12: ready');
+        return Object.assign(r, { n: ++this.count });
       });
       this.queue = job.catch(() => {});
       return job;
     },
+    stop(reason) {
+      const pd = this.pending;
+      if (!pd) return;
+      this.clearClock(); this.pending = null; this.epoch++;
+      if (this.worker) this.worker.terminate();
+      this.worker = null; this.loading = null; this.count = 0;
+      $$('.cell').forEach(c => { const g = $('.gut', c); if (g && g.textContent !== 'In [*]:') g.textContent = 'In [ ]:'; });
+      pd.resolve({ out: '', shown: null, stopped: true,
+        err: `KeyboardInterrupt: ${reason}.\nPython was restarted, so variables from earlier cells are gone: use "⏫ run all above" to define them again.` });
+      this.status('err', 'Python: stopped and restarted');
+    },
     async restart() {
-      if (!this.py) return;
-      this.py.runPython('_reset()'); this.count = 0;
+      if (this.pending) { this.stop('stopped by restart'); return; }
+      if (!this.worker) return;
+      await this.ensure();
+      await this.send({ reset: true });
+      this.count = 0;
       $$('.cell').forEach(c => { const g = $('.gut', c); if (g) g.textContent = 'In [ ]:'; });
       this.status('idle', 'Python 3.12: restarted');
     }
@@ -258,22 +334,26 @@ def _reset():
       };
       if (outTxt !== null) show(outTxt, outKind, idx + 1, false);
       const gut = $('.gut', cell);
+      const runBtn = $('[data-a="run"]', cell);
       const runIt = async () => {
         const code = cell.classList.contains('editing') ? $('textarea', cell).value : cell.dataset.src;
         const ins = $$('.stdin input', cell).map(i => i.value);
-        gut.textContent = 'In [*]:';
+        gut.textContent = 'In [*]:'; cell.classList.add('running'); runBtn.textContent = '■ stop'; runBtn.title = 'Stop this cell (Python restarts)';
         try {
           const r = await Kernel.run(code, ins.length ? ins : null);
-          gut.textContent = `In [${r.n}]:`;
+          if (r.skipped) { gut.textContent = 'In [ ]:'; return r; }
+          gut.textContent = r.stopped ? 'In [ ]:' : `In [${r.n}]:`;
           let txt = r.out.replace(/\s+$/, ''), kind = 'print';
           if (r.err) { txt = (txt ? txt + '\n' : '') + r.err; kind = 'err'; if (/NameError/.test(r.err)) txt += '\n\n(Tip: this cell uses something defined above — press "⏫ run all above".)'; }
           else if (r.shown !== undefined && r.shown !== null) { if (txt) { outEl.innerHTML = ''; txt += '\n' + r.shown; } else { kind = 'expr'; txt = r.shown; } }
           show(txt, kind, r.n, true);
-        } catch (e) { gut.textContent = 'In [ ]:'; show('Could not start Python in the browser: ' + e.message, 'err', 0, false); }
+          return r;
+        } catch (e) { gut.textContent = 'In [ ]:'; show('Could not start Python in the browser: ' + e.message, 'err', 0, false); return { stopped: true }; }
+        finally { cell.classList.remove('running'); runBtn.textContent = '▶ run'; runBtn.title = 'Run this cell (real Python)'; }
       };
       cell._run = runIt;
-      $('[data-a="run"]', cell).addEventListener('click', runIt);
-      $('[data-a="above"]', cell).addEventListener('click', async () => { for (const c of all.slice(0, idx + 1)) await c._run(); });
+      runBtn.addEventListener('click', () => { if (cell.classList.contains('running')) Kernel.stop('stopped by you'); else runIt(); });
+      $('[data-a="above"]', cell).addEventListener('click', async () => { for (const c of all.slice(0, idx + 1)) { const r = await c._run(); if (r && (r.stopped || r.skipped)) break; } });
       $('[data-a="edit"]', cell).addEventListener('click', e => {
         const box = $('.box', cell);
         if (cell.classList.toggle('editing')) {
