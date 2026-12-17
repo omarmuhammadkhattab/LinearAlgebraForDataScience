@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch 6 · Norm, dot product &amp; transformations — Linear Algebra for Data Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=4">
+<script src="assets/site.js?v=4"></script>
+<script src="assets/la.js?v=4"></script>
+<script src="assets/plot.js?v=4"></script>
+<style>
+.drill-in{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-family:var(--f-mono)}
+.drill-in input{width:5.2rem;text-align:center}
+.drill-in input.ok{border-color:var(--green);background:var(--green-soft)}
+.drill-in input.no{border-color:var(--coral);background:var(--coral-soft)}
+.mini-in{display:inline-grid;grid-template-columns:repeat(2,3.4rem);gap:.25rem;vertical-align:middle}
+.mini-in input{width:3.4rem;text-align:center}
+</style>
+</head>
+<body data-page="l6">
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">chapter 6 <b>·</b> norm, dot product &amp; matrix transformations</div>
+      <h1>How long, how aligned, and <span class="u">where it lands</span>.</h1>
+      <p class="lead">Two new operations on vectors: the norm, which measures a vector's length, and the dot product, which multiplies two vectors into one number. Then matrices stop being tables and start <em>doing</em> things: reflecting, stretching, rotating and shearing the plane, and combining those moves by multiplying matrices.</p>
+      <div class="tags"><span>‖v‖</span><span>unit vectors</span><span>i, j, k · e₁ … eₙ</span><span>u · v</span><span>T(x) = Ax</span><span>reflection</span><span>rotation</span><span>shear</span><span>composition</span><span>translation</span></div>
+      <div class="meta"><span><b>Builds on:</b> chapters 1 and 5 (matrix multiplication, vectors)</span><span><b>Hands-on:</b> live NumPy &amp; SymPy cells · 5 labs · quiz</span></div>
+    </div>
+    <div class="repl" aria-hidden="true"><span class="p">&gt;&gt;&gt;</span> v = np.array([3, 4])<br><span class="p">&gt;&gt;&gt;</span> np.linalg.norm(v)<br><span class="o">5.0</span><br><span class="p">&gt;&gt;&gt;</span> R = np.array([[0, -1], [1, 0]])<br><span class="p">&gt;&gt;&gt;</span> R @ v<br><span class="o">array([-4,  3])</span><br><span class="p">&gt;&gt;&gt;</span> <span class="cursor"></span></div>
+  </div>
+</header>
+
+<div class="page">
+<main class="content">
+
+<section class="section" id="s-norm">
+  <div class="sec-head"><span class="sec-num">6.1</span><h2>The norm (length) of a vector</h2></div>
+  <p>The length of a vector <b>v</b> is called its <strong>norm</strong> (or magnitude) and is written <span class="mono">‖v‖</span>. In the plane it comes straight from Pythagoras' theorem: the squared length of the hypotenuse of a right triangle equals the sum of the squared lengths of the other two sides. The arrow from (0, 0) to (v₁, v₂) is the hypotenuse of a right triangle whose legs have lengths |v₁| and |v₂|, so</p>
+  <span class="formula">‖v‖ = √(v₁² + v₂²)          for v = (v₁, v₂) in ℝ²</span>
+  <p>Applying Pythagoras twice gives the same pattern in ℝ³, and the definition simply continues in ℝⁿ:</p>
+  <span class="formula">‖v‖ = √(v₁² + v₂² + ⋯ + vₙ²)          for v = (v₁, v₂, …, vₙ) in ℝⁿ</span>
+  <div class="lab" id="lab-norm">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Pythagoras, and the unit vector</span></div>
+    <div class="lab-body">
+      <p class="hint">Drag the head of <span style="color:var(--py-blue);font-weight:700">v</span>. The dashed legs are its components; the <span style="color:var(--coral);font-weight:700">coral</span> arrow is the unit vector in the same direction, which always ends on the circle of radius 1.</p>
+      <svg class="plot" id="nm-svg" viewBox="0 0 360 300" role="img" aria-label="a vector, its components as the legs of a right triangle, and its unit vector"></svg>
+      <div class="math" id="nm-out"></div>
+    </div>
+  </div>
+  <h3>Example</h3>
+  <p>For <span class="mono">v = (−3, 2, 1)</span> in ℝ³ and <span class="mono">w = (2, −1, 3, −5)</span> in ℝ⁴:</p>
+  <div class="math"><span class="mono">‖v‖ = √((−3)² + 2² + 1²) = √14 ≈ 3.742</span><span style="width:1.2rem"></span><span class="mono">‖w‖ = √(2² + (−1)² + 3² + (−5)²) = √39 ≈ 6.245</span></div>
+  <div class="cell" data-label="np.linalg.norm"><pre class="py">import numpy as np
+
+v = np.array([-3, 2, 1])
+w = np.array([2, -1, 3, -5])
+print(np.linalg.norm(v), np.sqrt(14))
+print(np.linalg.norm(w), np.sqrt(39))
+print(np.sqrt(np.sum(v**2)))        # the definition, written out</pre>
+  <pre class="o">3.7416573867739413 3.7416573867739413
+6.244997998398398 6.244997998398398
+3.7416573867739413</pre></div>
+  <div class="note plain"><div class="lbl">Theorem</div><p>If <b>v</b> is a vector in ℝⁿ and <i class="v">k</i> is a scalar, then</p>
+  <p>(a) <span class="mono">‖v‖ ≥ 0</span> &nbsp; (b) <span class="mono">‖v‖ = 0</span> if and only if <span class="mono">v = 0</span> &nbsp; (c) <span class="mono">‖kv‖ = |k| ‖v‖</span></p>
+  <p>Part (c) says that multiplying by <i class="v">k</i> multiplies the length by |<i class="v">k</i>|: <span class="mono">−3v</span> is three times as long as <b>v</b>, not "−3 times".</p></div>
+  <div class="cell" data-label="‖kv‖ = |k| ‖v‖"><pre class="py">k = -3
+print(np.linalg.norm(k * v))
+print(abs(k) * np.linalg.norm(v))</pre>
+  <pre class="o">11.224972160321824
+11.224972160321824</pre></div>
+  <div class="note ok"><div class="lbl">In data science: distance</div><p>The distance between two data points is the norm of their difference, <span class="mono">d(u, v) = ‖u − v‖</span> (the Euclidean distance). Nearest-neighbour classifiers, k-means clustering and many recommenders are built on it.</p></div>
+  <div class="cell" data-label="the distance between two customers"><pre class="py">alice = np.array([34, 52.0, 12])     # age, income (k$), visits
+bob   = np.array([29, 47.5, 30])
+print(np.linalg.norm(alice - bob))   # Euclidean distance = norm of the difference</pre>
+  <pre class="o">19.215878850575635</pre></div>
+</section>
+
+<section class="section" id="s-unit">
+  <div class="sec-head"><span class="sec-num">6.2</span><h2>Unit vectors and normalizing</h2></div>
+  <p>A vector of norm 1 is a <strong>unit vector</strong>. To get a unit vector in a chosen direction, take any nonzero vector <b>v</b> in that direction and multiply it by the reciprocal of its length:</p>
+  <span class="formula">u = (1 / ‖v‖) v = v / ‖v‖          a unit vector in the same direction as v</span>
+  <p>This is called <strong>normalizing</strong> <b>v</b>. By part (c) of the theorem, <span class="mono">‖u‖ = (1/‖v‖)·‖v‖ = 1</span>. (The zero vector has no direction, so it can't be normalized.)</p>
+  <h3>Example</h3>
+  <p>Find the unit vector <b>u</b> with the same direction as <span class="mono">v = (2, 2, −1)</span>.</p>
+  <div class="math"><span class="mono">‖v‖ = √(2² + 2² + (−1)²) = √9 = 3</span><span class="op">⇒</span><span class="mono">u = ⅓(2, 2, −1) = (2/3, 2/3, −1/3)</span></div>
+  <p>Check: <span class="mono">‖u‖ = √(4/9 + 4/9 + 1/9) = √1 = 1</span> ✓</p>
+  <div class="cell" data-label="normalizing a vector"><pre class="py">import numpy as np
+from fractions import Fraction
+
+v = np.array([2, 2, -1])
+u = v / np.linalg.norm(v)
+print(u)
+print([str(Fraction(x).limit_denominator()) for x in u])
+print(np.linalg.norm(u))           # 1, up to rounding</pre>
+  <pre class="o">[ 0.66666667  0.66666667 -0.33333333]
+['2/3', '2/3', '-1/3']
+1.0</pre></div>
+  <div class="note ok"><div class="lbl">In data science</div><p>"L2 normalization" divides every row of a data matrix by its norm, so that only the direction of each data vector matters, not its size. Text models do this before comparing documents, so a long document and a short one about the same topic end up close together. Chapter 10 builds cosine similarity on exactly this idea.</p></div>
+</section>
+
+<section class="section" id="s-std">
+  <div class="sec-head"><span class="sec-num">6.3</span><h2>The standard unit vectors</h2></div>
+  <p>The unit vectors pointing along the positive coordinate axes are the <strong>standard unit vectors</strong>. In ℝ² they are <span class="mono">i = (1, 0)</span> and <span class="mono">j = (0, 1)</span>; in ℝ³ they are <span class="mono">i = (1, 0, 0)</span>, <span class="mono">j = (0, 1, 0)</span> and <span class="mono">k = (0, 0, 1)</span>. In ℝⁿ they are</p>
+  <span class="formula">e₁ = (1, 0, 0, …, 0),  e₂ = (0, 1, 0, …, 0),  …,  eₙ = (0, 0, 0, …, 1)</span>
+  <p>Every vector is a linear combination of them, with its own components as the coefficients:</p>
+  <span class="formula">v = (v₁, v₂, …, vₙ) = v₁e₁ + v₂e₂ + ⋯ + vₙeₙ</span>
+  <div class="math"><span class="mono">(2, −3, 4) = 2i − 3j + 4k</span><span style="width:1.2rem"></span><span class="mono">(7, 3, −4, 5) = 7e₁ + 3e₂ − 4e₃ + 5e₄</span></div>
+  <div class="cell" data-label="the rows of the identity are e1 … en"><pre class="py">import numpy as np
+
+e1, e2, e3, e4 = np.eye(4, dtype=int)     # rows of the 4x4 identity
+print(e1, e2, e3, e4)
+print(7*e1 + 3*e2 - 4*e3 + 5*e4)</pre>
+  <pre class="o">[1 0 0 0] [0 1 0 0] [0 0 1 0] [0 0 0 1]
+[ 7  3 -4  5]</pre></div>
+</section>
+
+<section class="section" id="s-dot">
+  <div class="sec-head"><span class="sec-num">6.4</span><h2>The dot product</h2></div>
+  <div class="note plain"><div class="lbl">Definition</div><p>If <span class="mono">u = (u₁, u₂, …, uₙ)</span> and <span class="mono">v = (v₁, v₂, …, vₙ)</span> are vectors in ℝⁿ, their <strong>dot product</strong> (also called the <strong>Euclidean inner product</strong>) is</p>
+  <span class="formula">u · v = u₁v₁ + u₂v₂ + ⋯ + uₙvₙ</span>
+  <p>Multiply matching components and add. The answer is a <strong>scalar</strong>, not a vector.</p></div>
+  <h3>Example</h3>
+  <p>For <span class="mono">u = (−1, 3, 5, 7)</span> and <span class="mono">v = (−3, −4, 1, 0)</span>:</p>
+  <div class="math"><span class="mono">u · v = (−1)(−3) + (3)(−4) + (5)(1) + (7)(0) = 3 − 12 + 5 + 0 = −4</span></div>
+  <div class="cell" data-label="three ways to write the dot product"><pre class="py">import numpy as np
+
+u = np.array([-1, 3, 5, 7])
+v = np.array([-3, -4, 1, 0])
+print(np.dot(u, v), u @ v, np.sum(u * v))
+print(u * v)        # careful: * alone is the component-wise product, a vector</pre>
+  <pre class="o">-4 -4 -4
+[  3 -12   5   0]</pre></div>
+  <h3>The dot product of a vector with itself</h3>
+  <p>When <span class="mono">u = v</span>, the definition gives <span class="mono">v · v = v₁² + v₂² + ⋯ + vₙ² = ‖v‖²</span>. So the norm can be written with a dot product:</p>
+  <span class="formula">‖v‖ = √(v · v)</span>
+  <div class="note plain"><div class="lbl">Theorem</div><p>If <b>u</b>, <b>v</b> and <b>w</b> are vectors in ℝⁿ and <i class="v">k</i> is a scalar, then:</p></div>
+  <div class="table-wrap"><table class="t">
+    <tr><th></th><th>rule</th><th>name</th></tr>
+    <tr><td>(a)</td><td class="mono">0 · v = v · 0 = 0</td><td>zero</td></tr>
+    <tr><td>(b)</td><td class="mono">u · v = v · u</td><td>symmetry</td></tr>
+    <tr><td>(c)</td><td class="mono">u · (v + w) = u · v + u · w</td><td>distributive</td></tr>
+    <tr><td>(d)</td><td class="mono">k(u · v) = (ku) · v = u · (kv)</td><td>homogeneity</td></tr>
+    <tr><td>(e)</td><td class="mono">v · v ≥ 0, and v · v = 0 only when v = 0</td><td>positivity</td></tr>
+  </table></div>
+  <h3>Example: expanding a dot product</h3>
+  <p>The rules let you expand products like ordinary algebra. Find <span class="mono">(u − 2v) · (3u + 4v)</span> in terms of <span class="mono">u · u</span>, <span class="mono">u · v</span> and <span class="mono">v · v</span>:</p>
+  <div class="math left"><div class="eqs">(u − 2v) · (3u + 4v) = u · (3u + 4v) − 2v · (3u + 4v) &nbsp;&nbsp;<span class="muted small">(c)</span><br>= 3(u · u) + 4(u · v) − 6(v · u) − 8(v · v) &nbsp;&nbsp;<span class="muted small">(c), (d)</span><br>= 3‖u‖² − 2(u · v) − 8‖v‖² &nbsp;&nbsp;<span class="muted small">(b), and v · v = ‖v‖²</span></div></div>
+  <div class="cell" data-label="check the expansion on random vectors"><pre class="py">rng = np.random.default_rng(1)
+u, v = rng.integers(-5, 6, size=(2, 5))       # two random vectors in R^5
+left  = (u - 2*v) @ (3*u + 4*v)
+right = 3*(u @ u) - 2*(u @ v) - 8*(v @ v)
+print(u, v)
+print(left, right)</pre>
+  <pre class="o">[ 0  0  3  5 -5] [-4  4  5 -3 -2]
+-403 -403</pre></div>
+  <div class="note ok"><div class="lbl">You've been using dot products since chapter 1</div><p>Entry (<i class="v">i</i>, <i class="v">j</i>) of a matrix product <i class="v">AB</i> is the dot product of row <i class="v">i</i> of <i class="v">A</i> with column <i class="v">j</i> of <i class="v">B</i>. And a linear model's prediction is one dot product: weights · features, <span class="mono">ŷ = w · x</span>.</p></div>
+  <div class="cell" data-label="a prediction is a dot product"><pre class="py">w = np.array([50, 10, -2])         # weights for size, rooms and age
+x = np.array([1.2, 3, 15])         # one house: 1.2 (×100 m²), 3 rooms, 15 years old
+print(w @ x)                       # 50*1.2 + 10*3 - 2*15
+X = np.array([[1.2, 3, 15],
+              [0.8, 2,  5]])
+print(X @ w)                       # one dot product per row (per house)</pre>
+  <pre class="o">60.0
+[60. 50.]</pre></div>
+  <div class="lab" id="lab-drill">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Norm and dot product practice</span></div>
+    <div class="lab-body">
+      <p class="hint">Compute the quantity asked for and type it. Answers that are square roots can be typed as <span class="mono">sqrt(14)</span>.</p>
+      <div class="math" id="dr-q"></div>
+      <div class="drill-in"><span class="mono" id="dr-lbl"></span><input class="txt" id="dr-in" type="text" aria-label="your answer"></div>
+      <div class="row"><button class="btn primary" id="dr-check" type="button">check</button><button class="btn" id="dr-next" type="button">next ▸</button><span class="stat"><span class="k2">score</span><span class="v" id="dr-score">0 / 0</span></span></div>
+      <div class="msg" id="dr-fb">Type your answer, then check.</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-tf">
+  <div class="sec-head"><span class="sec-num">6.5</span><h2>Transformations</h2></div>
+  <p>A <strong>function</strong>, or <strong>transformation</strong>, is a rule that assigns to each element of one set a unique element of another set. You know functions like <span class="mono">f(x) = 3x² + 4</span>: the allowed inputs form the <strong>domain</strong> (here all real numbers), and when <span class="mono">x = 2</span>, <span class="mono">f(2) = 16</span>, so the <strong>image</strong> of 2 is 16.</p>
+  <p>The same ideas work for vectors. Linear algebra usually says "transformation" rather than "function". For example, <span class="mono">T : ℝ³ → ℝ²</span> defined by</p>
+  <span class="formula">T(x, y, z) = (2x, y − z)</span>
+  <p>takes vectors in ℝ³ (the <strong>domain</strong>) to vectors in ℝ² (the <strong>codomain</strong>). The image of <span class="mono">(1, 4, −2)</span> is <span class="mono">T(1, 4, −2) = (2·1, 4 − (−2)) = (2, 6)</span>.</p>
+  <p>Each output component is a linear combination of the inputs, so <i class="v">T</i> can be written as a matrix product:</p>
+  <div class="math"><span class="mx-name">T</span><span class="mx" data-m="x; y; z"></span><span class="op">=</span><span class="mx" data-m="2 0 0; 0 1 −1"></span><span class="mx" data-m="x; y; z"></span><span class="op">=</span><span class="mx" data-m="2x; y−z"></span></div>
+  <div class="note plain"><div class="lbl">Matrix transformation</div><p>If <i class="v">A</i> is an <i class="v">m</i> × <i class="v">n</i> matrix, then <span class="mono">T(x) = Ax</span> is a transformation from ℝⁿ to ℝᵐ, called a <strong>matrix transformation</strong>; <i class="v">A</i> is its <strong>standard matrix</strong> (or transformation matrix). Multiplying by <i class="v">A</i> turns a vector <b>x</b> into a new vector that may differ in direction and in length.</p></div>
+  <div class="cell" data-label="the same transformation two ways"><pre class="py">import numpy as np
+
+def T(x, y, z):                # as a rule
+    return (2*x, y - z)
+
+A = np.array([[2, 0,  0],       # as a matrix: 2x3, so R^3 -> R^2
+              [0, 1, -1]])
+print(T(1, 4, -2))
+print(A @ np.array([1, 4, -2]))</pre>
+  <pre class="o">(2, 6)
+[2 6]</pre></div>
+  <div class="note key"><div class="lbl">Where the columns come from</div><p><span class="mono">Ae₁</span> is the first column of <i class="v">A</i>, <span class="mono">Ae₂</span> the second, and so on. So to find the standard matrix of a transformation, find the images of the standard unit vectors and use them as the columns. Here <span class="mono">T(1, 0, 0) = (2, 0)</span>, <span class="mono">T(0, 1, 0) = (0, 1)</span>, <span class="mono">T(0, 0, 1) = (0, −1)</span>: exactly the columns above.</p></div>
+</section>
+
+<section class="section" id="s-geo">
+  <div class="sec-head"><span class="sec-num">6.6</span><h2>Reflections, dilations, rotations and shears</h2></div>
+  <p>Many geometric moves of the plane are matrix transformations <span class="mono">ℝ² → ℝ²</span>. These five types are the building blocks of computer graphics.</p>
+  <h3>1 · Reflection</h3>
+  <p>Reflecting about the <strong>x-axis</strong> keeps <i class="v">x</i> and flips the sign of <i class="v">y</i>; about the <strong>y-axis</strong> it flips <i class="v">x</i>; about the line <strong>y = x</strong> it swaps the two coordinates.</p>
+  <div class="math"><span class="mono">x-axis</span><span class="mx" data-m="1 0; 0 −1"></span><span style="width:1rem"></span><span class="mono">y-axis</span><span class="mx" data-m="−1 0; 0 1"></span><span style="width:1rem"></span><span class="mono">line y = x</span><span class="mx" data-m="0 1; 1 0"></span></div>
+  <p>For example, reflecting <span class="mono">(3, 2)</span> about the x-axis: <span class="mx" data-m="1 0; 0 −1"></span><span class="mx" data-m="3; 2"></span> = <span class="mx" data-m="3; −2"></span>.</p>
+  <h3>2 · Dilation and contraction</h3>
+  <p>Multiplying by <span class="mono">rI</span> scales every vector by <i class="v">r</i>: a <strong>dilation</strong> (enlargement) when <span class="mono">r &gt; 1</span>, a <strong>contraction</strong> when <span class="mono">0 &lt; r &lt; 1</span>. With <span class="mono">r = 1.5</span>, <span class="mono">(2, 4)</span> goes to <span class="mono">(3, 6)</span>; with <span class="mono">r = ½</span> every shape shrinks to half size. Scaling only one direction uses <span class="mx" data-m="k 0; 0 1"></span> (horizontal) or <span class="mx" data-m="1 0; 0 k"></span> (vertical): an expansion when <span class="mono">k &gt; 1</span>, a compression when <span class="mono">0 &lt; k &lt; 1</span>.</p>
+  <h3>3 · Identity</h3>
+  <p>The identity matrix <i class="v">I</i> leaves every vector where it is: <span class="mono">Ix = x</span>. It's the dilation with <span class="mono">r = 1</span>.</p>
+  <h3>4 · Rotation</h3>
+  <p>Rotating counterclockwise about the origin through an angle θ:</p>
+  <div class="math"><span class="mx-name">R<sub>θ</sub></span><span class="op">=</span><span class="mx" data-m="cosθ −sinθ; sinθ cosθ"></span><span class="lbl2">with θ = π/2 (90°): <span class="mono">R = [0 −1; 1 0]</span>, so (3, 2) → (−2, 3) and (2, 4) → (−4, 2)</span></div>
+  <h3>5 · Shear</h3>
+  <p>A <strong>shear</strong> slides every point parallel to a fixed line (here an axis) by an amount proportional to its distance from that line. It doesn't rotate or enlarge a shape; it slants it.</p>
+  <div class="math"><span class="mono">x-direction</span><span class="mx" data-m="1 k; 0 1"></span><span class="lbl2">(x, y) → (x + ky, y)</span><span style="width:1rem"></span><span class="mono">y-direction</span><span class="mx" data-m="1 0; k 1"></span><span class="lbl2">(x, y) → (x, kx + y)</span></div>
+  <p>With <span class="mono">k = 1</span> in the x-direction, <span class="mono">(2, 4)</span> goes to <span class="mono">(2 + 4, 4) = (6, 4)</span>: the higher the point, the further it slides.</p>
+  <div class="lab" id="lab-tf">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Transformation playground</span></div>
+    <div class="lab-body">
+      <p class="hint">Pick a transformation and a shape. The faint shape is the original, the blue one its image. The <span style="color:var(--py-blue);font-weight:700">blue</span> and <span style="color:var(--green);font-weight:700">green</span> arrows are <span class="mono">Ae₁</span> and <span class="mono">Ae₂</span>, the columns of <i class="v">A</i>. Drag the <span style="color:var(--coral);font-weight:700">coral point x</span> to see where any single vector goes.</p>
+      <div class="row" id="tf-type"><button class="btn on" data-t="id" type="button">identity</button><button class="btn" data-t="rx" type="button">reflect x-axis</button><button class="btn" data-t="ry" type="button">reflect y-axis</button><button class="btn" data-t="rd" type="button">reflect y = x</button><button class="btn" data-t="dil" type="button">dilation</button><button class="btn" data-t="rot" type="button">rotation</button><button class="btn" data-t="shx" type="button">shear x</button><button class="btn" data-t="shy" type="button">shear y</button><button class="btn" data-t="cus" type="button">your matrix</button></div>
+      <div class="row"><label class="small">shape <select class="txt" id="tf-shape"><option value="sq">unit square</option><option value="F">letter F</option><option value="house">house</option></select></label><span id="tf-par"></span></div>
+      <svg class="plot" id="tf-svg" viewBox="0 0 360 300" role="img" aria-label="a shape and its image under a matrix transformation"></svg>
+      <div class="math" id="tf-out"></div>
+      <div class="explain" id="tf-why"></div>
+    </div>
+  </div>
+  <h3>The unit square under a matrix</h3>
+  <p>Because the image of a shape is fixed by the images of its corners, it's enough to transform the vertices. Under <span class="mx" data-m="4 2; 2 3"></span> the unit square with corners <span class="mono">O(0, 0), P(1, 0), Q(1, 1), R(0, 1)</span> becomes a parallelogram:</p>
+  <div class="math"><span class="mono">P(1, 0) → (4, 2)</span><span style="width:.8rem"></span><span class="mono">Q(1, 1) → (6, 5)</span><span style="width:.8rem"></span><span class="mono">R(0, 1) → (2, 3)</span><span style="width:.8rem"></span><span class="mono">O stays at (0, 0)</span></div>
+  <div class="cell" data-label="transform all the vertices at once"><pre class="py">import numpy as np
+
+A = np.array([[4, 2],
+              [2, 3]])
+square = np.array([[0, 1, 1, 0],     # x-coordinates of O, P, Q, R
+                   [0, 0, 1, 1]])    # y-coordinates
+print(A @ square)                    # each column is the image of one corner</pre>
+  <pre class="o">[[0 4 6 2]
+ [0 2 5 3]]</pre></div>
+  <div class="cell" data-label="a table of standard matrices"><pre class="py">import numpy as np
+
+def rotation(theta):
+    return np.array([[np.cos(theta), -np.sin(theta)],
+                     [np.sin(theta),  np.cos(theta)]])
+
+M = {
+    "reflect x-axis": np.array([[1, 0], [0, -1]]),
+    "reflect y-axis": np.array([[-1, 0], [0, 1]]),
+    "reflect y = x":  np.array([[0, 1], [1, 0]]),
+    "dilation r=1.5": 1.5 * np.eye(2),
+    "rotate 90 deg":  rotation(np.pi / 2),
+    "shear x, k=1":   np.array([[1, 1], [0, 1]]),
+}
+for name, A in M.items():
+    print(f"{name:15}", (A @ np.array([3, 2])).round(10) + 0.0)</pre>
+  <pre class="o">reflect x-axis  [ 3. -2.]
+reflect y-axis  [-3.  2.]
+reflect y = x   [2. 3.]
+dilation r=1.5  [4.5 3. ]
+rotate 90 deg   [-2.  3.]
+shear x, k=1    [5. 2.]</pre></div>
+  <div class="note trap"><div class="lbl">Radians, and almost-zero</div><p><code>np.cos</code> and <code>np.sin</code> expect angles in <strong>radians</strong> (convert with <code>np.radians(90)</code> or write <code>np.pi / 2</code>). And <code>np.cos(np.pi / 2)</code> is <code>6.1e-17</code>, not 0, because π can't be stored exactly. Round the result for display, as above.</p></div>
+</section>
+
+<section class="section" id="s-comp">
+  <div class="sec-head"><span class="sec-num">6.7</span><h2>Composing transformations</h2></div>
+  <p>Functions combine into composite functions: with <span class="mono">f(x) = x²</span> and <span class="mono">g(x) = x − 3</span>, <span class="mono">(f ∘ g)(x) = f(g(x)) = (x − 3)²</span>. Apply <i class="v">g</i> first, then <i class="v">f</i>.</p>
+  <p>Matrix transformations combine in a very useful way. If <span class="mono">T₁(x) = A₁x</span> and <span class="mono">T₂(x) = A₂x</span>, the composite "<i class="v">T₁</i> first, then <i class="v">T₂</i>" is</p>
+  <span class="formula">T(x) = T₂(T₁(x)) = T₂(A₁x) = A₂A₁x          so T = T₂ ∘ T₁ has standard matrix A₂A₁</span>
+  <p>A whole sequence of moves becomes <strong>one matrix</strong>, the product of the individual matrices, written <strong>right to left</strong> in the order they're applied.</p>
+  <h3>Example</h3>
+  <p>Reflect about the x-axis, then rotate through π/2, then dilate by a factor of 3. The matrix of the composite is</p>
+  <div class="math"><span class="mono">A = (3I)·R<sub>π/2</sub>·R<sub>x</sub> =</span><span class="mx" data-m="3 0; 0 3"></span><span class="mx" data-m="0 −1; 1 0"></span><span class="mx" data-m="1 0; 0 −1"></span><span class="op">=</span><span class="mx" data-m="3 0; 0 3"></span><span class="mx" data-m="0 1; 1 0"></span><span class="op">=</span><span class="mx" data-m="0 3; 3 0"></span></div>
+  <p>So the point <span class="mono">(1, 2)</span> ends at <span class="mono">(6, 3)</span>. Step by step: reflect to (1, −2), rotate to (2, 1), dilate to (6, 3) ✓.</p>
+  <div class="cell" data-label="one matrix for three moves"><pre class="py">import numpy as np
+
+Rx  = np.array([[1, 0], [0, -1]])      # reflect about the x-axis
+R90 = np.array([[0, -1], [1, 0]])      # rotate through pi/2
+D3  = 3 * np.eye(2, dtype=int)         # dilate by 3
+A = D3 @ R90 @ Rx                      # applied right to left
+print(A)
+x = np.array([1, 2])
+print(A @ x, D3 @ (R90 @ (Rx @ x)))    # one product, or three steps</pre>
+  <pre class="o">[[0 3]
+ [3 0]]
+[6 3] [6 3]</pre></div>
+  <div class="note trap"><div class="lbl">Order matters</div><p>Matrix multiplication isn't commutative (chapter 1), and neither is composition. Reflecting then rotating is generally <em>not</em> the same as rotating then reflecting.</p></div>
+  <div class="cell" data-label="reflect then rotate ≠ rotate then reflect"><pre class="py">print(R90 @ Rx)      # reflect first, then rotate
+print(Rx @ R90)      # rotate first, then reflect</pre>
+  <pre class="o">[[0 1]
+ [1 0]]
+[[ 0 -1]
+ [-1  0]]</pre></div>
+  <div class="lab" id="lab-comp">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Does the order matter?</span></div>
+    <div class="lab-body">
+      <p class="hint">Choose two moves. The <span style="color:var(--py-blue);font-weight:700">blue</span> shape is "first, then second" (matrix <span class="mono">A₂A₁</span>); the <span style="color:var(--coral);font-weight:700">coral</span> outline is the opposite order (<span class="mono">A₁A₂</span>). When they coincide, the order doesn't matter for that pair.</p>
+      <div class="row"><label class="small">first T₁ <select class="txt" id="cp-1"></select></label><label class="small">then T₂ <select class="txt" id="cp-2"></select></label></div>
+      <svg class="plot" id="cp-svg" viewBox="0 0 360 300" role="img" aria-label="a shape transformed by two moves in both orders"></svg>
+      <div class="math" id="cp-out"></div>
+      <div class="msg" id="cp-msg"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-trans">
+  <div class="sec-head"><span class="sec-num">6.8</span><h2>Translation</h2></div>
+  <p>A <strong>translation</strong> slides every point by a fixed vector <b>v</b>: <span class="mono">T(u) = u + v</span>. For example, with <span class="mono">v = (4, 2)</span> the triangle with vertices <span class="mono">P(1, 2), Q(2, 8), R(3, 2)</span> moves to <span class="mono">P′(5, 4), Q′(6, 10), R′(7, 4)</span>: same shape, same size, new place.</p>
+  <p>Translations are everywhere in graphics, but they are <strong>not</strong> matrix transformations (they aren't linear). The quick test: every matrix transformation sends the zero vector to itself, since <span class="mono">A0 = 0</span>. A translation by a nonzero <b>v</b> sends 0 to <span class="mono">0 + v = v ≠ 0</span>.</p>
+  <div class="lab" id="lab-tr">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Slide the triangle</span></div>
+    <div class="lab-body">
+      <p class="hint">Drag the head of the translation vector <span style="color:var(--green);font-weight:700">v</span>. Watch where the origin goes.</p>
+      <svg class="plot" id="tr-svg" viewBox="0 0 360 300" role="img" aria-label="a triangle translated by a vector"></svg>
+      <div class="math" id="tr-out"></div>
+    </div>
+  </div>
+  <div class="cell" data-label="translation: adding a fixed vector"><pre class="py">import numpy as np
+
+tri = np.array([[1, 2], [2, 8], [3, 2]])   # P, Q, R, one per row
+v = np.array([4, 2])
+print(tri + v)                             # broadcasting adds v to every row
+print(np.zeros(2) + v)                     # the origin moves too: not a matrix transformation</pre>
+  <pre class="o">[[ 5  4]
+ [ 6 10]
+ [ 7  4]]
+[4. 2.]</pre></div>
+</section>
+
+<section class="section" id="s-cg">
+  <div class="sec-head"><span class="sec-num">6.9</span><h2>Application: computer graphics</h2></div>
+  <p>Computer graphics studies how to create and manipulate pictures with a computer: video games, design tools for architects, molecule viewers for biologists, flight simulators for pilots, planning tools for engineers. Underneath, pictures are moved with <strong>sequences of transformations</strong>. Rotations, reflections, dilations and contractions are given by matrices, and a whole sequence of them is carried out by <strong>one</strong> matrix, the product. Graphics libraries provide routines for rotating, translating and scaling pictures on the screen.</p>
+  <p>A picture is stored as a matrix whose columns are its points. One matrix product then moves every point at once, however many there are:</p>
+  <div class="cell" data-label="move a whole shape with one product"><pre class="py">import numpy as np
+
+house = np.array([[0, 2, 2, 1, 0],          # x-coordinates of the 5 corners
+                  [0, 0, 2, 3, 2]])         # y-coordinates
+t = np.radians(30)
+R = np.array([[np.cos(t), -np.sin(t)],
+              [np.sin(t),  np.cos(t)]])
+S = np.array([[1, 0.5], [0, 1]])            # shear in the x-direction, k = 0.5
+print((R @ house).round(2))                 # rotate every corner by 30 degrees
+print((S @ R @ house).round(2))             # rotate, then shear: one matrix S @ R
+print((S @ R).round(3))</pre>
+  <pre class="o">[[ 0.    1.73  0.73 -0.63 -1.  ]
+ [ 0.    1.    2.73  3.1   1.73]]
+[[ 0.    2.23  2.1   0.92 -0.13]
+ [ 0.    1.    2.73  3.1   1.73]]
+[[ 1.116 -0.067]
+ [ 0.5    0.866]]</pre></div>
+  <div class="note ok"><div class="lbl">In data science</div><p>The same operation, a matrix times a matrix of data points, is how data is rotated onto new axes in PCA (chapter 9), how images are augmented by rotating and shearing them before training a vision model, and how each layer of a neural network transforms its input.</p></div>
+</section>
+
+<section class="section" id="s-quiz">
+  <div class="sec-head"><span class="sec-num">6.10</span><h2>Check yourself</h2></div>
+  <div class="quiz" data-id="l6">
+    <div class="quiz-top"><h3>Chapter 6 quiz</h3><span class="quiz-score"></span></div>
+    <div class="q" data-a="0"><div class="q-text">What is <span class="mono">‖(1, −2, 2)‖</span>?</div>
+      <div class="q-opts"><button class="q-opt">3</button><button class="q-opt">1</button><button class="q-opt">√5</button><button class="q-opt">9</button></div>
+      <div class="q-fb"><span class="mono">√(1² + (−2)² + 2²) = √9 = 3</span>. (9 is ‖v‖², the value before the square root.)</div></div>
+    <div class="q" data-a="2"><div class="q-text">Which is the unit vector in the direction of <span class="mono">(0, −5)</span>?</div>
+      <div class="q-opts"><button class="q-opt">(0, 5)</button><button class="q-opt">(0, −1/25)</button><button class="q-opt">(0, −1)</button><button class="q-opt">(1, 1)</button></div>
+      <div class="q-fb">Divide by the norm, 5: <span class="mono">(0, −5)/5 = (0, −1)</span>. (0, 5) has the wrong direction and length 5.</div></div>
+    <div class="q" data-a="1"><div class="q-text">What is <span class="mono">(1, 2, −1) · (3, 0, 4)</span>?</div>
+      <div class="q-opts"><button class="q-opt">(3, 0, −4)</button><button class="q-opt">−1</button><button class="q-opt">7</button><button class="q-opt">1</button></div>
+      <div class="q-fb"><span class="mono">3 + 0 − 4 = −1</span>. The dot product is a number; (3, 0, −4) is the component-wise product.</div></div>
+    <div class="q" data-a="3"><div class="q-text"><span class="mono">‖−4v‖</span> equals …</div>
+      <div class="q-opts"><button class="q-opt">−4‖v‖</button><button class="q-opt">16‖v‖</button><button class="q-opt">‖v‖ − 4</button><button class="q-opt">4‖v‖</button></div>
+      <div class="q-fb"><span class="mono">‖kv‖ = |k|‖v‖</span>. A length is never negative.</div></div>
+    <div class="q" data-a="0"><div class="q-text"><span class="mono">(2, −1, 5)</span> written with the standard unit vectors is …</div>
+      <div class="q-opts"><button class="q-opt">2i − j + 5k</button><button class="q-opt">2i + j + 5k</button><button class="q-opt">i + j + k</button><button class="q-opt">2e₁ − e₂</button></div>
+      <div class="q-fb">The components are the coefficients: <span class="mono">2i + (−1)j + 5k</span>.</div></div>
+    <div class="q" data-a="2"><div class="q-text"><span class="mono">T(x, y) = (x + y, 2y, x)</span> is a matrix transformation <span class="mono">T(x) = Ax</span>. What size is <i class="v">A</i>?</div>
+      <div class="q-opts"><button class="q-opt">2 × 3</button><button class="q-opt">2 × 2</button><button class="q-opt">3 × 2</button><button class="q-opt">3 × 3</button></div>
+      <div class="q-fb">It takes vectors in ℝ² to vectors in ℝ³, so <i class="v">A</i> has 3 rows (outputs) and 2 columns (inputs): <span class="mono">[1 1; 0 2; 1 0]</span>.</div></div>
+    <div class="q" data-a="1"><div class="q-text">What does <span class="mx" data-m="0 −1; 1 0"></span> do to the plane?</div>
+      <div class="q-opts"><button class="q-opt">reflects about the line y = x</button><button class="q-opt">rotates 90° counterclockwise</button><button class="q-opt">rotates 90° clockwise</button><button class="q-opt">reflects about the y-axis</button></div>
+      <div class="q-fb">It's <span class="mono">R<sub>θ</sub></span> with cos θ = 0, sin θ = 1, so θ = 90°: (1, 0) goes to (0, 1). Reflection about y = x is [0 1; 1 0].</div></div>
+    <div class="q" data-a="3"><div class="q-text">The shear <span class="mx" data-m="1 2; 0 1"></span> sends <span class="mono">(1, 1)</span> to …</div>
+      <div class="q-opts"><button class="q-opt">(1, 3)</button><button class="q-opt">(2, 1)</button><button class="q-opt">(1, 1)</button><button class="q-opt">(3, 1)</button></div>
+      <div class="q-fb">A shear in the x-direction with k = 2: <span class="mono">(x + 2y, y) = (1 + 2, 1) = (3, 1)</span>.</div></div>
+    <div class="q" data-a="0"><div class="q-text">First apply <span class="mono">T₁(x) = A₁x</span>, then <span class="mono">T₂(x) = A₂x</span>. The composite has standard matrix …</div>
+      <div class="q-opts"><button class="q-opt">A₂A₁</button><button class="q-opt">A₁A₂</button><button class="q-opt">A₁ + A₂</button><button class="q-opt">either product, they're equal</button></div>
+      <div class="q-fb"><span class="mono">T₂(T₁(x)) = A₂(A₁x) = (A₂A₁)x</span>: the first move sits next to <b>x</b>, on the right. The two products are usually different.</div></div>
+    <div class="q" data-a="2"><div class="q-text">Why is the translation <span class="mono">T(u) = u + (4, 2)</span> not a matrix transformation?</div>
+      <div class="q-opts"><button class="q-opt">it changes the shape of figures</button><button class="q-opt">it changes lengths</button><button class="q-opt">it sends 0 to (4, 2), but every matrix sends 0 to 0</button><button class="q-opt">it isn't defined for all vectors</button></div>
+      <div class="q-fb"><span class="mono">A0 = 0</span> for every matrix <i class="v">A</i>. A translation keeps shapes and lengths; it fails only because it moves the origin.</div></div>
+    <div class="row"><button class="btn quiz-reset" type="button">↺ reset quiz</button></div>
+  </div>
+</section>
+
+<section class="section" id="s-sum">
+  <div class="sec-head"><span class="sec-num">✓</span><h2>Summary</h2></div>
+  <div class="summary"><ul>
+    <li>The norm <i>‖v‖</i> = √(<i>v</i>₁² + ⋯ + <i>v</i>ₙ²) is the length of <i>v</i> (Pythagoras). ‖<i>kv</i>‖ = |<i>k</i>|‖<i>v</i>‖, and the distance between two points is ‖<i>u</i> − <i>v</i>‖.</li>
+    <li>A unit vector has norm 1. Normalizing: <i>u</i> = <i>v</i>/‖<i>v</i>‖. The standard unit vectors <i>e</i>₁, …, <i>e</i>ₙ (i, j, k in ℝ³) build every vector: <i>v</i> = <i>v</i>₁<i>e</i>₁ + ⋯ + <i>v</i>ₙ<i>e</i>ₙ.</li>
+    <li>The dot product <i>u</i> · <i>v</i> = <i>u</i>₁<i>v</i>₁ + ⋯ + <i>u</i>ₙ<i>v</i>ₙ is a scalar; <i>v</i> · <i>v</i> = ‖<i>v</i>‖². It is symmetric, distributive and homogeneous, so products expand like algebra. In NumPy: <code>u @ v</code>.</li>
+    <li>A transformation maps a domain to a codomain; <i>T</i>(<i>x</i>) = <i>Ax</i> with <i>A</i> of size <i>m</i> × <i>n</i> maps ℝⁿ to ℝᵐ. The columns of <i>A</i> are the images of <i>e</i>₁, …, <i>e</i>ₙ.</li>
+    <li>Plane transformations: reflections [1 0; 0 −1], [−1 0; 0 1], [0 1; 1 0]; dilation/contraction <i>rI</i>; identity <i>I</i>; rotation [cos θ −sin θ; sin θ cos θ]; shears [1 k; 0 1] and [1 0; k 1].</li>
+    <li>Composition: <i>T₁</i> then <i>T₂</i> has matrix <i>A₂A₁</i> (right to left). Order matters.</li>
+    <li>A translation <i>u</i> + <i>v</i> is not a matrix transformation, because it moves the origin. Computer graphics stores shapes as matrices of points and moves them with matrix products.</li>
+  </ul></div>
+</section>
+
+<div id="lec-nav"></div>
+</main>
+<aside class="toc"></aside>
+</div>
+
+<script>
+document.addEventListener('ds:ready', () => {
+  const { Fr, F, randInt } = LA;
+  const { m, fmt, clamp, defs, plane, arrow, seg, poly, label, dot, draggable, snap, col } = LP;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const MX = window.DS_MX;
+  const mul = (A, v) => [A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]];
+  const mm = (A, B) => [[A[0][0] * B[0][0] + A[0][1] * B[1][0], A[0][0] * B[0][1] + A[0][1] * B[1][1]], [A[1][0] * B[0][0] + A[1][1] * B[1][0], A[1][0] * B[0][1] + A[1][1] * B[1][1]]];
+  const r6 = x => { const y = Math.round(x * 1e6) / 1e6; return Object.is(y, -0) ? 0 : y; };
+  const mxs = A => MX(A.map(r => r.map(x => fmt(r6(x), 3))));
+  // √n in simplest form, e.g. 12 -> 2√3
+  function surd(n) {
+    if (n === 0) return '0';
+    let a = 1, b = n;
+    for (let k = 2; k * k <= b; k++) while (b % (k * k) === 0) { b /= k * k; a *= k; }
+    return b === 1 ? String(a) : (a === 1 ? '' : a) + '√' + b;
+  }
+  const SHAPES = {
+    sq: [[0, 0], [1, 0], [1, 1], [0, 1]],
+    F: [[0, 0], [0.5, 0], [0.5, 1], [1.2, 1], [1.2, 1.5], [0.5, 1.5], [0.5, 2], [1.5, 2], [1.5, 2.5], [0, 2.5]],
+    house: [[0, 0], [2, 0], [2, 2], [1, 3], [0, 2]]
+  };
+
+  /* ---- Lab: norm and unit vector ---- */
+  (() => {
+    const svg = $('#nm-svg'), S = 30, ox = 165, oy = 165, id = 'nm';
+    const P = ([x, y]) => [ox + x * S, oy - y * S];
+    const pts = [[4, 3]];
+    function draw() {
+      const v = pts[0], n2 = v[0] * v[0] + v[1] * v[1], n = Math.sqrt(n2);
+      let g = defs(id) + plane(S, ox, oy);
+      g += `<circle cx="${ox}" cy="${oy}" r="${S}" style="fill:none;stroke:var(--coral);stroke-width:1.2;stroke-dasharray:3 3;opacity:.7"/>`;
+      if (v[0] && v[1]) {
+        g += seg(P, [0, 0], [v[0], 0], 'stroke:var(--faint);stroke-width:2;stroke-dasharray:6 4') + seg(P, [v[0], 0], v, 'stroke:var(--faint);stroke-width:2;stroke-dasharray:6 4');
+        g += `<text x="${P([v[0] / 2, 0])[0] - 8}" y="${P([0, 0])[1] + (v[1] > 0 ? 16 : -6)}">|${m(v[0])}|</text><text x="${P(v)[0] + (v[0] > 0 ? 6 : -30)}" y="${P([0, v[1] / 2])[1] + 4}">|${m(v[1])}|</text>`;
+      }
+      g += arrow(id, P, [0, 0], v, 'b');
+      if (n) g += arrow(id, P, [0, 0], [v[0] / n, v[1] / n], 'c', 'stroke-width:3');
+      g += dot(P, v, 0, 'b') + label(P, v, 'v', 'b', 10, 16);
+      svg.innerHTML = g;
+      const s = surd(n2);
+      $('#nm-out').innerHTML = n ? `<span class="mono">‖v‖ = √(${m(v[0])}² + ${m(v[1])}²) = √${n2}${s !== '√' + n2 ? ' = ' + s : ''}${Number.isInteger(n) ? '' : ' ≈ ' + n.toFixed(3)}</span><span class="op">·</span><span class="mono">u = v/‖v‖ = (${fmt(v[0] / n, 3)}, ${fmt(v[1] / n, 3)})</span><span class="lbl2">‖u‖ = √(${fmt(v[0] / n, 3)}² + ${fmt(v[1] / n, 3)}²) = 1: same direction as v, length 1</span>` : '<span class="mono">v = 0: ‖v‖ = 0, and the zero vector has no direction, so it has no unit vector</span>';
+    }
+    draggable(svg, pts, snap(S, ox, oy, [-5, -4], [6, 4]), draw);
+    draw();
+  })();
+
+  /* ---- Lab: practice ---- */
+  (() => {
+    let want, wantTxt, work, asked = 0, right = 0, done = false;
+    const vec = a => '(' + a.map(x => m(x)).join(', ') + ')';
+    const par = x => x < 0 ? '(' + m(x) + ')' : String(x);
+    function next() {
+      const n = randInt(3, 4), kind = randInt(0, 2);
+      const u = Array.from({ length: n }, () => randInt(-5, 6)), v = Array.from({ length: n }, () => randInt(-5, 6));
+      done = false;
+      $('#dr-in').value = ''; $('#dr-in').className = 'txt';
+      if (kind === 0) {
+        want = u.reduce((s, x, i) => s + x * v[i], 0); wantTxt = String(want);
+        work = u.map((x, i) => `${par(x)}·${par(v[i])}`).join(' + ') + ` = ${m(want)}`;
+        $('#dr-q').innerHTML = `<span class="mono">u = ${vec(u)}</span><span style="width:1rem"></span><span class="mono">v = ${vec(v)}</span>`;
+        $('#dr-lbl').textContent = 'u · v =';
+      } else {
+        const w = kind === 1 ? u : u.map((x, i) => x - v[i]);
+        const n2 = w.reduce((s, x) => s + x * x, 0);
+        want = Math.sqrt(n2); wantTxt = surd(n2);
+        work = (kind === 2 ? `u − v = ${vec(w)}, so ` : '') + `‖${kind === 1 ? 'u' : 'u − v'}‖ = √(${w.map(x => par(x) + '²').join(' + ')}) = √${n2}${wantTxt !== '√' + n2 ? ' = ' + wantTxt : ''}${Number.isInteger(want) ? '' : ' ≈ ' + want.toFixed(3)}`;
+        $('#dr-q').innerHTML = `<span class="mono">u = ${vec(u)}</span>` + (kind === 2 ? `<span style="width:1rem"></span><span class="mono">v = ${vec(v)}</span>` : '');
+        $('#dr-lbl').textContent = kind === 1 ? '‖u‖ =' : 'distance ‖u − v‖ =';
+      }
+      $('#dr-fb').className = 'msg'; $('#dr-fb').textContent = 'Type your answer, then check.';
+    }
+    function parse(s) {
+      s = s.replace(/\s/g, '').replace(/−/g, '-').replace(/√/g, 'sqrt');
+      const mt = s.match(/^(-?\d*\.?\d*)\*?sqrt\(?(\d+\.?\d*)\)?$/);
+      if (mt) { const a = mt[1] === '' ? 1 : mt[1] === '-' ? -1 : +mt[1]; return a * Math.sqrt(+mt[2]); }
+      const f = Fr.parse(s); return f ? f.num() : null;
+    }
+    $('#dr-check').addEventListener('click', () => {
+      if (done) return;
+      const got = parse($('#dr-in').value);
+      if (got === null || Number.isNaN(got)) { $('#dr-fb').className = 'msg bad'; $('#dr-fb').textContent = 'Type a number, a fraction, or something like sqrt(14).'; return; }
+      done = true; asked++;
+      const ok = Math.abs(got - want) < 5e-3;
+      if (ok) right++;
+      $('#dr-in').classList.add(ok ? 'ok' : 'no');
+      $('#dr-score').textContent = `${right} / ${asked}`;
+      $('#dr-fb').className = 'msg ' + (ok ? 'ok' : 'bad');
+      $('#dr-fb').innerHTML = (ok ? '<b>Correct.</b>' : `<b>Not quite.</b> The answer is <span class="mono">${m(wantTxt)}</span>.`) + `<br><span class="mono small">${work}</span>`;
+    });
+    $('#dr-in').addEventListener('keydown', e => { if (e.key === 'Enter') $('#dr-check').click(); });
+    $('#dr-next').addEventListener('click', next);
+    next();
+  })();
+
+  /* ---- Lab: transformation playground ---- */
+  (() => {
+    const svg = $('#tf-svg'), S = 25, ox = 170, oy = 160, id = 'tf';
+    const P = ([x, y]) => [ox + x * S, oy - y * S];
+    const pts = [[2, 1]];
+    let type = 'id', r = 1.5, th = 90, k = 1, cus = [[1, 1], [0, 2]];
+    const par = $('#tf-par');
+    const slider = (lbl, idn, min, max, step, val) => `<span class="sliders" style="display:inline-grid;min-width:240px"><label class="sl">${lbl} <input type="range" id="${idn}" min="${min}" max="${max}" step="${step}" value="${val}"><b id="${idn}v">${m(val)}</b></label></span>`;
+    function params() {
+      if (type === 'dil') par.innerHTML = slider('r', 'tf-r', 0, 3, 0.25, r);
+      else if (type === 'rot') par.innerHTML = slider('θ (degrees)', 'tf-t', -180, 180, 15, th);
+      else if (type === 'shx' || type === 'shy') par.innerHTML = slider('k', 'tf-k', -2, 2, 0.5, k);
+      else if (type === 'cus') par.innerHTML = `<span class="small">A = </span><span class="mini-in">${[0, 1].map(i => [0, 1].map(j => `<input class="txt" type="text" inputmode="decimal" data-i="${i}" data-j="${j}" value="${cus[i][j]}" aria-label="entry ${i + 1},${j + 1}">`).join('')).join('')}</span>`;
+      else par.innerHTML = '';
+      const s = par.querySelector('input[type=range]');
+      if (s) s.addEventListener('input', () => { const v = +s.value; if (type === 'dil') r = v; else if (type === 'rot') th = v; else k = v; $('#' + s.id + 'v').textContent = m(v); draw(); });
+      $$('input.txt', par).forEach(inp => inp.addEventListener('input', () => { const f = Fr.parse(inp.value); if (f) { cus[+inp.dataset.i][+inp.dataset.j] = f.num(); draw(); } }));
+    }
+    function matrix() {
+      const t = th * Math.PI / 180;
+      return { id: [[1, 0], [0, 1]], rx: [[1, 0], [0, -1]], ry: [[-1, 0], [0, 1]], rd: [[0, 1], [1, 0]], dil: [[r, 0], [0, r]], rot: [[Math.cos(t), -Math.sin(t)], [Math.sin(t), Math.cos(t)]], shx: [[1, k], [0, 1]], shy: [[1, 0], [k, 1]], cus: cus.map(rw => rw.slice()) }[type];
+    }
+    const WHY = {
+      id: 'The identity: every point stays where it is, Ix = x.',
+      rx: 'Reflection about the x-axis: (x, y) → (x, −y). The letter F shows the mirror image is flipped.',
+      ry: 'Reflection about the y-axis: (x, y) → (−x, y).',
+      rd: 'Reflection about the line y = x swaps the coordinates: (x, y) → (y, x).',
+      dil: () => r > 1 ? `Dilation by r = ${m(r)}: every vector becomes ${m(r)} times as long.` : r === 1 ? 'r = 1 is the identity.' : r === 0 ? 'r = 0 squashes everything onto the origin.' : `Contraction by r = ${m(r)}: every vector shrinks to ${m(r)} of its length.`,
+      rot: () => `Rotation through ${m(th)}° ${th >= 0 ? 'counterclockwise' : 'clockwise'} about the origin. Lengths and angles don't change.`,
+      shx: () => `Shear in the x-direction with k = ${m(k)}: (x, y) → (x ${k < 0 ? '−' : '+'} ${Math.abs(k) === 1 ? '' : m(Math.abs(k))}y, y). Points slide sideways in proportion to their height; the x-axis stays fixed.`,
+      shy: () => `Shear in the y-direction with k = ${m(k)}: (x, y) → (x, ${k === 1 ? '' : k === -1 ? '−' : m(k)}x + y). Points slide vertically in proportion to x; the y-axis stays fixed.`,
+      cus: 'Your own matrix. The image of the unit square is the parallelogram spanned by the two columns.'
+    };
+    function draw() {
+      const A = matrix(), shape = SHAPES[$('#tf-shape').value], x = pts[0], Ax = mul(A, x);
+      let g = defs(id) + plane(S, ox, oy);
+      g += poly(P, shape, 'ghost') + poly(P, shape.map(p => mul(A, p)), 'shape');
+      g += arrow(id, P, [0, 0], [A[0][0], A[1][0]], 'b') + arrow(id, P, [0, 0], [A[0][1], A[1][1]], 'g');
+      g += seg(P, x, Ax, 'stroke:var(--coral);stroke-width:1.2;stroke-dasharray:3 3;opacity:.7');
+      g += `<circle cx="${P(Ax)[0]}" cy="${P(Ax)[1]}" r="5" style="fill:var(--coral)"/>` + label(P, Ax, 'Ax', 'c', 8, -6);
+      g += dot(P, x, 0, 'c') + label(P, x, 'x', 'c', 10, 16);
+      svg.innerHTML = g;
+      $('#tf-out').innerHTML = `<span class="mx-name">A</span><span class="op">=</span>${mxs(A)}<span style="width:.8rem"></span><span class="mx-name">A</span>${col(x)}<span class="op">=</span>${col(Ax.map(v => fmt(r6(v), 3)))}<span class="lbl2">Ae₁ = (${fmt(r6(A[0][0]), 3)}, ${fmt(r6(A[1][0]), 3)}) and Ae₂ = (${fmt(r6(A[0][1]), 3)}, ${fmt(r6(A[1][1]), 3)}) are the columns of A</span>`;
+      const w = WHY[type]; $('#tf-why').innerHTML = typeof w === 'function' ? w() : w;
+    }
+    $$('#tf-type .btn').forEach(b => b.addEventListener('click', () => { $$('#tf-type .btn').forEach(x => x.classList.toggle('on', x === b)); type = b.dataset.t; params(); draw(); }));
+    $('#tf-shape').addEventListener('change', draw);
+    draggable(svg, pts, snap(S, ox, oy, [-6, -5], [7, 5]), draw);
+    params(); draw();
+  })();
+
+  /* ---- Lab: composition order ---- */
+  (() => {
+    const svg = $('#cp-svg'), S = 22, ox = 180, oy = 150, id = 'cp';
+    const P = ([x, y]) => [ox + x * S, oy - y * S];
+    const c = Math.SQRT1_2;
+    const MOVES = [
+      ['reflect about the x-axis', [[1, 0], [0, -1]]],
+      ['reflect about the y-axis', [[-1, 0], [0, 1]]],
+      ['reflect about y = x', [[0, 1], [1, 0]]],
+      ['rotate 90°', [[0, -1], [1, 0]]],
+      ['rotate 180°', [[-1, 0], [0, -1]]],
+      ['rotate 45°', [[c, -c], [c, c]]],
+      ['dilate by 3', [[3, 0], [0, 3]]],
+      ['contract by ½', [[0.5, 0], [0, 0.5]]],
+      ['shear x, k = 1', [[1, 1], [0, 1]]],
+      ['shear y, k = 1', [[1, 0], [1, 1]]]
+    ];
+    const opts = MOVES.map((mv, i) => `<option value="${i}">${mv[0]}</option>`).join('');
+    $('#cp-1').innerHTML = opts; $('#cp-2').innerHTML = opts; $('#cp-1').value = 0; $('#cp-2').value = 3;
+    function draw() {
+      const [n1, A1] = MOVES[+$('#cp-1').value], [n2, A2] = MOVES[+$('#cp-2').value];
+      const AB = mm(A2, A1), BA = mm(A1, A2), shape = SHAPES.F;
+      const same = AB.every((rw, i) => rw.every((x, j) => Math.abs(x - BA[i][j]) < 1e-9));
+      let g = defs(id) + plane(S, ox, oy);
+      g += poly(P, shape, 'ghost') + poly(P, shape.map(p => mul(AB, p)), 'shape');
+      g += poly(P, shape.map(p => mul(BA, p)), '', 'fill:none;stroke:var(--coral);stroke-width:2.2;stroke-dasharray:6 4');
+      svg.innerHTML = g;
+      $('#cp-out').innerHTML = `<span class="mono">A₂A₁ =</span>${mxs(A2)}${mxs(A1)}<span class="op">=</span>${mxs(AB)}<span style="width:1rem"></span><span class="mono">A₁A₂ =</span>${mxs(BA)}`;
+      const msg = $('#cp-msg');
+      msg.className = 'msg ' + (same ? 'ok' : 'info');
+      msg.innerHTML = same ? `<b>Same result either way.</b> For this pair, A₂A₁ = A₁A₂, so the order doesn't matter. ${n1 === n2 ? 'Doing the same move twice is trivially order-free.' : 'Dilations by rI commute with everything, and so do two rotations about the origin; most other pairs do not.'}` : `<b>The order matters here.</b> "${n1}, then ${n2}" (blue) and "${n2}, then ${n1}" (coral) end in different places, because A₂A₁ ≠ A₁A₂.`;
+    }
+    ['#cp-1', '#cp-2'].forEach(s => $(s).addEventListener('change', draw));
+    draw();
+  })();
+
+  /* ---- Lab: translation ---- */
+  (() => {
+    const svg = $('#tr-svg'), S = 20, ox = 60, oy = 265, id = 'tr';
+    const P = ([x, y]) => [ox + x * S, oy - y * S];
+    const tri = [[1, 2], [2, 8], [3, 2]], pts = [[4, 2]];
+    function draw() {
+      const v = pts[0], img = tri.map(p => [p[0] + v[0], p[1] + v[1]]);
+      let g = defs(id) + plane(S, ox, oy);
+      g += poly(P, tri, 'ghost') + poly(P, img, 'shape');
+      tri.forEach((p, i) => { g += arrow(id, P, p, img[i], 'g', 'stroke-width:1.4;stroke-dasharray:4 3;opacity:.55'); });
+      g += arrow(id, P, [0, 0], v, 'g');
+      g += `<circle cx="${P([0, 0])[0]}" cy="${P([0, 0])[1]}" r="5" style="fill:var(--coral)"/><circle cx="${P(v)[0]}" cy="${P(v)[1]}" r="5" style="fill:var(--coral)"/>`;
+      g += dot(P, v, 0, 'g') + label(P, v, 'v = T(0)', 'g', 10, 18);
+      ['P', 'Q', 'R'].forEach((n, i) => { g += label(P, img[i], n + '′', 'b', 6, -6); });
+      svg.innerHTML = g;
+      $('#tr-out').innerHTML = `<span class="mono">P′(${m(img[0][0])}, ${m(img[0][1])})  Q′(${m(img[1][0])}, ${m(img[1][1])})  R′(${m(img[2][0])}, ${m(img[2][1])})</span><span class="lbl2">${v[0] || v[1] ? `T(0) = (${m(v[0])}, ${m(v[1])}) ≠ 0, so no matrix A can do this: A0 is always 0` : 'v = 0: this translation is the identity, which is a matrix transformation (A = I)'}</span>`;
+    }
+    draggable(svg, pts, snap(S, ox, oy, [-2, -3], [8, 3]), draw);
+    draw();
+  })();
+});
+</script>
+</body>
+</html>

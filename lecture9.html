@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch 9 · Eigenvalues, eigenvectors &amp; PCA — Linear Algebra for Data Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=4">
+<script src="assets/site.js?v=4"></script>
+<script src="assets/la.js?v=4"></script>
+<script src="assets/plot.js?v=4"></script>
+<style>
+.drill-in{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-family:var(--f-mono)}
+.drill-in input{width:4.6rem;text-align:center}
+.drill-in input.ok{border-color:var(--green);background:var(--green-soft)}
+.drill-in input.no{border-color:var(--coral);background:var(--coral-soft)}
+.varbar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:.3rem 0 .1rem}
+.varbar i{display:block;height:100%;background:var(--py-blue);border-radius:7px;transition:width .15s}
+</style>
+</head>
+<body data-page="l9">
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">chapter 9 <b>·</b> eigenvalues, eigenvectors &amp; PCA</div>
+      <h1>The directions a matrix <span class="u">doesn't turn</span>.</h1>
+      <p class="lead">Most vectors change direction when you multiply them by a matrix. A few special ones, the eigenvectors, only get stretched, shrunk or flipped, by a factor called the eigenvalue. This chapter finds them with the characteristic equation, and then puts them to work: the eigenvectors of a covariance matrix are the principal components, the directions PCA uses to shrink a dataset to fewer dimensions while keeping most of its information.</p>
+      <div class="tags"><span>Ax = λx</span><span>det(λI − A) = 0</span><span>eigenspace</span><span>multiplicity</span><span>dimensionality reduction</span><span>variance</span><span>covariance matrix</span><span>PCA</span></div>
+      <div class="meta"><span><b>Builds on:</b> chapters 3, 4, 6 and 8 (systems, determinants, transformations, span)</span><span><b>Hands-on:</b> live NumPy &amp; SymPy cells · 3 labs · quiz</span></div>
+    </div>
+    <div class="repl" aria-hidden="true"><span class="p">&gt;&gt;&gt;</span> A = np.array([[3, 0], [8, -1]])<br><span class="p">&gt;&gt;&gt;</span> x = np.array([1, 2])<br><span class="p">&gt;&gt;&gt;</span> A @ x       <span class="c"># = 3x</span><br><span class="o">array([3, 6])</span><br><span class="p">&gt;&gt;&gt;</span> <span class="cursor"></span></div>
+  </div>
+</header>
+
+<div class="page">
+<main class="content">
+
+<section class="section" id="s-def">
+  <div class="sec-head"><span class="sec-num">9.1</span><h2>Eigenvalues and eigenvectors</h2></div>
+  <p>Chapter 6 showed that a matrix transforms vectors: <span class="mono">x ↦ Ax</span>. In general <span class="mono">Ax</span> points in a different direction from <b>x</b>. But for some special vectors, <span class="mono">Ax</span> lies on the <strong>same line</strong> as <b>x</b>: it is just a scalar multiple of it.</p>
+  <div class="note plain"><div class="lbl">Definition</div><p>If <i class="v">A</i> is an <i class="v">n</i> × <i class="v">n</i> matrix, a <strong>nonzero</strong> vector <b>x</b> in ℝⁿ is an <strong>eigenvector</strong> of <i class="v">A</i> if</p>
+  <span class="formula">Ax = λx</span>
+  <p>for some scalar λ. The scalar λ is an <strong>eigenvalue</strong> of <i class="v">A</i>, and <b>x</b> is an eigenvector <strong>corresponding to</strong> λ. (The zero vector is excluded: <span class="mono">A0 = λ0</span> for every λ, which says nothing.)</p></div>
+  <p>Geometrically, multiplying by <i class="v">A</i> stretches or shrinks an eigenvector by the factor λ, without turning it off its line:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>eigenvalue</th><th>what A does to the eigenvector x</th></tr>
+    <tr><td class="mono">λ &gt; 1</td><td>same direction, stretched</td></tr>
+    <tr><td class="mono">0 &lt; λ &lt; 1</td><td>same direction, shrunk</td></tr>
+    <tr><td class="mono">λ &lt; 0</td><td>direction reversed (and scaled by |λ|)</td></tr>
+    <tr><td class="mono">λ = 0</td><td>sent to 0 (then Ax = 0 has a nonzero solution)</td></tr>
+  </table></div>
+  <h3>Example</h3>
+  <p>The vector <span class="mono">x = (1, 2)</span> is an eigenvector of <span class="mx" data-m="3 0; 8 −1"></span> corresponding to the eigenvalue <span class="mono">λ = 3</span>:</p>
+  <div class="math"><span class="mx-name">Ax</span><span class="op">=</span><span class="mx" data-m="3 0; 8 −1"></span><span class="mx" data-m="1; 2"></span><span class="op">=</span><span class="mx" data-m="3; 6"></span><span class="op">=</span><span class="mono">3</span><span class="mx" data-m="1; 2"></span><span class="op">=</span><span class="mono">3x</span></div>
+  <div class="lab" id="lab-hunt">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Eigenvector hunt</span></div>
+    <div class="lab-body">
+      <p class="hint">Drag <span style="color:var(--py-blue);font-weight:700">x</span> around. The <span style="color:var(--coral);font-weight:700">coral</span> arrow is <span class="mono">Ax</span>. When the two lie on one line, you've found an eigenvector, and the plot lights up. Then reveal the eigen-directions to check.</p>
+      <div class="row" id="ev-m"><button class="btn on" data-k="0" type="button">[3 0; 8 −1]</button><button class="btn" data-k="1" type="button">[−4 −6; 3 5]</button><button class="btn" data-k="2" type="button">[2 1; 1 2]</button><button class="btn" data-k="3" type="button">shear</button><button class="btn" data-k="4" type="button">rotation 90°</button></div>
+      <div class="row"><label class="small"><input type="checkbox" id="ev-show"> show the eigen-directions</label></div>
+      <svg class="plot" id="ev-svg" viewBox="0 0 360 300" role="img" aria-label="a vector x and its image Ax"></svg>
+      <div class="math" id="ev-out"></div>
+      <div class="msg" id="ev-msg"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-find">
+  <div class="sec-head"><span class="sec-num">9.2</span><h2>Finding eigenvalues: the characteristic equation</h2></div>
+  <p>Rewrite <span class="mono">Ax = λx</span> as <span class="mono">λIx − Ax = 0</span>, that is</p>
+  <span class="formula">(λI − A)x = 0</span>
+  <p>This is a homogeneous linear system, and we need a <strong>nonzero</strong> solution <b>x</b>. By chapter 4 and the equivalent statements of chapter 8, that happens exactly when the coefficient matrix is singular:</p>
+  <span class="formula">det(λI − A) = 0          the characteristic equation of A</span>
+  <p>Expanding <span class="mono">det(λI − A)</span> gives a polynomial in λ of degree <i class="v">n</i>, the <strong>characteristic polynomial</strong>. Its roots are the eigenvalues, so an <i class="v">n</i> × <i class="v">n</i> matrix has at most <i class="v">n</i> distinct eigenvalues.</p>
+  <div class="note key"><div class="lbl">The procedure</div><p><strong>1.</strong> Solve the characteristic equation <span class="mono">det(λI − A) = 0</span> for λ.<br><strong>2.</strong> For each eigenvalue λ, solve <span class="mono">(λI − A)x = 0</span>. Its nonzero solutions are the eigenvectors for λ. Together with 0 they form a subspace, the <strong>eigenspace</strong> of λ.</p></div>
+  <h3>Example</h3>
+  <p>Find the eigenvalues and eigenvectors of <span class="mx" data-m="−4 −6; 3 5"></span>.</p>
+  <div class="math"><span class="mono">det(λI − A) = det</span><span class="mx" data-m="λ+4 6; −3 λ−5"></span><span class="op">=</span><span class="mono">(λ + 4)(λ − 5) + 18 = λ² − λ − 2 = (λ − 2)(λ + 1)</span></div>
+  <p>So the eigenvalues are <span class="mono">λ = 2</span> and <span class="mono">λ = −1</span>.</p>
+  <ul>
+    <li><span class="mono">λ = 2</span>: <span class="mono">(2I − A)x = 0</span> is <span class="mx" data-m="6 6; −3 −3"></span><b>x</b> = 0, so <span class="mono">x₁ + x₂ = 0</span> and <span class="mono">x = t(−1, 1)</span>. Check: <span class="mono">A(−1, 1) = (4 − 6, −3 + 5) = (−2, 2) = 2(−1, 1)</span> ✓</li>
+    <li><span class="mono">λ = −1</span>: <span class="mono">(−I − A)x = 0</span> is <span class="mx" data-m="3 6; −3 −6"></span><b>x</b> = 0, so <span class="mono">x₁ + 2x₂ = 0</span> and <span class="mono">x = t(−2, 1)</span>. Check: <span class="mono">A(−2, 1) = (8 − 6, −6 + 5) = (2, −1) = −1(−2, 1)</span> ✓</li>
+  </ul>
+  <div class="cell" data-label="the characteristic polynomial and eigenvectors in SymPy"><pre class="py">import sympy as sp
+
+lam = sp.symbols('lambda')
+A = sp.Matrix([[-4, -6],
+               [ 3,  5]])
+p = (lam * sp.eye(2) - A).det()
+print(sp.expand(p), "=", sp.factor(p))
+print(sp.solve(p, lam))
+for value, mult, vecs in A.eigenvects():      # (eigenvalue, multiplicity, basis of eigenspace)
+    print(value, mult, [list(v) for v in vecs])</pre>
+  <pre class="o">lambda**2 - lambda - 2 = (lambda - 2)*(lambda + 1)
+[-1, 2]
+-1 1 [[-2, 1]]
+2 1 [[-1, 1]]</pre></div>
+  <div class="cell" data-label="np.linalg.eig"><pre class="py">import numpy as np
+
+A = np.array([[-4, -6],
+              [ 3,  5]])
+vals, vecs = np.linalg.eig(A)       # eigenvectors are the COLUMNS of vecs
+print(vals)
+print(vecs.round(4) + 0.0)
+x = vecs[:, 0]
+print(np.allclose(A @ x, vals[0] * x))</pre>
+  <pre class="o">[-1.  2.]
+[[-0.8944  0.7071]
+ [ 0.4472 -0.7071]]
+True</pre></div>
+  <div class="note trap"><div class="lbl">NumPy's eigenvectors look different</div><p><code>np.linalg.eig</code> returns eigenvectors scaled to <strong>length 1</strong>, as the <strong>columns</strong> of the second result, and possibly with the opposite sign. <span class="mono">(−0.7071, 0.7071)</span> is <span class="mono">(−1, 1)/√2</span>, the same direction as the hand answer. Any nonzero multiple of an eigenvector is an eigenvector for the same λ.</p></div>
+  <div class="lab" id="lab-drill">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Eigenvalue practice</span></div>
+    <div class="lab-body">
+      <p class="hint">Find both eigenvalues (any order). For a 2 × 2 matrix, <span class="mono">det(λI − A) = λ² − (a + d)λ + (ad − bc)</span>.</p>
+      <div class="math" id="ed-q"></div>
+      <div class="drill-in">λ₁ = <input class="txt" id="ed-1" type="text" inputmode="decimal" aria-label="first eigenvalue"> λ₂ = <input class="txt" id="ed-2" type="text" inputmode="decimal" aria-label="second eigenvalue"></div>
+      <div class="row"><button class="btn primary" id="ed-check" type="button">check</button><button class="btn" id="ed-next" type="button">next ▸</button><span class="stat"><span class="k2">score</span><span class="v" id="ed-score">0 / 0</span></span></div>
+      <div class="msg" id="ed-fb">Type both eigenvalues, then check.</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-3x3">
+  <div class="sec-head"><span class="sec-num">9.3</span><h2>3 × 3 examples and multiplicity</h2></div>
+  <h3>A repeated eigenvalue with a two-dimensional eigenspace</h3>
+  <p>For <span class="mx" data-m="2 1 0; 0 2 0; 0 0 2"></span> the characteristic polynomial is <span class="mono">det(λI − A) = (λ − 2)³</span>, so the only eigenvalue is <span class="mono">λ = 2</span>, repeated three times. Then <span class="mono">(2I − A)x = 0</span> reads</p>
+  <div class="math"><span class="mx" data-m="0 −1 0; 0 0 0; 0 0 0"></span><span class="mx" data-m="x₁; x₂; x₃"></span><span class="op">=</span><span class="mx" data-m="0; 0; 0"></span><span class="op">⇒</span><span class="mono">x₂ = 0, x₁ = s, x₃ = t</span><span class="op">⇒</span><span class="mono">x = s(1, 0, 0) + t(0, 0, 1)</span></div>
+  <p>The eigenspace is the plane spanned by <span class="mono">(1, 0, 0)</span> and <span class="mono">(0, 0, 1)</span>: it has dimension 2.</p>
+  <h3>A symmetric example</h3>
+  <p>For <span class="mx" data-m="5 4 2; 4 5 2; 2 2 2"></span>, <span class="mono">det(λI − A) = (λ − 10)(λ − 1)²</span>.</p>
+  <ul>
+    <li><span class="mono">λ = 10</span>: the eigenvectors are the multiples of <span class="mono">(2, 2, 1)</span>.</li>
+    <li><span class="mono">λ = 1</span> (a double root): the eigenspace is spanned by <span class="mono">(−1, 1, 0)</span> and <span class="mono">(−1, 0, 2)</span>, a plane.</li>
+  </ul>
+  <div class="note plain"><div class="lbl">Multiplicity</div><p>The number of times <span class="mono">(λ − λ₀)</span> divides the characteristic polynomial is the <strong>algebraic multiplicity</strong> of λ₀. The dimension of its eigenspace (the number of independent eigenvectors for it) is the <strong>geometric multiplicity</strong>. It is at least 1 and at most the algebraic multiplicity: in the first example λ = 2 has algebraic multiplicity 3 but only a 2-dimensional eigenspace; in the second, λ = 1 has multiplicity 2 and a 2-dimensional eigenspace.</p></div>
+  <div class="cell" data-label="both 3×3 examples"><pre class="py">import sympy as sp
+
+lam = sp.symbols('lambda')
+for A in (sp.Matrix([[2, 1, 0], [0, 2, 0], [0, 0, 2]]),
+          sp.Matrix([[5, 4, 2], [4, 5, 2], [2, 2, 2]])):
+    print(sp.factor((lam * sp.eye(3) - A).det()))
+    for value, mult, vecs in A.eigenvects():
+        print("  lambda =", value, " algebraic mult.", mult, " eigenspace basis", [list(v) for v in vecs])</pre>
+  <pre class="o">(lambda - 2)**3
+  lambda = 2  algebraic mult. 3  eigenspace basis [[1, 0, 0], [0, 0, 1]]
+(lambda - 10)*(lambda - 1)**2
+  lambda = 1  algebraic mult. 2  eigenspace basis [[-1, 1, 0], [-1/2, 0, 1]]
+  lambda = 10  algebraic mult. 1  eigenspace basis [[2, 2, 1]]</pre></div>
+</section>
+
+<section class="section" id="s-tri">
+  <div class="sec-head"><span class="sec-num">9.4</span><h2>Triangular matrices and invertibility</h2></div>
+  <p>If <i class="v">A</i> is triangular (upper, lower or diagonal), so is <span class="mono">λI − A</span>, and its determinant is the product of its diagonal entries (chapter 4): <span class="mono">det(λI − A) = (λ − a₁₁)(λ − a₂₂)⋯(λ − aₙₙ)</span>. So:</p>
+  <div class="note key"><div class="lbl">Theorem</div><p>The eigenvalues of a triangular matrix are the entries on its main diagonal.</p></div>
+  <div class="math"><span class="mx" data-m="1/2 0 0; −1 2/3 0; 5 −8 −1/4"></span><span class="op">⇒</span><span class="mono">λ = 1/2, 2/3, −1/4</span></div>
+  <h3>Eigenvalues and invertibility</h3>
+  <p>Setting <span class="mono">λ = 0</span> in the characteristic polynomial gives <span class="mono">det(−A) = (−1)ⁿ det(A)</span>. So 0 is a root exactly when <span class="mono">det(A) = 0</span>:</p>
+  <div class="note key"><div class="lbl">Theorem</div><p>A square matrix <i class="v">A</i> is invertible if and only if <span class="mono">λ = 0</span> is <strong>not</strong> an eigenvalue of <i class="v">A</i>. (This joins the list of equivalent statements from chapter 8.)</p></div>
+  <p>None of the matrices in 9.2 and 9.3 has 0 as an eigenvalue, so all of them are invertible; you can confirm that each has <span class="mono">det(A) ≠ 0</span>.</p>
+  <div class="cell" data-label="triangular, and the link to the determinant"><pre class="py">import numpy as np
+
+T = np.array([[0.5, 0, 0], [-1, 2/3, 0], [5, -8, -0.25]])
+print(np.linalg.eigvals(T))                     # the diagonal entries
+A = np.array([[5, 4, 2], [4, 5, 2], [2, 2, 2]])
+vals = np.linalg.eigvals(A)
+print(vals.round(6))
+print(round(np.prod(vals), 6), round(np.linalg.det(A), 6))   # product of eigenvalues = det
+print(round(np.sum(vals), 6), np.trace(A))                    # sum of eigenvalues = trace
+S = np.array([[1, 2], [2, 4]])                  # singular
+print(np.linalg.eigvals(S), np.linalg.det(S))   # 0 is an eigenvalue</pre>
+  <pre class="o">[-0.25        0.66666667  0.5       ]
+[ 1. 10.  1.]
+10.0 10.0
+12.0 12
+[0. 5.] 0.0</pre></div>
+  <div class="note ok"><div class="lbl">Worth knowing</div><p>As the cell shows, the <strong>product</strong> of the eigenvalues (counted with multiplicity) equals <span class="mono">det(A)</span>, and their <strong>sum</strong> equals the trace. That's another way to see the theorem: a zero eigenvalue makes the product, the determinant, zero.</p></div>
+</section>
+
+<section class="section" id="s-dr">
+  <div class="sec-head"><span class="sec-num">9.5</span><h2>Dimensionality reduction</h2></div>
+  <p><strong>Dimensionality reduction</strong> is a process in machine learning and statistics for reducing the number of input variables (features, columns) of a dataset while keeping as much of the relevant information as possible. The data are transformed into a lower-dimensional space.</p>
+  <h3>Why it matters</h3>
+  <ol>
+    <li><strong>The curse of dimensionality.</strong> High-dimensional data needs exponentially more data points for reliable analysis; learning algorithms become slow or overfit.</li>
+    <li><strong>Better models.</strong> Removing redundant or irrelevant features can improve generalization and speed up computation.</li>
+    <li><strong>Visualization.</strong> Data with many features can be shown in 2-D or 3-D, where patterns are visible.</li>
+    <li><strong>Less noise.</strong> Keeping the most informative aspects of the data can filter out noise and irrelevant detail.</li>
+  </ol>
+  <h3>Two families of methods</h3>
+  <div class="grid">
+    <div class="obj"><div class="ty"><b>feature selection</b></div><div class="bd"><p>Keep a <strong>subset of the original features</strong>, chosen by relevance.</p><p><strong>Filter</strong> methods use statistics (correlation, mutual information). <strong>Wrapper</strong> methods train models on subsets (recursive feature elimination). <strong>Embedded</strong> methods select while training (feature importance in tree models).</p></div></div>
+    <div class="obj"><div class="ty"><b>feature extraction</b></div><div class="bd"><p>Create <strong>new features</strong> by transforming the originals into a lower-dimensional space.</p><p><strong>PCA</strong>: linear, unsupervised; projects onto orthogonal axes of maximum variance. <strong>t-SNE</strong>: for visualization, preserves local neighbourhoods. <strong>LDA</strong>: linear, supervised; finds the directions that best separate known classes.</p></div></div>
+  </div>
+  <h3>An example: which scores tell students apart?</h3>
+  <p>Ten students have four test scores each, plus their gender:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>student</th><th>Math</th><th>English</th><th>Biology</th><th>History</th><th>gender</th></tr>
+    <tr><td>S1</td><td>90</td><td>92</td><td>70</td><td>83</td><td>F</td></tr>
+    <tr><td>S2</td><td>89</td><td>78</td><td>70</td><td>82</td><td>M</td></tr>
+    <tr><td>S3</td><td>58</td><td>68</td><td>70</td><td>82</td><td>F</td></tr>
+    <tr><td>S4</td><td>49</td><td>78</td><td>70</td><td>80</td><td>F</td></tr>
+    <tr><td>S5</td><td>77</td><td>87</td><td>70</td><td>81</td><td>M</td></tr>
+    <tr><td>S6</td><td>71</td><td>95</td><td>70</td><td>83</td><td>M</td></tr>
+    <tr><td>S7</td><td>35</td><td>55</td><td>70</td><td>82</td><td>M</td></tr>
+    <tr><td>S8</td><td>45</td><td>46</td><td>70</td><td>83</td><td>F</td></tr>
+    <tr><td>S9</td><td>82</td><td>90</td><td>70</td><td>83</td><td>M</td></tr>
+    <tr><td>S10</td><td>80</td><td>85</td><td>70</td><td>80</td><td>F</td></tr>
+  </table></div>
+  <p>What does the Biology score say about the differences between students? Nothing: everyone scored 70. History is almost as uninformative: every score is between 80 and 83. Both have (nearly) <strong>zero variance</strong>, so they can be dropped without losing any ability to tell students apart. That already reduces the data from four score columns to two, Math and English. The variance is the measure of information here.</p>
+  <div class="cell" data-label="variance of each column"><pre class="py">import numpy as np
+
+scores = np.array([[90, 92, 70, 83], [89, 78, 70, 82], [58, 68, 70, 82], [49, 78, 70, 80],
+                   [77, 87, 70, 81], [71, 95, 70, 83], [35, 55, 70, 82], [45, 46, 70, 83],
+                   [82, 90, 70, 83], [80, 85, 70, 80]])
+names = ["Math", "English", "Biology", "History"]
+for name, var in zip(names, scores.var(axis=0, ddof=1)):     # ddof=1: divide by n - 1
+    print(f"{name:8} variance {var:7.2f}")</pre>
+  <pre class="o">Math     variance  381.38
+English  variance  267.60
+Biology  variance    0.00
+History  variance    1.43</pre></div>
+  <p>Now suppose we must go further and place the ten students on <strong>one single line</strong>. Keeping only Math, or only English, throws information away. A better line is a <em>mixture</em> of the two, pointing in the direction along which the students are most spread out. Finding that direction is exactly what PCA does.</p>
+</section>
+
+<section class="section" id="s-pca">
+  <div class="sec-head"><span class="sec-num">9.6</span><h2>Principal component analysis (PCA)</h2></div>
+  <p>PCA finds new axes (directions) in the data such that:</p>
+  <ul>
+    <li>the <strong>1st principal component</strong> (PC1) is the direction of <strong>maximum variance</strong>, the most information;</li>
+    <li>the <strong>2nd principal component</strong> is orthogonal to the first, with the next highest variance;</li>
+    <li>and so on. Being orthogonal makes the components uncorrelated, so they don't repeat each other's information.</li>
+  </ul>
+  <p>The principal components are new variables built as <strong>linear combinations</strong> of the original ones. Data with 10 features has 10 principal components, but PCA packs as much information as possible into the first, then as much of the rest as possible into the second, and so on. A <strong>scree plot</strong> of the variance per component shows the drop-off, and you keep only the first few.</p>
+  <h3>The covariance matrix</h3>
+  <p>The <strong>covariance</strong> of two features measures how they vary together. For features <i class="v">i</i> and <i class="v">j</i> over <i class="v">n</i> data points,</p>
+  <span class="formula">cov(xᵢ, xⱼ) = Σₖ (xₖᵢ − x̄ᵢ)(xₖⱼ − x̄ⱼ) / (n − 1)</span>
+  <p>The <strong>covariance matrix</strong> <i class="v">C</i> collects all of them: entry (<i class="v">i</i>, <i class="v">j</i>) is <span class="mono">cov(xᵢ, xⱼ)</span>. Its diagonal holds the variances, and it is symmetric. Positive covariance means two features tend to rise together; negative means one rises as the other falls.</p>
+  <div class="note key"><div class="lbl">Where the eigenvectors come in</div><p>The variance of the data along a unit direction <b>u</b> is <span class="mono">uᵀCu</span>. The direction that makes this largest is the eigenvector of <i class="v">C</i> with the largest eigenvalue, and that eigenvalue <em>is</em> the variance along it. So: <strong>the principal components are the eigenvectors of the covariance matrix</strong>, ordered by their eigenvalues, and <span class="mono">λᵢ / (λ₁ + ⋯ + λₙ)</span> is the share of the total variance that component <i class="v">i</i> explains.</p></div>
+  <div class="lab" id="lab-pca">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Find the first principal component</span></div>
+    <div class="lab-body">
+      <p class="hint">The ten students' Math and English scores, centred (each mean subtracted). Turn the line with the slider. Each <span style="color:var(--coral);font-weight:700">coral</span> dot is a student projected onto the line; the bar shows how much of the total variance the projections keep. Find the angle that keeps the most.</p>
+      <div class="sliders"><label class="sl">angle <input type="range" id="pc-a" min="0" max="179" step="1" value="0"><b id="pc-av">0°</b></label></div>
+      <div class="row"><button class="btn" id="pc-1" type="button">jump to PC1</button><button class="btn" id="pc-2" type="button">jump to PC2</button></div>
+      <svg class="plot" id="pc-svg" viewBox="0 0 360 300" role="img" aria-label="centred student scores and their projections onto a line"></svg>
+      <div class="varbar"><i id="pc-bar"></i></div>
+      <div class="math" id="pc-out"></div>
+      <div class="msg" id="pc-msg"></div>
+    </div>
+  </div>
+  <h3>The steps of PCA</h3>
+  <ol>
+    <li><strong>Center the data</strong>: subtract each feature's mean, so every feature has mean 0.</li>
+    <li><strong>Compute the covariance matrix</strong> <i class="v">C</i> of the features.</li>
+    <li><strong>Compute the eigenvalues</strong> of <i class="v">C</i> from <span class="mono">det(C − λI) = 0</span>. Each is the variance along one principal component.</li>
+    <li><strong>Compute the eigenvectors</strong>: for each λ, solve <span class="mono">(C − λI)v = 0</span>. They are the directions of the principal components.</li>
+    <li><strong>Normalize</strong> the eigenvectors to length 1, so they describe only a direction.</li>
+    <li><strong>Sort</strong> them by eigenvalue, largest first.</li>
+    <li><strong>Form the projection matrix</strong> <i class="v">V</i> from the top <i class="v">k</i> eigenvectors (just PC1 to reduce to 1-D).</li>
+    <li><strong>Project</strong> the centred data: <span class="mono">Z = X<sub>centred</sub> · V</span>. Use <i class="v">Z</i> to visualize, as input features for a model, to reduce noise, or to compress the data while keeping most of the variance.</li>
+  </ol>
+  <p>(<span class="mono">det(C − λI)</span> and <span class="mono">det(λI − C)</span> differ at most in sign, so they have the same roots.)</p>
+</section>
+
+<section class="section" id="s-ex">
+  <div class="sec-head"><span class="sec-num">9.7</span><h2>A worked example: from 3-D to 1-D</h2></div>
+  <p>Reduce these six points with three features each to a single number per point.</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>point</th><th>x₁</th><th>x₂</th><th>x₃</th></tr>
+    <tr><td>1</td><td>2</td><td>0</td><td>1</td></tr>
+    <tr><td>2</td><td>3</td><td>1</td><td>2</td></tr>
+    <tr><td>3</td><td>4</td><td>0</td><td>3</td></tr>
+    <tr><td>4</td><td>5</td><td>2</td><td>4</td></tr>
+    <tr><td>5</td><td>6</td><td>1</td><td>5</td></tr>
+    <tr><td>6</td><td>7</td><td>3</td><td>6</td></tr>
+  </table></div>
+  <h3>Step 1: center the data</h3>
+  <p>The means are <span class="mono">x̄₁ = 27/6 = 4.5</span>, <span class="mono">x̄₂ = 7/6 ≈ 1.167</span>, <span class="mono">x̄₃ = 21/6 = 3.5</span>. Subtracting them:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>point</th><th>x₁ − x̄₁</th><th>x₂ − x̄₂</th><th>x₃ − x̄₃</th></tr>
+    <tr><td>1</td><td>−2.5</td><td>−1.167</td><td>−2.5</td></tr>
+    <tr><td>2</td><td>−1.5</td><td>−0.167</td><td>−1.5</td></tr>
+    <tr><td>3</td><td>−0.5</td><td>−1.167</td><td>−0.5</td></tr>
+    <tr><td>4</td><td>0.5</td><td>0.833</td><td>0.5</td></tr>
+    <tr><td>5</td><td>1.5</td><td>−0.167</td><td>1.5</td></tr>
+    <tr><td>6</td><td>2.5</td><td>1.833</td><td>2.5</td></tr>
+  </table></div>
+  <h3>Step 2: the covariance matrix</h3>
+  <p>With <span class="mono">n − 1 = 5</span>: <span class="mono">cov(x₁, x₁) = ((−2.5)² + (−1.5)² + ⋯ + 2.5²)/5 = 17.5/5 = 3.5</span>, <span class="mono">cov(x₁, x₂) = ((−2.5)(−1.167) + (−1.5)(−0.167) + ⋯ + (2.5)(1.833))/5 = 8.5/5 = 1.7</span>, <span class="mono">cov(x₂, x₂) = 6.833/5 ≈ 1.367</span>, and so on:</p>
+  <div class="math"><span class="mx-name">C</span><span class="op">=</span><span class="mx" data-m="3.5 1.7 3.5; 1.7 1.367 1.7; 3.5 1.7 3.5"></span><span class="lbl2">exactly: 1.7 = 17/10 and 1.367 ≈ 41/30</span></div>
+  <h3>Step 3: eigenvalues</h3>
+  <p>The characteristic equation <span class="mono">det(C − λI) = 0</span> is the cubic <span class="mono">−λ³ + 8.367λ² − 3.787λ = 0</span>, that is <span class="mono">−λ(λ² − 8.367λ + 3.787) = 0</span>. Its roots:</p>
+  <div class="math"><span class="mono">λ₁ ≈ 7.887</span><span style="width:1rem"></span><span class="mono">λ₂ ≈ 0.480</span><span style="width:1rem"></span><span class="mono">λ₃ = 0</span></div>
+  <p>Each λ is the variance along one principal component. <span class="mono">λ₁ = 7.887</span> is by far the largest: PC1 captures most of the variance. <span class="mono">λ₃</span> is exactly 0, and there's a reason: in this data <span class="mono">x₃ = x₁ − 1</span> for every point, so the centred <span class="mono">x₃</span> column equals the centred <span class="mono">x₁</span> column. The points lie in a plane, and there's no variance at all in the third direction (the columns of <i class="v">C</i> are dependent, so <span class="mono">det(C) = 0</span>).</p>
+  <h3>Steps 4–6: eigenvectors, normalized and sorted</h3>
+  <p>Solving <span class="mono">(C − λᵢI)v = 0</span> and scaling each solution to length 1:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th></th><th>eigenvalue</th><th>unit eigenvector</th><th>share of variance</th></tr>
+    <tr><td>PC1</td><td class="mono">7.887</td><td class="mono">(0.663, 0.346, 0.663)</td><td class="mono">94.3%</td></tr>
+    <tr><td>PC2</td><td class="mono">0.480</td><td class="mono">(0.245, −0.938, 0.245)</td><td class="mono">5.7%</td></tr>
+    <tr><td>PC3</td><td class="mono">0</td><td class="mono">(0.707, 0, −0.707)</td><td class="mono">0%</td></tr>
+  </table></div>
+  <div class="note plain"><div class="lbl">Scree plot for this example</div><svg class="plot" id="scree" viewBox="0 0 360 170" role="img" aria-label="scree plot: 94.3 percent, 5.7 percent, 0 percent" style="max-width:420px"></svg></div>
+  <h3>Step 7: project onto PC1</h3>
+  <p>With <span class="mono">V = PC1</span> (a 3 × 1 matrix), <span class="mono">Z = X<sub>centred</sub> · V</span> gives one number per point. For point 1: <span class="mono">(−2.5)(0.663) + (−1.167)(0.346) + (−2.5)(0.663) ≈ −3.721</span>. All six:</p>
+  <div class="math"><span class="mono">Z ≈ (−3.721, −2.048, −1.067, 0.952, 1.933, 3.952)</span><span class="lbl2">each point is now one number, and 94.3% of the variance is kept</span></div>
+  <div class="cell" data-label="PCA step by step"><pre class="py">import numpy as np
+
+X = np.array([[2, 0, 1], [3, 1, 2], [4, 0, 3],
+              [5, 2, 4], [6, 1, 5], [7, 3, 6]], dtype=float)
+Xc = X - X.mean(axis=0)                       # step 1: center
+C = Xc.T @ Xc / (len(X) - 1)                  # step 2: covariance (same as np.cov(X.T))
+print(C.round(4))
+vals, vecs = np.linalg.eigh(C)                # steps 3-5: eigh is for symmetric matrices
+order = np.argsort(vals)[::-1]                # step 6: largest eigenvalue first
+vals, vecs = vals[order], vecs[:, order]
+vecs = vecs * np.sign(vecs[0])                # make the first entries positive (a sign is a free choice)
+print(vals.round(4) + 0.0)
+print(vecs.round(4) + 0.0)
+print((vals / vals.sum()).round(4) + 0.0)     # explained variance ratio</pre>
+  <pre class="o">[[3.5    1.7    3.5   ]
+ [1.7    1.3667 1.7   ]
+ [3.5    1.7    3.5   ]]
+[7.8865 0.4801 0.    ]
+[[ 0.6634  0.2446  0.7071]
+ [ 0.346  -0.9382  0.    ]
+ [ 0.6634  0.2446 -0.7071]]
+[0.9426 0.0574 0.    ]</pre></div>
+  <div class="cell" data-label="project onto PC1"><pre class="py">V = vecs[:, :1]                               # step 7: projection matrix (PC1 only)
+Z = Xc @ V                                    # step 8: one number per point
+print(Z.ravel().round(4))
+print(round(Z.var(ddof=1), 4))                # the variance kept = lambda_1</pre>
+  <pre class="o">[-3.7208 -2.048  -1.0671  0.9517  1.9327  3.9515]
+7.8865</pre></div>
+  <div class="note trap"><div class="lbl">Keep full precision until the end</div><p>Rounding the covariances early (say to 1 or 2 significant figures) noticeably changes the eigenvalues and eigenvectors, and a tiny eigenvalue may even come out positive when it should be exactly 0. Let the computer carry the digits and round only what you report.</p></div>
+  <div class="cell" data-label="the same answer from the SVD"><pre class="py">U, s, Vt = np.linalg.svd(Xc, full_matrices=False)
+print((s**2 / (len(X) - 1)).round(4))         # squared singular values / (n-1) = eigenvalues of C
+print(np.abs(Vt[0]).round(4))                 # first right singular vector = PC1 (up to sign)</pre>
+  <pre class="o">[7.8865 0.4801 0.    ]
+[0.6634 0.346  0.6634]</pre></div>
+  <div class="note ok"><div class="lbl">In practice</div><p>Libraries like scikit-learn compute PCA with the singular value decomposition (SVD) of the centred data, as in the last cell, which is more accurate than forming <i class="v">C</i>. The result is the same: <code>PCA(n_components=1).fit_transform(X)</code> returns <i class="v">Z</i> (possibly with the opposite sign).</p></div>
+</section>
+
+<section class="section" id="s-quiz">
+  <div class="sec-head"><span class="sec-num">9.8</span><h2>Check yourself</h2></div>
+  <div class="quiz" data-id="l9">
+    <div class="quiz-top"><h3>Chapter 9 quiz</h3><span class="quiz-score"></span></div>
+    <div class="q" data-a="2"><div class="q-text">If <span class="mono">Ax = λx</span> with <span class="mono">x ≠ 0</span>, then …</div>
+      <div class="q-opts"><button class="q-opt">λ is an eigenvector and x an eigenvalue</button><button class="q-opt">A must be diagonal</button><button class="q-opt">x is an eigenvector of A and λ its eigenvalue</button><button class="q-opt">λ must be positive</button></div>
+      <div class="q-fb">The eigenvalue is the scalar, the eigenvector is the (nonzero) vector. λ can be negative or zero.</div></div>
+    <div class="q" data-a="1"><div class="q-text">For <span class="mx" data-m="2 0; 1 3"></span>, is <span class="mono">(0, 1)</span> an eigenvector?</div>
+      <div class="q-opts"><button class="q-opt">no</button><button class="q-opt">yes, with λ = 3</button><button class="q-opt">yes, with λ = 2</button><button class="q-opt">yes, with λ = 1</button></div>
+      <div class="q-fb"><span class="mono">A(0, 1) = (0, 3) = 3(0, 1)</span>.</div></div>
+    <div class="q" data-a="0"><div class="q-text">The eigenvalues are the solutions of …</div>
+      <div class="q-opts"><button class="q-opt">det(λI − A) = 0</button><button class="q-opt">Ax = 0</button><button class="q-opt">det(A) = λ</button><button class="q-opt">A − λ = 0</button></div>
+      <div class="q-fb">(λI − A)x = 0 needs a nonzero solution, which happens exactly when the matrix is singular.</div></div>
+    <div class="q" data-a="3"><div class="q-text">What are the eigenvalues of <span class="mx" data-m="4 1; 2 3"></span>?</div>
+      <div class="q-opts"><button class="q-opt">4 and 3</button><button class="q-opt">1 and 2</button><button class="q-opt">7 and 10</button><button class="q-opt">5 and 2</button></div>
+      <div class="q-fb"><span class="mono">λ² − 7λ + (12 − 2) = λ² − 7λ + 10 = (λ − 5)(λ − 2)</span>. (4 and 3 would be right only if the matrix were triangular.)</div></div>
+    <div class="q" data-a="1"><div class="q-text">What are the eigenvalues of <span class="mx" data-m="−1 7 0; 0 4 2; 0 0 9"></span>?</div>
+      <div class="q-opts"><button class="q-opt">7, 2, 0</button><button class="q-opt">−1, 4, 9</button><button class="q-opt">all equal to 12</button><button class="q-opt">you need the characteristic polynomial first</button></div>
+      <div class="q-fb">It's upper triangular, so the eigenvalues are the diagonal entries.</div></div>
+    <div class="q" data-a="2"><div class="q-text">0 is an eigenvalue of <i class="v">A</i>. Then <i class="v">A</i> …</div>
+      <div class="q-opts"><button class="q-opt">is the zero matrix</button><button class="q-opt">is invertible</button><button class="q-opt">is not invertible</button><button class="q-opt">has no eigenvectors</button></div>
+      <div class="q-fb"><span class="mono">Ax = 0x = 0</span> has a nonzero solution, so <span class="mono">det(A) = 0</span>.</div></div>
+    <div class="q" data-a="0"><div class="q-text">An eigenvector with eigenvalue <span class="mono">λ = −2</span> is …</div>
+      <div class="q-opts"><button class="q-opt">reversed and doubled in length by A</button><button class="q-opt">halved by A</button><button class="q-opt">rotated 90° by A</button><button class="q-opt">left unchanged by A</button></div>
+      <div class="q-fb"><span class="mono">Ax = −2x</span>: same line, opposite direction, twice as long.</div></div>
+    <div class="q" data-a="3"><div class="q-text">A feature takes the same value for every row of a dataset. For telling rows apart it …</div>
+      <div class="q-opts"><button class="q-opt">is the most important feature</button><button class="q-opt">must be scaled first</button><button class="q-opt">becomes PC1</button><button class="q-opt">carries no information and can be dropped</button></div>
+      <div class="q-fb">Its variance is 0, like the Biology column in the example.</div></div>
+    <div class="q" data-a="1"><div class="q-text">The first principal component is …</div>
+      <div class="q-opts"><button class="q-opt">the feature with the largest mean</button><button class="q-opt">the eigenvector of the covariance matrix with the largest eigenvalue</button><button class="q-opt">the first column of the data</button><button class="q-opt">any direction orthogonal to the data</button></div>
+      <div class="q-fb">It's the direction of maximum variance, and that eigenvalue is the variance along it.</div></div>
+    <div class="q" data-a="2"><div class="q-text">A covariance matrix has eigenvalues 6, 3 and 1. What share of the variance do the first two components keep?</div>
+      <div class="q-opts"><button class="q-opt">60%</button><button class="q-opt">75%</button><button class="q-opt">90%</button><button class="q-opt">100%</button></div>
+      <div class="q-fb"><span class="mono">(6 + 3)/(6 + 3 + 1) = 9/10 = 90%</span>.</div></div>
+    <div class="q" data-a="0"><div class="q-text">PCA is an example of …</div>
+      <div class="q-opts"><button class="q-opt">feature extraction: it builds new features as combinations of the old</button><button class="q-opt">feature selection: it keeps some of the original columns</button><button class="q-opt">a supervised method that needs class labels</button><button class="q-opt">a way to add features</button></div>
+      <div class="q-fb">The principal components are linear combinations of all the original features, and no labels are used.</div></div>
+    <div class="row"><button class="btn quiz-reset" type="button">↺ reset quiz</button></div>
+  </div>
+</section>
+
+<section class="section" id="s-sum">
+  <div class="sec-head"><span class="sec-num">✓</span><h2>Summary</h2></div>
+  <div class="summary"><ul>
+    <li>A nonzero <i>x</i> with <i>Ax</i> = λ<i>x</i> is an eigenvector and λ its eigenvalue: <i>A</i> only scales <i>x</i> along its own line (reversing it if λ &lt; 0).</li>
+    <li>Eigenvalues solve the characteristic equation det(λ<i>I</i> − <i>A</i>) = 0; for each λ, the nonzero solutions of (λ<i>I</i> − <i>A</i>)<i>x</i> = 0 are its eigenvectors, and with 0 they form the eigenspace.</li>
+    <li>Algebraic multiplicity: how often λ is a root. Geometric multiplicity: the dimension of its eigenspace (between 1 and the algebraic multiplicity).</li>
+    <li>Triangular matrices: eigenvalues = diagonal entries. <i>A</i> is invertible ⇔ 0 is not an eigenvalue. Product of eigenvalues = det, sum = trace.</li>
+    <li>Dimensionality reduction keeps the information with fewer features: selection keeps some columns, extraction (PCA, t-SNE, LDA) builds new ones. Variance measures information.</li>
+    <li>PCA: center, covariance matrix <i>C</i>, its eigenvalues (variances) and unit eigenvectors (directions), sort, project <i>Z</i> = <i>X</i><sub>c</sub><i>V</i>. Share kept = sum of the kept λ over the sum of all λ.</li>
+  </ul></div>
+</section>
+
+<div id="lec-nav"></div>
+</main>
+<aside class="toc"></aside>
+</div>
+
+<script>
+document.addEventListener('ds:ready', () => {
+  const { F, Fr, M, randInt, niceInvertible } = LA;
+  const { m, fmt, clamp, defs, plane, arrow, seg, line, label, dot, draggable, snap, col } = LP;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const MX = window.DS_MX;
+
+  /* ---- Lab: eigenvector hunt ---- */
+  (() => {
+    const svg = $('#ev-svg'), S = 25, ox = 180, oy = 150, id = 'ev';
+    const P = ([x, y]) => [ox + x * S, oy - y * S];
+    const MS = [[[3, 0], [8, -1]], [[-4, -6], [3, 5]], [[2, 1], [1, 2]], [[1, 1], [0, 1]], [[0, -1], [1, 0]]];
+    let A = MS[0];
+    const pts = [[1, 1]];
+    function eig2(A) {
+      const [[a, b], [c, d]] = A, tr = a + d, det = a * d - b * c, disc = tr * tr - 4 * det;
+      if (disc < -1e-12) return [];
+      const ls = disc < 1e-12 ? [tr / 2] : [(tr + Math.sqrt(disc)) / 2, (tr - Math.sqrt(disc)) / 2];
+      const out = [];
+      for (const l of ls) {
+        if (Math.abs(b) > 1e-12) out.push([l, [b, l - a]]);
+        else if (Math.abs(c) > 1e-12) out.push([l, [l - d, c]]);
+        else { if (Math.abs(l - a) < 1e-12) out.push([l, [1, 0]]); if (Math.abs(l - d) < 1e-12) out.push([l, [0, 1]]); }
+      }
+      return out;
+    }
+    function draw() {
+      const x = pts[0], Ax = [A[0][0] * x[0] + A[0][1] * x[1], A[1][0] * x[0] + A[1][1] * x[1]];
+      const zero = !x[0] && !x[1], cross = x[0] * Ax[1] - x[1] * Ax[0], hit = !zero && Math.abs(cross) < 1e-9;
+      const lam = hit ? (Ax[0] * x[0] + Ax[1] * x[1]) / (x[0] * x[0] + x[1] * x[1]) : null;
+      let g = defs(id);
+      if (hit) g += '<rect x="0" y="0" width="360" height="300" style="fill:var(--green);opacity:.10"/>';
+      g += plane(S, ox, oy);
+      if ($('#ev-show').checked) eig2(A).forEach(([l, v]) => { g += line(P, v, 'stroke:var(--py-yellow);stroke-width:7;opacity:.5'); g += label(P, [v[0] / Math.hypot(...v) * 5.2, v[1] / Math.hypot(...v) * 5.2], 'λ = ' + fmt(l, 3), 'y', 8, 4); });
+      if (!zero) g += line(P, x, 'stroke:var(--py-blue);stroke-width:1;stroke-dasharray:3 4;opacity:.6');
+      g += arrow(id, P, [0, 0], Ax, 'c') + arrow(id, P, [0, 0], x, 'b');
+      g += dot(P, x, 0, 'b') + label(P, x, 'x', 'b', 10, 16) + (zero ? '' : label(P, Ax, 'Ax', 'c'));
+      svg.innerHTML = g;
+      $('#ev-out').innerHTML = `${MX(A.map(r => r.map(v => m(v))))}${col(x)}<span class="op">=</span>${col(Ax)}${hit ? `<span class="op">=</span><span class="mono">${fmt(lam, 3)}</span>${col(x)}` : ''}`;
+      const msg = $('#ev-msg'), E = eig2(A);
+      if (zero) { msg.className = 'msg info'; msg.innerHTML = 'x = 0 always gives A0 = 0, but the zero vector is never an eigenvector. Drag x away from the origin.'; }
+      else if (hit) { msg.className = 'msg ok'; msg.innerHTML = `<b>Eigenvector found.</b> Ax = ${fmt(lam, 3)}x: ${lam > 1 ? 'stretched' : lam > 0 ? (lam === 1 ? 'left unchanged' : 'shrunk') : lam === 0 ? 'sent to 0' : 'reversed'} along its own line, so λ = ${fmt(lam, 3)} is an eigenvalue.`; }
+      else { msg.className = 'msg info'; msg.innerHTML = E.length === 0 ? 'A rotation turns <b>every</b> nonzero vector off its line: this matrix has no real eigenvalues (its characteristic equation λ² + 1 = 0 has no real roots).' : `Not an eigenvector: Ax is not on the dashed line through x. This matrix has ${E.length === 1 ? 'only one eigen-direction' : 'two eigen-directions'}; keep looking${E.length === 1 ? ' (a shear moves everything except the vectors along one axis)' : ''}.`; }
+    }
+    $$('#ev-m .btn').forEach(b => b.addEventListener('click', () => { $$('#ev-m .btn').forEach(x => x.classList.toggle('on', x === b)); A = MS[+b.dataset.k]; draw(); }));
+    $('#ev-show').addEventListener('change', draw);
+    draggable(svg, pts, snap(S, ox, oy, [-3, -3], [3, 3], 0.5), draw);
+    draw();
+  })();
+
+  /* ---- Lab: eigenvalue practice ---- */
+  (() => {
+    let want, A, asked = 0, right = 0, done = false;
+    function next() {
+      let l1, l2;
+      do { l1 = randInt(-4, 5); l2 = randInt(-4, 5); } while (l1 === l2);
+      for (let t = 0; t < 50; t++) {
+        const Pm = niceInvertible(2, 1), Pi = M.inv(Pm);
+        A = M.mul(M.mul(Pm, [[F(l1), F(0)], [F(0), F(l2)]]), Pi);
+        if (A.every(r => r.every(v => v.d === 1 && Math.abs(v.n) <= 12)) && !(A[0][1].zero && A[1][0].zero)) break;
+      }
+      want = [l1, l2]; done = false;
+      $('#ed-q').innerHTML = `<span class="mx-name">A</span><span class="op">=</span>${MX(A.map(r => r.map(v => m(v.toString()))))}`;
+      ['#ed-1', '#ed-2'].forEach(s => { $(s).value = ''; $(s).className = 'txt'; });
+      $('#ed-fb').className = 'msg'; $('#ed-fb').textContent = 'Type both eigenvalues, then check.';
+    }
+    $('#ed-check').addEventListener('click', () => {
+      if (done) return;
+      const g = ['#ed-1', '#ed-2'].map(s => Fr.parse($(s).value));
+      if (g.some(x => !x)) { $('#ed-fb').className = 'msg bad'; $('#ed-fb').textContent = 'Type a number in both boxes.'; return; }
+      done = true; asked++;
+      const gv = g.map(x => x.num()), ok = (gv[0] === want[0] && gv[1] === want[1]) || (gv[0] === want[1] && gv[1] === want[0]);
+      if (ok) right++;
+      ['#ed-1', '#ed-2'].forEach((s, i) => $(s).classList.add(want.includes(gv[i]) ? 'ok' : 'no'));
+      $('#ed-score').textContent = `${right} / ${asked}`;
+      const a = A[0][0].num(), b = A[0][1].num(), c = A[1][0].num(), d = A[1][1].num(), tr = a + d, det = a * d - b * c;
+      const sg = (x, v) => x === 0 ? '' : ` ${x < 0 ? '−' : '+'} ${Math.abs(x) === 1 && v ? '' : Math.abs(x)}${v}`;
+      const fac = want.slice().sort((p, q) => (p === 0 ? -1 : q === 0 ? 1 : 0)).map(l => l === 0 ? 'λ' : `(λ ${l < 0 ? '+' : '−'} ${Math.abs(l)})`).join('');
+      $('#ed-fb').className = 'msg ' + (ok ? 'ok' : 'bad');
+      $('#ed-fb').innerHTML = (ok ? '<b>Correct.</b>' : `<b>Not quite.</b> The eigenvalues are ${m(want[0])} and ${m(want[1])}.`) + `<br><span class="mono small">trace = ${m(a)} + ${d < 0 ? '(' + m(d) + ')' : d} = ${m(tr)}, det = ${m(a)}·${d < 0 ? '(' + m(d) + ')' : d} − ${b < 0 ? '(' + m(b) + ')' : b}·${c < 0 ? '(' + m(c) + ')' : c} = ${m(det)}<br>det(λI − A) = λ²${sg(-tr, 'λ')}${sg(det, '')} = ${fac} = 0</span>`;
+    });
+    ['#ed-1', '#ed-2'].forEach(s => $(s).addEventListener('keydown', e => { if (e.key === 'Enter') $('#ed-check').click(); }));
+    $('#ed-next').addEventListener('click', next);
+    next();
+  })();
+
+  /* ---- Lab: PCA on the student scores ---- */
+  (() => {
+    const math = [90, 89, 58, 49, 77, 71, 35, 45, 82, 80], eng = [92, 78, 68, 78, 87, 95, 55, 46, 90, 85];
+    const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+    const mx0 = mean(math), my0 = mean(eng), X = math.map((x, i) => [x - mx0, eng[i] - my0]);
+    const n = X.length, cxx = X.reduce((s, p) => s + p[0] * p[0], 0) / (n - 1), cyy = X.reduce((s, p) => s + p[1] * p[1], 0) / (n - 1), cxy = X.reduce((s, p) => s + p[0] * p[1], 0) / (n - 1);
+    const tot = cxx + cyy, best = Math.atan2(2 * cxy, cxx - cyy) / 2;
+    const pc1 = ((best * 180 / Math.PI) % 180 + 180) % 180;
+    const svg = $('#pc-svg'), K = 3.6, ox = 180, oy = 150, id = 'pc';
+    const P = ([x, y]) => [ox + x * K, oy - y * K];
+    const sl = $('#pc-a');
+    function draw() {
+      const th = +sl.value * Math.PI / 180, u = [Math.cos(th), Math.sin(th)];
+      $('#pc-av').textContent = sl.value + '°';
+      const z = X.map(p => p[0] * u[0] + p[1] * u[1]), v = z.reduce((s, t) => s + t * t, 0) / (n - 1);
+      let g = defs(id) + plane(10 * K, ox, oy);
+      g += line(P, u, 'stroke:var(--py-blue);stroke-width:2.2');
+      X.forEach((p, i) => { const f = [z[i] * u[0], z[i] * u[1]]; g += seg(P, p, f, 'stroke:var(--faint);stroke-width:1;stroke-dasharray:3 3'); });
+      X.forEach((p, i) => { const f = [z[i] * u[0], z[i] * u[1]]; g += `<circle cx="${P(p)[0]}" cy="${P(p)[1]}" r="4.5" style="fill:var(--ink);opacity:.75"/><circle cx="${P(f)[0]}" cy="${P(f)[1]}" r="3.5" style="fill:var(--coral)"/>`; });
+      g += `<text x="${360 - 92}" y="${oy - 6}">Math − mean</text><text x="${ox + 6}" y="14">English − mean</text>`;
+      svg.innerHTML = g;
+      const share = v / tot;
+      $('#pc-bar').style.width = (share * 100).toFixed(1) + '%';
+      $('#pc-out').innerHTML = `<span class="mono">u = (${fmt(u[0], 3)}, ${fmt(u[1], 3)})</span><span class="op">·</span><span class="mono">variance along u = uᵀCu = ${v.toFixed(1)}</span><span class="op">·</span><span class="mono">kept ${(share * 100).toFixed(1)}% of ${tot.toFixed(1)}</span><span class="lbl2">C = [${cxx.toFixed(1)} ${cxy.toFixed(1)}; ${cxy.toFixed(1)} ${cyy.toFixed(1)}] · Math alone (0°) keeps ${(cxx / tot * 100).toFixed(1)}%, English alone (90°) keeps ${(cyy / tot * 100).toFixed(1)}%</span>`;
+      const near = Math.abs(+sl.value - Math.round(pc1)) <= 1, msg = $('#pc-msg');
+      if (near) { msg.className = 'msg ok'; msg.innerHTML = `<b>That's PC1</b> (≈ ${pc1.toFixed(1)}°): the direction of maximum variance, the top eigenvector of C. Its eigenvalue, ${v.toFixed(1)}, is the variance kept. Placing each student at their coral dot puts all ten on one line while keeping ${(share * 100).toFixed(1)}% of the variance.`; }
+      else { msg.className = 'msg info'; msg.innerHTML = `The coral projections are the students' positions on this line (their scores on a 1-D scale). ${Math.abs((((+sl.value - pc1) % 180) + 180) % 180 - 90) <= 1 ? 'This is PC2, orthogonal to PC1: the direction of <b>least</b> variance here.' : 'Turn the line to spread the projections out as much as possible.'}`; }
+    }
+    sl.addEventListener('input', draw);
+    $('#pc-1').addEventListener('click', () => { sl.value = Math.round(pc1); draw(); });
+    $('#pc-2').addEventListener('click', () => { sl.value = Math.round((pc1 + 90) % 180); draw(); });
+    draw();
+  })();
+
+  /* ---- scree plot for the worked example ---- */
+  (() => {
+    const share = [94.26, 5.74, 0], svg = $('#scree');
+    let g = '<line class="axis" x1="50" y1="140" x2="340" y2="140"/><line class="axis" x1="50" y1="15" x2="50" y2="140"/>';
+    [0, 50, 100].forEach(t => { const y = 140 - t * 1.2; g += `<text x="12" y="${y + 4}">${t}%</text><line x1="50" y1="${y}" x2="340" y2="${y}" style="stroke:var(--line);stroke-dasharray:2 3"/>`; });
+    share.forEach((s, i) => { const x = 80 + i * 90, h = s * 1.2; g += `<rect x="${x}" y="${140 - h}" width="50" height="${Math.max(h, 0.5)}" rx="3" style="fill:var(--py-blue);opacity:${1 - i * .25}"/><text x="${x + 25}" y="${135 - h}" text-anchor="middle">${s.toFixed(1)}%</text><text x="${x + 25}" y="156" text-anchor="middle">PC${i + 1}</text>`; });
+    svg.innerHTML = g;
+  })();
+});
+</script>
+</body>
+</html>

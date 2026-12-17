@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch 7 · Vector spaces &amp; subspaces — Linear Algebra for Data Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=4">
+<script src="assets/site.js?v=4"></script>
+<script src="assets/la.js?v=4"></script>
+<script src="assets/plot.js?v=4"></script>
+<style>
+.ax-ok{color:var(--green);font-weight:700}
+.ax-no{color:var(--coral);font-weight:700}
+#ax-tab td:first-child{white-space:nowrap}
+</style>
+</head>
+<body data-page="l7">
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">chapter 7 <b>·</b> vector spaces &amp; subspaces</div>
+      <h1>Anything that adds and scales is a <span class="u">vector</span>.</h1>
+      <p class="lead">Chapter 5's arrows and lists are one example of a much bigger idea. A vector space is any collection of objects you can add and multiply by scalars, as long as ten rules (axioms) hold. Matrices, polynomials and signals all qualify. This chapter states the axioms, tests sets that pass and sets that fail, and then looks at subspaces: vector spaces sitting inside bigger ones.</p>
+      <div class="tags"><span>10 axioms</span><span>ℝⁿ</span><span>2 × 2 matrices</span><span>polynomials</span><span>non-examples</span><span>subspace test</span><span>closure</span><span>zero vector</span></div>
+      <div class="meta"><span><b>Builds on:</b> chapter 5 (vectors, rules of vector arithmetic)</span><span><b>Hands-on:</b> live NumPy &amp; SymPy cells · 2 labs · quiz</span></div>
+    </div>
+    <div class="repl" aria-hidden="true"><span class="p">&gt;&gt;&gt;</span> u = np.array([2, 3])<br><span class="p">&gt;&gt;&gt;</span> -1 * u        <span class="c"># still in the first quadrant?</span><br><span class="o">array([-2, -3])</span><br><span class="p">&gt;&gt;&gt;</span> <span class="cursor"></span></div>
+  </div>
+</header>
+
+<div class="page">
+<main class="content">
+
+<section class="section" id="s-def">
+  <div class="sec-head"><span class="sec-num">7.1</span><h2>The definition of a vector space</h2></div>
+  <p>Chapter 5 listed the rules that vectors in ℝⁿ obey: <span class="mono">u + v = v + u</span>, <span class="mono">k(u + v) = ku + kv</span> and so on. Now turn that around. Take <em>any</em> set <i class="v">V</i> of objects with an "addition" and a "scalar multiplication". If those operations obey the same rules, then everything proved from the rules also holds in <i class="v">V</i>.</p>
+  <div class="note plain"><div class="lbl">Definition: vector space</div><p>Let <i class="v">V</i> be a set of objects on which addition and scalar multiplication are defined. If the following axioms hold for all objects <b>u</b>, <b>v</b>, <b>w</b> in <i class="v">V</i> and all scalars <i class="v">k</i> and <i class="v">m</i>, then <i class="v">V</i> is a <strong>vector space</strong> and its objects are called <strong>vectors</strong>.</p></div>
+  <div class="table-wrap"><table class="t">
+    <tr><th>#</th><th>axiom</th><th>in words</th></tr>
+    <tr><td>1</td><td class="mono">u + v is in V</td><td>closed under addition</td></tr>
+    <tr><td>2</td><td class="mono">u + v = v + u</td><td>commutative</td></tr>
+    <tr><td>3</td><td class="mono">u + (v + w) = (u + v) + w</td><td>associative</td></tr>
+    <tr><td>4</td><td class="mono">there is a 0 in V with 0 + u = u + 0 = u</td><td>a zero vector exists</td></tr>
+    <tr><td>5</td><td class="mono">for each u there is −u in V with u + (−u) = (−u) + u = 0</td><td>negatives exist</td></tr>
+    <tr><td>6</td><td class="mono">ku is in V</td><td>closed under scalar multiplication</td></tr>
+    <tr><td>7</td><td class="mono">k(u + v) = ku + kv</td><td>distributive over vectors</td></tr>
+    <tr><td>8</td><td class="mono">(k + m)u = ku + mu</td><td>distributive over scalars</td></tr>
+    <tr><td>9</td><td class="mono">k(mu) = (km)u</td><td>associative for scalars</td></tr>
+    <tr><td>10</td><td class="mono">1u = u</td><td>multiplying by 1 changes nothing</td></tr>
+  </table></div>
+  <p>The definition says nothing about what the vectors <em>are</em> or how the operations work. Any kind of object can be a vector, and the operations need not look like the ones on ℝⁿ. The only requirement is that all ten axioms hold.</p>
+  <div class="note key"><div class="lbl">How to check a set</div><p>Axioms 1 and 6 (closure) say the operations never take you outside <i class="v">V</i>. Axioms 4 and 5 say two special objects exist <em>inside</em> <i class="v">V</i>. The other six are identities that must hold for every choice of vectors and scalars. To prove <i class="v">V</i> is a vector space you must check all ten. To prove it is <em>not</em>, one counterexample to one axiom is enough.</p></div>
+</section>
+
+<section class="section" id="s-ex">
+  <div class="sec-head"><span class="sec-num">7.2</span><h2>Examples of vector spaces</h2></div>
+  <h3>ℝⁿ is a vector space</h3>
+  <p>With the usual operations,</p>
+  <div class="math"><span class="mono">u + v = (u₁ + v₁, u₂ + v₂, …, uₙ + vₙ)</span><span style="width:1rem"></span><span class="mono">ku = (ku₁, ku₂, …, kuₙ)</span></div>
+  <p>ℝⁿ is closed under both operations (they produce n-tuples), and axioms 2, 3, 4, 5, 7, 8, 9 and 10 are the rules of vector arithmetic from chapter 5, with the zero vector <span class="mono">(0, …, 0)</span> and negative <span class="mono">−u = (−u₁, …, −uₙ)</span>.</p>
+  <h3>The 2 × 2 matrices form a vector space</h3>
+  <p>Let <i class="v">V</i> be the set of 2 × 2 matrices with real entries, with ordinary matrix addition and scalar multiplication:</p>
+  <div class="math"><span class="mx" data-m="u₁₁ u₁₂; u₂₁ u₂₂"></span><span class="op">+</span><span class="mx" data-m="v₁₁ v₁₂; v₂₁ v₂₂"></span><span class="op">=</span><span class="mx" data-m="u₁₁+v₁₁ u₁₂+v₁₂; u₂₁+v₂₁ u₂₂+v₂₂"></span><span style="width:1rem"></span><span class="mono">k</span><span class="mx" data-m="u₁₁ u₁₂; u₂₁ u₂₂"></span><span class="op">=</span><span class="mx" data-m="ku₁₁ ku₁₂; ku₂₁ ku₂₂"></span></div>
+  <p>Both operations produce 2 × 2 matrices, so <i class="v">V</i> is closed. Axiom 2 holds because each entry is a sum of real numbers and <span class="mono">uᵢⱼ + vᵢⱼ = vᵢⱼ + uᵢⱼ</span>. For axiom 4 the zero vector is the <strong>zero matrix</strong>; for axiom 5 the negative of <b>u</b> is the matrix of negated entries; and axiom 10 holds because <span class="mono">1·uᵢⱼ = uᵢⱼ</span>. Here the "vectors" are matrices.</p>
+  <div class="cell" data-label="matrices as vectors"><pre class="py">import numpy as np
+
+u = np.array([[1, -2], [3, 4]])
+v = np.array([[0, 5], [-1, 2]])
+zero = np.zeros((2, 2), dtype=int)
+print(np.array_equal(u + v, v + u))          # axiom 2
+print(np.array_equal(u + zero, u))           # axiom 4: the zero matrix
+print(u + (-u))                              # axiom 5: the negative of u
+print(np.array_equal(1 * u, u))              # axiom 10</pre>
+  <pre class="o">True
+True
+[[0 0]
+ [0 0]]
+True</pre></div>
+  <h3>Polynomials form a vector space</h3>
+  <p>The polynomials of degree at most 2, <span class="mono">p(x) = a₀ + a₁x + a₂x²</span>, form a vector space called <span class="mono">P₂</span> (and in general <span class="mono">Pₙ</span>). Adding two of them adds their coefficients, and multiplying by <i class="v">k</i> multiplies every coefficient by <i class="v">k</i>, so <span class="mono">P₂</span> behaves exactly like ℝ³ with <span class="mono">a₀ + a₁x + a₂x² ↔ (a₀, a₁, a₂)</span>. Chapter 8 returns to it.</p>
+  <div class="cell" data-label="polynomials add like their coefficient vectors"><pre class="py">import sympy as sp
+
+x = sp.symbols('x')
+p = 1 + 2*x - x**2
+q = 3 - x + 4*x**2
+print(sp.expand(p + q), "   ", sp.expand(5*p))
+coeffs = lambda f: sp.Poly(f, x).all_coeffs()[::-1]     # (a0, a1, a2)
+print(coeffs(p), "+", coeffs(q), "=", coeffs(sp.expand(p + q)))</pre>
+  <pre class="o">3*x**2 + x + 4     -5*x**2 + 10*x + 5
+[1, 2, -1] + [3, -1, 4] = [4, 1, 3]</pre></div>
+  <div class="note ok"><div class="lbl">Why data science cares</div><p>Once something is a vector space, all of linear algebra applies to it. A grayscale image is a matrix, and images add and scale (blending, brightening), so images are vectors. A sound clip is a list of samples, so it is a vector in ℝⁿ. Polynomials, as above, are the basis of polynomial regression. The axioms are the reason one toolkit works on all of them.</p></div>
+</section>
+
+<section class="section" id="s-non">
+  <div class="sec-head"><span class="sec-num">7.3</span><h2>Sets that are not vector spaces</h2></div>
+  <h3>The first quadrant</h3>
+  <p>Let <span class="mono">V = {(x, y) in ℝ² : x ≥ 0, y ≥ 0}</span> with the usual operations. It contains the zero vector, and it is closed under addition: adding two vectors with non-negative components gives non-negative components. But it is <strong>not closed under scalar multiplication</strong>. For example, <span class="mono">u = (2, 3)</span> is in <i class="v">V</i>, while <span class="mono">−1·(2, 3) = (−2, −3)</span> is not. Axiom 6 fails, so <i class="v">V</i> is not a vector space. (Axiom 5 fails too: <span class="mono">−u</span> isn't in <i class="v">V</i>.)</p>
+  <div class="cell" data-label="one counterexample is enough"><pre class="py">import numpy as np
+
+in_V = lambda w: bool(np.all(w >= 0))      # the first quadrant
+u = np.array([2, 3])
+print(in_V(u), in_V(u + np.array([1, 5])))   # in V, and closed under addition here
+print(-1 * u, in_V(-1 * u))                  # but -1·u leaves V: axiom 6 fails</pre>
+  <pre class="o">True True
+[-2 -3] False</pre></div>
+  <h3>A strange scalar multiplication</h3>
+  <p>Let <span class="mono">V = ℝ²</span> with the usual addition, <span class="mono">u + v = (u₁ + v₁, u₂ + v₂)</span>, but with scalar multiplication defined by</p>
+  <span class="formula">ku = (ku₁, 0)</span>
+  <p>For example, with <span class="mono">u = (2, 4)</span>, <span class="mono">v = (−3, 5)</span> and <span class="mono">k = 7</span>: <span class="mono">u + v = (−1, 9)</span> and <span class="mono">7u = (14, 0)</span>. The addition is standard, the scalar multiplication isn't. Axiom 10 fails for every vector whose second component isn't 0:</p>
+  <div class="math"><span class="mono">1u = 1(u₁, u₂) = (1·u₁, 0) = (u₁, 0) ≠ u</span><span class="lbl2">e.g. 1(2, 4) = (2, 0) ≠ (2, 4)</span></div>
+  <p>So <i class="v">V</i> is not a vector space with these operations, even though axioms 1 to 9 all hold.</p>
+  <h3>A strange addition</h3>
+  <p>Let <i class="v">V</i> be the set of ordered triples <span class="mono">(x, y, z)</span> with the usual scalar multiplication <span class="mono">c(x, y, z) = (cx, cy, cz)</span>, but with</p>
+  <span class="formula">(x, y, z) + (x′, y′, z′) = (x′, y + y′, z + z′)</span>
+  <p>More than one axiom fails. With <span class="mono">u = (x, y, z)</span> and <span class="mono">v = (x′, y′, z′)</span>:</p>
+  <ul>
+    <li><strong>Axiom 2 fails</strong> when <span class="mono">x ≠ x′</span>: <span class="mono">u + v = (x′, y + y′, z + z′)</span> but <span class="mono">v + u = (x, y′ + y, z′ + z)</span>.</li>
+    <li><strong>Axiom 8 fails</strong>: <span class="mono">(c + d)u = ((c + d)x, (c + d)y, (c + d)z) = (cx + dx, cy + dy, cz + dz)</span>, whereas <span class="mono">cu + du = (cx, cy, cz) + (dx, dy, dz) = (dx, cy + dy, cz + dz)</span>. The first components differ whenever <span class="mono">cx ≠ 0</span>.</li>
+  </ul>
+  <div class="cell" data-label="testing the strange addition"><pre class="py">import numpy as np
+
+def add(u, v):                     # (x, y, z) + (x', y', z') = (x', y + y', z + z')
+    return np.array([v[0], u[1] + v[1], u[2] + v[2]])
+
+u = np.array([1, 2, 3])
+v = np.array([4, 5, 6])
+print(add(u, v), add(v, u))                  # axiom 2 fails
+c, d = 2, 3
+print((c + d) * u, add(c * u, d * u))        # axiom 8 fails</pre>
+  <pre class="o">[4 7 9] [1 7 9]
+[ 5 10 15] [ 3 10 15]</pre></div>
+  <div class="lab" id="lab-ax">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Axiom checker</span></div>
+    <div class="lab-body">
+      <p class="hint">Choose a set and its operations. The checker tries each axiom on random vectors and scalars and, when one fails, shows a counterexample. (Passing random tests isn't a proof, but one failure <em>is</em>.)</p>
+      <div class="row"><label class="small" style="display:flex;align-items:center;gap:.4rem;max-width:100%;min-width:0">set <select class="txt" id="ax-set" style="min-width:0;flex:1 1 auto"></select></label><button class="btn" id="ax-again" type="button">🎲 test again</button></div>
+      <div class="math" id="ax-def"></div>
+      <div class="table-wrap"><table class="t" id="ax-tab"></table></div>
+      <div class="msg" id="ax-msg"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-sub">
+  <div class="sec-head"><span class="sec-num">7.4</span><h2>Subspaces</h2></div>
+  <p>A <strong>subspace</strong> of a vector space <i class="v">V</i> is a subset <i class="v">W</i> that is itself a vector space, using the same addition and scalar multiplication as <i class="v">V</i>. Most of the ten axioms are automatic: identities like <span class="mono">u + v = v + u</span> already hold for all vectors of <i class="v">V</i>, so they hold for the ones in <i class="v">W</i>. What can go wrong is leaving <i class="v">W</i>, or <i class="v">W</i> missing the zero vector. That leaves three things to check.</p>
+  <div class="note plain"><div class="lbl">Theorem: the subspace test</div><p>If <i class="v">W</i> is a set of one or more vectors in a vector space <i class="v">V</i>, then <i class="v">W</i> is a subspace of <i class="v">V</i> if and only if:</p>
+  <p>(a) if <b>u</b> and <b>v</b> are in <i class="v">W</i>, then <span class="mono">u + v</span> is in <i class="v">W</i> &nbsp;<span class="muted small">(closed under addition)</span><br>
+  (b) if <i class="v">k</i> is a scalar and <b>u</b> is in <i class="v">W</i>, then <span class="mono">ku</span> is in <i class="v">W</i> &nbsp;<span class="muted small">(closed under scalar multiplication)</span><br>
+  (c) the zero vector of <i class="v">V</i> is in <i class="v">W</i></p></div>
+  <div class="note trap"><div class="lbl">Check the zero vector first</div><p>It's the quickest test. If <b>0</b> is not in <i class="v">W</i>, stop: <i class="v">W</i> is not a subspace. (If it is, you still have to check (a) and (b).)</p></div>
+  <h3>Example: <span class="mono">(a, a, b)</span> is a subspace of ℝ³</h3>
+  <p>Let <i class="v">W</i> be the vectors in ℝ³ whose first two components are equal.</p>
+  <ul>
+    <li>(a) With <span class="mono">u = (a, a, b)</span> and <span class="mono">v = (c, c, d)</span>: <span class="mono">u + v = (a + c, a + c, b + d)</span>, again with equal first two components. ✓</li>
+    <li>(b) <span class="mono">ku = (ka, ka, kb)</span>, again with equal first two components. ✓</li>
+    <li>(c) <span class="mono">(0, 0, 0)</span> has equal first two components (take <span class="mono">a = b = 0</span>). ✓</li>
+  </ul>
+  <p>So <i class="v">W</i> is closed under addition and scalar multiplication and contains <b>0</b>: it's a subspace of ℝ³.</p>
+  <h3>Example: <span class="mono">(a, a², b)</span> is not a subspace</h3>
+  <p>Now let <i class="v">W</i> be the vectors whose second component is the square of the first. With <span class="mono">u = (a, a², b)</span> and <span class="mono">v = (c, c², d)</span>,</p>
+  <div class="math"><span class="mono">u + v = (a + c, a² + c², b + d)</span><span class="lbl2">and a² + c² ≠ (a + c)² in general: e.g. (1, 1, 0) + (2, 4, 0) = (3, 5, 0), but 3² = 9 ≠ 5</span></div>
+  <p>So <i class="v">W</i> isn't closed under addition. It isn't closed under scalar multiplication either: <span class="mono">k(a, a², b) = (ka, ka², kb)</span>, and <span class="mono">ka² ≠ (ka)²</span> unless <span class="mono">k</span> is 0 or 1 (or <span class="mono">a = 0</span>). Note that this <i class="v">W</i> <em>does</em> contain <span class="mono">(0, 0, 0)</span>: having the zero vector is necessary, not sufficient.</p>
+  <h3>Example: <span class="mono">(a, a, a + 2)</span> is not a subspace</h3>
+  <p>A vector of this form is zero only if <span class="mono">a = 0</span> and <span class="mono">a + 2 = 0</span> at the same time, which is impossible. With <span class="mono">a = 0</span> you get <span class="mono">(0, 0, 2)</span>, not the zero vector. Condition (c) fails, so it's not a subspace.</p>
+  <div class="cell" data-label="the three examples in SymPy"><pre class="py">import sympy as sp
+
+a, b, c, d, k = sp.symbols('a b c d k')
+# (a, a, b): the sum and the multiple keep "first = second"
+s, m = sp.Matrix([a, a, b]) + sp.Matrix([c, c, d]), k * sp.Matrix([a, a, b])
+print(sp.simplify(s[0] - s[1]), sp.simplify(m[0] - m[1]))        # 0 0: always in W
+
+# (a, a^2, b): second component minus (first)^2 should be 0, but isn't
+s = sp.Matrix([a, a**2, b]) + sp.Matrix([c, c**2, d])
+print(sp.expand(s[1] - s[0]**2))                                 # -2ac: not 0 in general
+
+# (a, a, a + 2): can it ever be the zero vector?
+print(sp.solve([a, a, a + 2], a))                                # [] : no</pre>
+  <pre class="o">0 0
+-2*a*c
+[]</pre></div>
+  <h3>Subspaces of ℝ² you can picture</h3>
+  <p>In ℝ² the subspaces are exactly: the zero subspace <span class="mono">{0}</span>, the <strong>lines through the origin</strong>, and ℝ² itself. Every vector space <i class="v">V</i> has the two "trivial" subspaces <span class="mono">{0}</span> and <i class="v">V</i>. A line that misses the origin, a quadrant, a curve, or the two axes together all fail one of the three conditions.</p>
+  <div class="lab" id="lab-sub">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Is it a subspace?</span></div>
+    <div class="lab-body">
+      <p class="hint">Pick a set <i class="v">W</i> (shaded). Drag <span style="color:var(--py-blue);font-weight:700">u</span> and <span style="color:var(--green);font-weight:700">v</span>, which stay inside <i class="v">W</i>, and move the slider <i class="v">k</i>. Watch whether <b>u + v</b> and <b><i>k</i>u</b> stay inside too.</p>
+      <div class="row" id="sb-set"><button class="btn on" data-s="l0" type="button">y = 2x</button><button class="btn" data-s="l1" type="button">y = 2x + 1</button><button class="btn" data-s="q" type="button">first quadrant</button><button class="btn" data-s="ax" type="button">the two axes</button><button class="btn" data-s="p" type="button">y = x²</button></div>
+      <div class="sliders"><label class="sl">k <input type="range" id="sb-k" min="-2" max="2" step="0.5" value="-1"><b id="sb-kv">−1</b></label></div>
+      <svg class="plot" id="sb-svg" viewBox="0 0 360 300" role="img" aria-label="a subset of the plane with two vectors, their sum and a scalar multiple"></svg>
+      <div class="math" id="sb-out"></div>
+      <div class="msg" id="sb-msg"></div>
+    </div>
+  </div>
+  <div class="note ok"><div class="lbl">Worth knowing: solution sets</div><p>The solutions of a <strong>homogeneous</strong> system <span class="mono">Ax = 0</span> always form a subspace of ℝⁿ (the <em>null space</em> of <i class="v">A</i>): if <span class="mono">Au = 0</span> and <span class="mono">Av = 0</span>, then <span class="mono">A(u + v) = 0</span> and <span class="mono">A(ku) = 0</span>, and <span class="mono">A0 = 0</span>. With a nonzero right-hand side <span class="mono">Ax = b</span>, the zero vector isn't a solution, so the solution set is never a subspace.</p></div>
+  <div class="cell" data-label="the solutions of Ax = 0 are closed under + and ·"><pre class="py">import sympy as sp
+
+A = sp.Matrix([[1, 2, -1],
+               [2, 4, -2]])
+N = A.nullspace()                  # a list of basic solutions (more in chapter 8)
+u, v = N[0], N[1]
+print(u.T, v.T)
+print((A * (u + v)).T, (A * (7 * u)).T)      # both still solve Ax = 0</pre>
+  <pre class="o">Matrix([[-2, 1, 0]]) Matrix([[1, 0, 1]])
+Matrix([[0, 0]]) Matrix([[0, 0]])</pre></div>
+</section>
+
+<section class="section" id="s-quiz">
+  <div class="sec-head"><span class="sec-num">7.5</span><h2>Check yourself</h2></div>
+  <div class="quiz" data-id="l7">
+    <div class="quiz-top"><h3>Chapter 7 quiz</h3><span class="quiz-score"></span></div>
+    <div class="q" data-a="2"><div class="q-text">To show that a set with two operations is <em>not</em> a vector space, you need …</div>
+      <div class="q-opts"><button class="q-opt">to show that all ten axioms fail</button><button class="q-opt">to show that the closure axioms fail</button><button class="q-opt">one counterexample to one axiom</button><button class="q-opt">to find its zero vector</button></div>
+      <div class="q-fb">A vector space must satisfy <em>all</em> ten axioms, so a single failure settles it.</div></div>
+    <div class="q" data-a="0"><div class="q-text">Which axiom fails for ℝ² with the usual addition and <span class="mono">ku = (ku₁, 0)</span>?</div>
+      <div class="q-opts"><button class="q-opt">1u = u (axiom 10)</button><button class="q-opt">u + v = v + u (axiom 2)</button><button class="q-opt">ku is in V (axiom 6)</button><button class="q-opt">none: it is a vector space</button></div>
+      <div class="q-fb"><span class="mono">1(2, 4) = (2, 0) ≠ (2, 4)</span>. The addition is standard, so axioms 2 to 5 hold, and <span class="mono">(ku₁, 0)</span> is still in ℝ².</div></div>
+    <div class="q" data-a="3"><div class="q-text">Why is the first quadrant <span class="mono">{(x, y) : x ≥ 0, y ≥ 0}</span> not a vector space?</div>
+      <div class="q-opts"><button class="q-opt">it doesn't contain (0, 0)</button><button class="q-opt">the sum of two of its vectors can leave it</button><button class="q-opt">u + v ≠ v + u in it</button><button class="q-opt">multiplying by a negative scalar leaves it</button></div>
+      <div class="q-fb"><span class="mono">−1·(2, 3) = (−2, −3)</span> isn't in the quadrant. It does contain 0 and is closed under addition.</div></div>
+    <div class="q" data-a="1"><div class="q-text">What is the zero vector in the vector space of 2 × 2 matrices?</div>
+      <div class="q-opts"><button class="q-opt">the identity matrix I</button><button class="q-opt">the 2 × 2 zero matrix</button><button class="q-opt">the number 0</button><button class="q-opt">there isn't one</button></div>
+      <div class="q-fb">It must be a matrix <b>0</b> with <span class="mono">u + 0 = u</span>: the matrix of zeros. (I is the identity for multiplication, not addition.)</div></div>
+    <div class="q" data-a="2"><div class="q-text">The subspace test checks …</div>
+      <div class="q-opts"><button class="q-opt">all ten axioms again</button><button class="q-opt">only that W contains 0</button><button class="q-opt">closure under addition, closure under scalar multiplication, and that 0 is in W</button><button class="q-opt">that W has finitely many vectors</button></div>
+      <div class="q-fb">The other axioms are identities that W inherits from V. Closure and the zero vector are what can fail.</div></div>
+    <div class="q" data-a="0"><div class="q-text">Is <span class="mono">W = {(a, 0, b) : a, b real}</span> a subspace of ℝ³?</div>
+      <div class="q-opts"><button class="q-opt">yes</button><button class="q-opt">no: it isn't closed under addition</button><button class="q-opt">no: it doesn't contain 0</button><button class="q-opt">no: it isn't closed under scalar multiplication</button></div>
+      <div class="q-fb"><span class="mono">(a, 0, b) + (c, 0, d) = (a + c, 0, b + d)</span>, <span class="mono">k(a, 0, b) = (ka, 0, kb)</span>, and <span class="mono">(0, 0, 0)</span> has the form. It's the xz-plane.</div></div>
+    <div class="q" data-a="1"><div class="q-text">Is the line <span class="mono">y = 3x − 2</span> a subspace of ℝ²?</div>
+      <div class="q-opts"><button class="q-opt">yes, every line is</button><button class="q-opt">no: (0, 0) isn't on it</button><button class="q-opt">yes, because it's straight</button><button class="q-opt">only if the slope is positive</button></div>
+      <div class="q-fb">At x = 0 it passes through (0, −2), so it misses the origin. Only lines <em>through the origin</em> are subspaces.</div></div>
+    <div class="q" data-a="3"><div class="q-text"><span class="mono">W = {(a, a², b)}</span> contains <span class="mono">(0, 0, 0)</span>. Is it a subspace of ℝ³?</div>
+      <div class="q-opts"><button class="q-opt">yes: it contains the zero vector</button><button class="q-opt">yes: it's closed under addition</button><button class="q-opt">no: it doesn't contain the zero vector</button><button class="q-opt">no: e.g. (1, 1, 0) + (1, 1, 0) = (2, 2, 0) isn't in W</button></div>
+      <div class="q-fb">2² = 4 ≠ 2, so the sum leaves W. Containing 0 is necessary but not enough.</div></div>
+    <div class="q" data-a="2"><div class="q-text">Which of these is <em>always</em> a subspace of ℝⁿ?</div>
+      <div class="q-opts"><button class="q-opt">the solutions of Ax = b with b ≠ 0</button><button class="q-opt">the vectors of length 1</button><button class="q-opt">the solutions of Ax = 0</button><button class="q-opt">the vectors with all components positive</button></div>
+      <div class="q-fb">If <span class="mono">Au = Av = 0</span> then <span class="mono">A(u + v) = 0</span> and <span class="mono">A(ku) = 0</span>. The others miss 0 or leave the set under scaling.</div></div>
+    <div class="row"><button class="btn quiz-reset" type="button">↺ reset quiz</button></div>
+  </div>
+</section>
+
+<section class="section" id="s-sum">
+  <div class="sec-head"><span class="sec-num">✓</span><h2>Summary</h2></div>
+  <div class="summary"><ul>
+    <li>A vector space is a set <i>V</i> with an addition and a scalar multiplication that satisfy ten axioms: two closure axioms (1, 6), a zero vector (4), negatives (5), and six identities (2, 3, 7, 8, 9, 10).</li>
+    <li>The objects can be anything: n-tuples (ℝⁿ), matrices, polynomials (<i>P</i>ₙ), images, signals. Only the axioms matter.</li>
+    <li>One counterexample to one axiom shows a set is not a vector space: the first quadrant (−1·u leaves it), <i>ku</i> = (<i>ku</i>₁, 0) (1<i>u</i> ≠ <i>u</i>), the addition (<i>x</i>′, <i>y</i> + <i>y</i>′, <i>z</i> + <i>z</i>′) (axioms 2 and 8 fail).</li>
+    <li>A subspace is a subset that is a vector space with the same operations. Test: closed under addition, closed under scalar multiplication, contains 0.</li>
+    <li>(<i>a</i>, <i>a</i>, <i>b</i>) is a subspace of ℝ³; (<i>a</i>, <i>a</i>², <i>b</i>) is not (not closed); (<i>a</i>, <i>a</i>, <i>a</i> + 2) is not (no zero vector).</li>
+    <li>In ℝ²: {0}, lines through the origin, and ℝ² itself. The solutions of <i>Ax</i> = 0 always form a subspace.</li>
+  </ul></div>
+</section>
+
+<div id="lec-nav"></div>
+</main>
+<aside class="toc"></aside>
+</div>
+
+<script>
+document.addEventListener('ds:ready', () => {
+  const { randInt } = LA;
+  const { m, fmt, clamp, defs, plane, arrow, seg, poly, label, dot, draggable, col } = LP;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const MX = window.DS_MX;
+
+  /* ---- Lab: axiom checker ---- */
+  (() => {
+    const v2 = (a, b) => a.map((x, i) => x + b[i]);
+    const sc = (k, a) => a.map(x => k * x);
+    const eq = (a, b) => a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) < 1e-9);
+    const tup = a => '(' + a.map(x => fmt(x, 3)).join(', ') + ')';
+    const mat = a => `[${fmt(a[0], 3)} ${fmt(a[1], 3)}; ${fmt(a[2], 3)} ${fmt(a[3], 3)}]`;
+    const SETS = {
+      r2: { name: 'ℝ² with the usual operations', def: 'u + v = (u₁ + v₁, u₂ + v₂) · ku = (ku₁, ku₂)', n: 2, inV: () => true, add: v2, mul: sc, zero: [0, 0], sample: () => [randInt(-5, 5), randInt(-5, 5)], show: tup },
+      m22: { name: '2 × 2 matrices, usual operations', def: 'add entry by entry · multiply every entry by k', n: 4, inV: () => true, add: v2, mul: sc, zero: [0, 0, 0, 0], sample: () => Array.from({ length: 4 }, () => randInt(-5, 5)), show: mat },
+      q: { name: 'first quadrant {(x, y): x ≥ 0, y ≥ 0}', def: 'usual operations of ℝ², but only vectors with x ≥ 0 and y ≥ 0', n: 2, inV: a => a[0] >= 0 && a[1] >= 0, add: v2, mul: sc, zero: [0, 0], sample: () => [randInt(0, 5), randInt(0, 5)], show: tup },
+      k0: { name: 'ℝ² with ku = (ku₁, 0)', def: 'u + v = (u₁ + v₁, u₂ + v₂) · ku = (ku₁, 0)', n: 2, inV: () => true, add: v2, mul: (k, a) => [k * a[0], 0], zero: [0, 0], sample: () => [randInt(-5, 5), randInt(-5, 5)], show: tup },
+      odd: { name: 'ℝ³ with (x, y, z) + (x′, y′, z′) = (x′, y + y′, z + z′)', def: 'u + v = (v₁, u₂ + v₂, u₃ + v₃) · ku = (ku₁, ku₂, ku₃)', n: 3, inV: () => true, add: (a, b) => [b[0], a[1] + b[1], a[2] + b[2]], mul: sc, zero: [0, 0, 0], noZero: true, sample: () => [randInt(-5, 5), randInt(-5, 5), randInt(-5, 5)], show: tup },
+      l0: { name: 'the line y = 2x in ℝ²', def: 'usual operations of ℝ², only vectors (t, 2t)', n: 2, inV: a => Math.abs(a[1] - 2 * a[0]) < 1e-9, add: v2, mul: sc, zero: [0, 0], sample: () => { const t = randInt(-3, 3); return [t, 2 * t]; }, show: tup },
+      l1: { name: 'the line y = 2x + 1 in ℝ²', def: 'usual operations of ℝ², only vectors (t, 2t + 1)', n: 2, inV: a => Math.abs(a[1] - 2 * a[0] - 1) < 1e-9, add: v2, mul: sc, zero: [0, 0], sample: () => { const t = randInt(-3, 3); return [t, 2 * t + 1]; }, show: tup }
+    };
+    const KS = [-1, 2, 3, -2, 0.5, -3, 0];
+    $('#ax-set').innerHTML = Object.entries(SETS).map(([k, s]) => `<option value="${k}">${s.name}</option>`).join('');
+    function run() {
+      const S = SETS[$('#ax-set').value], sh = S.show;
+      $('#ax-def').innerHTML = `<span class="mono">${S.def}</span>`;
+      const res = [];
+      // search for a counterexample to each axiom with up to 300 random tries
+      function test(fn) { for (let t = 0; t < 300; t++) { const u = S.sample(), v = S.sample(), w = S.sample(), k = KS[t % KS.length], mm = KS[(t * 3 + 1) % KS.length]; const r = fn(u, v, w, k, mm); if (r) return r; } return null; }
+      const zIn = S.inV(S.zero);
+      res.push(['1', 'u + v is in V', test((u, v) => S.inV(S.add(u, v)) ? null : `u = ${sh(u)}, v = ${sh(v)}: u + v = ${sh(S.add(u, v))} is not in V`)]);
+      res.push(['2', 'u + v = v + u', test((u, v) => eq(S.add(u, v), S.add(v, u)) ? null : `u = ${sh(u)}, v = ${sh(v)}: u + v = ${sh(S.add(u, v))} but v + u = ${sh(S.add(v, u))}`)]);
+      res.push(['3', 'u + (v + w) = (u + v) + w', test((u, v, w) => eq(S.add(u, S.add(v, w)), S.add(S.add(u, v), w)) ? null : `u = ${sh(u)}, v = ${sh(v)}, w = ${sh(w)}: ${sh(S.add(u, S.add(v, w)))} ≠ ${sh(S.add(S.add(u, v), w))}`)]);
+      let ax4 = null;
+      if (!zIn) ax4 = `${sh(S.zero)} is not in V, and with this addition it is the only vector with u + 0 = u, so V has no zero vector`;
+      else ax4 = test(u => eq(S.add(S.zero, u), u) && eq(S.add(u, S.zero), u) ? null : `with 0 = ${sh(S.zero)} and u = ${sh(u)}: 0 + u = ${sh(S.add(S.zero, u))}, u + 0 = ${sh(S.add(u, S.zero))}${S.noZero ? '. No other vector works either: u + z = (z₁, …) would need z₁ = x for every x' : ''}`);
+      res.push(['4', 'a zero vector 0 exists in V', ax4]);
+      res.push(['5', 'every u has a negative −u in V', ax4 ? 'there is no zero vector, so negatives can\'t exist' : test(u => { const n = sc(-1, u); return !S.inV(n) ? `u = ${sh(u)}: −u = ${sh(n)} is not in V` : eq(S.add(u, n), S.zero) ? null : `u + (−u) = ${sh(S.add(u, n))} ≠ 0`; })]);
+      res.push(['6', 'ku is in V', test((u, v, w, k) => S.inV(S.mul(k, u)) ? null : `k = ${m(k)}, u = ${sh(u)}: ku = ${sh(S.mul(k, u))} is not in V`)]);
+      res.push(['7', 'k(u + v) = ku + kv', test((u, v, w, k) => eq(S.mul(k, S.add(u, v)), S.add(S.mul(k, u), S.mul(k, v))) ? null : `k = ${m(k)}, u = ${sh(u)}, v = ${sh(v)}: ${sh(S.mul(k, S.add(u, v)))} ≠ ${sh(S.add(S.mul(k, u), S.mul(k, v)))}`)]);
+      res.push(['8', '(k + m)u = ku + mu', test((u, v, w, k, mm) => eq(S.mul(k + mm, u), S.add(S.mul(k, u), S.mul(mm, u))) ? null : `k = ${m(k)}, m = ${m(mm)}, u = ${sh(u)}: (k + m)u = ${sh(S.mul(k + mm, u))} but ku + mu = ${sh(S.add(S.mul(k, u), S.mul(mm, u)))}`)]);
+      res.push(['9', 'k(mu) = (km)u', test((u, v, w, k, mm) => eq(S.mul(k, S.mul(mm, u)), S.mul(k * mm, u)) ? null : `${sh(S.mul(k, S.mul(mm, u)))} ≠ ${sh(S.mul(k * mm, u))}`)]);
+      res.push(['10', '1u = u', test(u => eq(S.mul(1, u), u) ? null : `u = ${sh(u)}: 1u = ${sh(S.mul(1, u))} ≠ u`)]);
+      $('#ax-tab').innerHTML = '<tr><th>#</th><th>axiom</th><th>result</th></tr>' + res.map(([n, a, r]) => `<tr><td>${n}</td><td class="mono">${a}</td><td>${r ? `<span class="ax-no">✗ fails</span> <span class="mono small">${r}</span>` : '<span class="ax-ok">✓</span> <span class="muted small">no counterexample found</span>'}</td></tr>`).join('');
+      const bad = res.filter(r => r[2]).map(r => r[0]);
+      const msg = $('#ax-msg');
+      msg.className = 'msg ' + (bad.length ? 'bad' : 'ok');
+      msg.innerHTML = bad.length ? `<b>Not a vector space:</b> axiom${bad.length > 1 ? 's' : ''} ${bad.join(', ')} fail${bad.length > 1 ? '' : 's'}. One failure would already be enough.` : '<b>All ten axioms passed every test.</b> This one is a vector space (the random tests agree with the proof in the text).';
+    }
+    $('#ax-set').addEventListener('change', run);
+    $('#ax-again').addEventListener('click', run);
+    run();
+  })();
+
+  /* ---- Lab: is it a subspace? ---- */
+  (() => {
+    const svg = $('#sb-svg'), S = 30, ox = 180, oy = 150, id = 'sb';
+    const P = ([x, y]) => [ox + x * S, oy - y * S];
+    const kS = $('#sb-k');
+    const r2 = x => Math.round(x * 2) / 2;
+    const SETS = {
+      l0: { inW: p => Math.abs(p[1] - 2 * p[0]) < 1e-9, proj: (x, y) => { const t = r2((x + 2 * y) / 5); return [t, 2 * t]; }, start: [[1, 2], [-0.5, -1]], name: 'the line y = 2x', sub: true, why: 'It passes through the origin, and sums and multiples of vectors on it stay on it: it is a subspace.' },
+      l1: { inW: p => Math.abs(p[1] - 2 * p[0] - 1) < 1e-9, proj: (x, y) => { const t = r2((x + 2 * (y - 1)) / 5); return [t, 2 * t + 1]; }, start: [[1, 3], [-1, -1]], name: 'the line y = 2x + 1', why: '(0, 0) is not on the line, so it fails condition (c) at once. Sums and multiples leave it too.' },
+      q: { inW: p => p[0] >= -1e-9 && p[1] >= -1e-9, proj: (x, y) => [Math.max(0, r2(x)), Math.max(0, r2(y))], start: [[2, 1], [1, 3]], name: 'the first quadrant', why: 'It contains 0 and is closed under addition, but a negative k sends vectors out of it.' },
+      ax: { inW: p => Math.abs(p[0]) < 1e-9 || Math.abs(p[1]) < 1e-9, proj: (x, y) => Math.abs(x) > Math.abs(y) ? [r2(x), 0] : [0, r2(y)], start: [[3, 0], [0, 2]], name: 'the two axes together', why: 'It contains 0 and is closed under scalar multiplication, but (3, 0) + (0, 2) = (3, 2) is on neither axis.' },
+      p: { inW: p => Math.abs(p[1] - p[0] * p[0]) < 1e-9, proj: x => { const t = clamp(r2(x), -2, 2); return [t, t * t]; }, start: [[1, 1], [-1.5, 2.25]], name: 'the parabola y = x²', why: 'It contains 0, but neither sums nor multiples stay on the curve.' }
+    };
+    let key = 'l0', pts = SETS.l0.start.map(p => p.slice());
+    const ink = ok => ok ? 'k' : 'c';
+    function shade(W) {
+      if (key === 'l0') return LP.line(P, [1, 2], 'stroke:var(--py-yellow);stroke-width:9;opacity:.45');
+      if (key === 'l1') return seg(P, [-8, -15], [8, 17], 'stroke:var(--py-yellow);stroke-width:9;opacity:.45');
+      if (key === 'q') return poly(P, [[0, 0], [7, 0], [7, 6], [0, 6]], 'area');
+      if (key === 'ax') return seg(P, [-7, 0], [7, 0], 'stroke:var(--py-yellow);stroke-width:9;opacity:.45') + seg(P, [0, -6], [0, 6], 'stroke:var(--py-yellow);stroke-width:9;opacity:.45');
+      let d = ''; for (let x = -2.5; x <= 2.51; x += 0.1) d += (d ? ' L' : 'M') + P([x, x * x]).join(',');
+      return `<path d="${d}" style="fill:none;stroke:var(--py-yellow);stroke-width:9;opacity:.45"/>`;
+    }
+    function draw() {
+      const W = SETS[key], [u, v] = pts, k = +kS.value, s = [u[0] + v[0], u[1] + v[1]], ku = [k * u[0], k * u[1]];
+      $('#sb-kv').textContent = m(k);
+      const sIn = W.inW(s), kIn = W.inW(ku), zIn = W.inW([0, 0]);
+      let g = defs(id) + plane(S, ox, oy) + shade(W);
+      g += `<circle cx="${ox}" cy="${oy}" r="5" style="fill:${zIn ? 'var(--green)' : 'var(--coral)'}"/>`;
+      g += arrow(id, P, u, s, 'g', 'stroke-dasharray:6 4;opacity:.5') + arrow(id, P, [0, 0], s, ink(sIn)) + arrow(id, P, [0, 0], ku, ink(kIn), 'stroke-dasharray:3 3');
+      g += arrow(id, P, [0, 0], u, 'b') + arrow(id, P, [0, 0], v, 'g');
+      g += dot(P, u, 0, 'b') + dot(P, v, 1, 'g') + label(P, u, 'u', 'b', 10, 16) + label(P, v, 'v', 'g', 10, 16) + label(P, s, 'u + v', ink(sIn)) + (k !== 1 && k !== 0 ? label(P, ku, m(k) + 'u', ink(kIn), 8, 16) : '');
+      svg.innerHTML = g;
+      const tk = b => b ? '<span style="color:var(--green);font-weight:700">in W ✓</span>' : '<span style="color:var(--coral);font-weight:700">not in W ✗</span>';
+      $('#sb-out').innerHTML = `<span class="mono">u + v = (${fmt(s[0])}, ${fmt(s[1])})</span> ${tk(sIn)}<span style="width:.8rem"></span><span class="mono">${m(k)}u = (${fmt(ku[0])}, ${fmt(ku[1])})</span> ${tk(kIn)}<span style="width:.8rem"></span><span class="mono">0 = (0, 0)</span> ${tk(zIn)}`;
+      const msg = $('#sb-msg');
+      msg.className = 'msg ' + (W.sub ? 'ok' : 'bad');
+      msg.innerHTML = `<b>${W.name}: ${W.sub ? 'a subspace' : 'not a subspace'}.</b> ${W.why}${!W.sub && sIn && kIn && zIn ? ' (These particular u, v and k happen to pass. Move them to find a failure.)' : ''}`;
+    }
+    $$('#sb-set .btn').forEach(b => b.addEventListener('click', () => { $$('#sb-set .btn').forEach(x => x.classList.toggle('on', x === b)); key = b.dataset.s; pts.splice(0, 2, ...SETS[key].start.map(p => p.slice())); draw(); }));
+    kS.addEventListener('input', draw);
+    draggable(svg, pts, (px, py) => { const x = clamp((px - ox) / S, -5.5, 5.5), y = clamp((oy - py) / S, -4.5, 4.5); return SETS[key].proj(x, y); }, draw);
+    draw();
+  })();
+});
+</script>
+</body>
+</html>

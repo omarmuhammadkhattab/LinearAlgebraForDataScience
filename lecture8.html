@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch 8 · Span, independence, basis &amp; dimension — Linear Algebra for Data Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=4">
+<script src="assets/site.js?v=4"></script>
+<script src="assets/la.js?v=4"></script>
+<script src="assets/plot.js?v=4"></script>
+<style>
+.verdict{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}
+.verdict span{font-family:var(--f-mono);font-size:.82rem;padding:.25rem .6rem;border-radius:999px;border:1px solid var(--line2)}
+.verdict .yes{background:var(--green-soft);border-color:var(--green)}
+.verdict .no{background:var(--coral-soft);border-color:var(--coral)}
+</style>
+</head>
+<body data-page="l8">
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">chapter 8 <b>·</b> span, independence, basis &amp; dimension</div>
+      <h1>Just enough vectors, <span class="u">no spares</span>.</h1>
+      <p class="lead">Which vectors does it take to build a whole vector space? A set <em>spans</em> the space when every vector is a linear combination of it; it is <em>linearly independent</em> when none of its vectors is redundant. A set that does both is a <em>basis</em>, and the number of vectors in a basis is the space's <em>dimension</em>. All four ideas come down to solving a linear system, and often to a single determinant.</p>
+      <div class="tags"><span>spanning set</span><span>span(S)</span><span>c₁v₁ + ⋯ + cₖvₖ = 0</span><span>independent / dependent</span><span>det test</span><span>basis</span><span>coordinates</span><span>dimension</span><span>rank</span></div>
+      <div class="meta"><span><b>Builds on:</b> chapters 3, 4, 5 and 7 (systems, determinants, linear combinations, subspaces)</span><span><b>Hands-on:</b> live NumPy &amp; SymPy cells · 2 labs · quiz</span></div>
+    </div>
+    <div class="repl" aria-hidden="true"><span class="p">&gt;&gt;&gt;</span> A = np.column_stack([v1, v2, v3])<br><span class="p">&gt;&gt;&gt;</span> np.linalg.det(A)<br><span class="o">-1.0000000000000004</span><br><span class="p">&gt;&gt;&gt;</span> np.linalg.matrix_rank(A)<br><span class="o">3</span><br><span class="p">&gt;&gt;&gt;</span> <span class="cursor"></span></div>
+  </div>
+</header>
+
+<div class="page">
+<main class="content">
+
+<section class="section" id="s-span">
+  <div class="sec-head"><span class="sec-num">8.1</span><h2>Spanning sets</h2></div>
+  <p>The goal of this chapter is to describe every vector of a vector space as a linear combination of a few chosen vectors. Recall from chapter 5 that <b>w</b> is a <strong>linear combination</strong> of <span class="mono">v₁, …, vₖ</span> if <span class="mono">w = c₁v₁ + c₂v₂ + ⋯ + cₖvₖ</span> for some scalars <i class="v">c</i>₁, …, <i class="v">c</i>ₖ.</p>
+  <div class="note plain"><div class="lbl">Definition: spanning set</div><p>Let <span class="mono">S = {v₁, v₂, …, vₖ}</span> be a subset of a vector space <i class="v">V</i>. If <strong>every</strong> vector in <i class="v">V</i> can be written as a linear combination of the vectors in <i class="v">S</i>, then <i class="v">S</i> is a <strong>spanning set</strong> of <i class="v">V</i>, and we say <i class="v">S</i> <strong>spans</strong> <i class="v">V</i>.</p></div>
+  <h3>Examples</h3>
+  <ul>
+    <li>The standard unit vectors span ℝ³: <span class="mono">(a, b, c) = a(1, 0, 0) + b(0, 1, 0) + c(0, 0, 1)</span>.</li>
+    <li><span class="mono">{1, x, x²}</span> spans <span class="mono">P₂</span>: every polynomial of degree at most 2 is <span class="mono">a₀·1 + a₁·x + a₂·x²</span>.</li>
+  </ul>
+  <h3>Example: does <span class="mono">S = {(1, 2, 3), (0, 1, 2), (−2, 0, 1)}</span> span ℝ³?</h3>
+  <p>Take an arbitrary vector <span class="mono">u = (u₁, u₂, u₃)</span> and ask whether there are scalars with</p>
+  <div class="math"><span class="mono">c₁(1, 2, 3) + c₂(0, 1, 2) + c₃(−2, 0, 1) = (u₁, u₂, u₃)</span></div>
+  <p>Comparing components gives a linear system whose coefficient matrix has the vectors as its <strong>columns</strong>:</p>
+  <div class="math"><div class="eqs">c₁ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;− 2c₃ = u₁<br>2c₁ + &nbsp;c₂ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= u₂<br>3c₁ + 2c₂ + &nbsp;c₃ = u₃</div><span class="op">→</span><span class="mx" data-m="1 0 −2; 2 1 0; 3 2 1"></span><span class="lbl2">det = −1 ≠ 0</span></div>
+  <p>The coefficient matrix has a <strong>nonzero determinant</strong>, so the system has a unique solution for <em>every</em> right-hand side (chapter 4). Any vector in ℝ³ is a linear combination of the vectors in <i class="v">S</i>: <strong><i class="v">S</i> spans ℝ³</strong>.</p>
+  <div class="cell" data-label="the coefficients for an arbitrary u"><pre class="py">import sympy as sp
+
+u1, u2, u3 = sp.symbols('u1 u2 u3')
+A = sp.Matrix([[1, 0, -2],
+               [2, 1,  0],
+               [3, 2,  1]])          # columns are the vectors of S
+print(A.det())
+c = A.solve(sp.Matrix([u1, u2, u3]))   # works for every u: S spans R^3
+print(c.T)</pre>
+  <pre class="o">-1
+Matrix([[-u1 + 4*u2 - 2*u3, 2*u1 - 7*u2 + 4*u3, -u1 + 2*u2 - u3]])</pre></div>
+  <div class="cell" data-label="check one vector"><pre class="py">import numpy as np
+
+A = np.array([[1, 0, -2], [2, 1, 0], [3, 2, 1]])
+u = np.array([4, -1, 7])
+c = np.linalg.solve(A, u)
+print(c)
+print(c[0] * A[:, 0] + c[1] * A[:, 1] + c[2] * A[:, 2])     # rebuilds u</pre>
+  <pre class="o">[-22.  43. -13.]
+[ 4. -1.  7.]</pre></div>
+  <div class="note trap"><div class="lbl">When a set does not span</div><p>If the determinant is <strong>0</strong>, some right-hand sides have no solution, and the set does not span ℝ³. For example <span class="mono">(1, −2, 3), (5, 6, −1), (3, 2, 1)</span> has determinant 0 (section 8.3 shows why): every combination of them lies in one plane, and vectors off that plane can't be reached.</p></div>
+</section>
+
+<section class="section" id="s-spanof">
+  <div class="sec-head"><span class="sec-num">8.2</span><h2>The span of a set</h2></div>
+  <div class="note plain"><div class="lbl">Definition: span</div><p>If <span class="mono">S = {v₁, v₂, …, vₖ}</span> is a set of vectors in a vector space <i class="v">V</i>, the <strong>span of S</strong> is the set of <em>all</em> linear combinations of the vectors in <i class="v">S</i>:</p>
+  <span class="formula">span(S) = { c₁v₁ + c₂v₂ + ⋯ + cₖvₖ : c₁, …, cₖ any scalars }</span>
+  <p>span(<i class="v">S</i>) is always a <strong>subspace</strong> of <i class="v">V</i> (chapter 7): a sum of two linear combinations is a linear combination, and so is a multiple of one. It is the smallest subspace that contains all of <i class="v">S</i>. "<i class="v">S</i> spans <i class="v">V</i>" means <span class="mono">span(S) = V</span>.</p></div>
+  <p>Geometrically, in ℝ² and ℝ³:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>vectors</th><th>span</th></tr>
+    <tr><td>only the zero vector</td><td>the point 0</td></tr>
+    <tr><td>one nonzero vector <b>v</b></td><td>the line through the origin in the direction of <b>v</b></td></tr>
+    <tr><td>two vectors not on one line</td><td>a plane through the origin (all of ℝ² if they're in ℝ²)</td></tr>
+    <tr><td>three vectors in ℝ³, not in one plane</td><td>all of ℝ³</td></tr>
+  </table></div>
+  <div class="lab" id="lab-span">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Span and independence in the plane</span></div>
+    <div class="lab-body">
+      <p class="hint">Drag <span style="color:var(--py-blue);font-weight:700">u</span> and <span style="color:var(--green);font-weight:700">v</span> (and <span style="color:var(--coral);font-weight:700">w</span> if you add it). The shaded region is their span. The sliders build the combination <span class="mono">a·u + b·v</span>, the black arrow. Make <b>u</b> and <b>v</b> parallel and see the span collapse to a line.</p>
+      <div class="row"><span class="seg" id="sp-n"><button class="btn on" data-n="2" type="button">two vectors</button><button class="btn" data-n="3" type="button">add a third, w</button></span></div>
+      <div class="sliders"><label class="sl">a <input type="range" id="sp-a" min="-2" max="2" step="0.25" value="1"><b id="sp-av">1</b></label><label class="sl">b <input type="range" id="sp-b" min="-2" max="2" step="0.25" value="1"><b id="sp-bv">1</b></label></div>
+      <svg class="plot" id="sp-svg" viewBox="0 0 360 300" role="img" aria-label="vectors in the plane and their span"></svg>
+      <div class="math" id="sp-out"></div>
+      <div class="msg" id="sp-msg"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-ind">
+  <div class="sec-head"><span class="sec-num">8.3</span><h2>Linear independence</h2></div>
+  <p>A spanning set can contain more vectors than it needs. In <span class="mono">{(1, 0), (0, 1), (−2, 5)}</span>, the third vector is already <span class="mono">−2(1, 0) + 5(0, 1)</span>, so it adds nothing to the span. Linear independence is the precise way to say "no spares".</p>
+  <div class="note plain"><div class="lbl">Definition</div><p>A set of vectors <span class="mono">S = {v₁, v₂, …, vₖ}</span> is <strong>linearly independent</strong> if the vector equation</p>
+  <span class="formula">c₁v₁ + c₂v₂ + ⋯ + cₖvₖ = 0</span>
+  <p>has <strong>only the trivial solution</strong> <span class="mono">c₁ = c₂ = ⋯ = cₖ = 0</span>. If there are also nontrivial solutions (some <span class="mono">cᵢ ≠ 0</span>), <i class="v">S</i> is <strong>linearly dependent</strong>.</p></div>
+  <h3>Dependent sets</h3>
+  <div class="table-wrap"><table class="t">
+    <tr><th>set</th><th>a nontrivial combination equal to 0</th></tr>
+    <tr><td class="mono">{(1, 2), (2, 4)}</td><td class="mono">2(1, 2) − 1(2, 4) = (0, 0)</td></tr>
+    <tr><td class="mono">{(1, 0), (0, 1), (−2, 5)}</td><td class="mono">2(1, 0) − 5(0, 1) + 1(−2, 5) = (0, 0)</td></tr>
+    <tr><td class="mono">{(0, 0), (1, 2)}</td><td class="mono">1(0, 0) + 0(1, 2) = (0, 0)</td></tr>
+  </table></div>
+  <p>The last row shows that <strong>any set containing the zero vector is dependent</strong>: give the zero vector coefficient 1 and every other vector coefficient 0.</p>
+  <h3>Independent sets</h3>
+  <p>The standard unit vectors are independent: <span class="mono">c₁(1, 0, 0) + c₂(0, 1, 0) + c₃(0, 0, 1) = (c₁, c₂, c₃)</span>, which is 0 only when all three coefficients are 0.</p>
+  <p>So is <span class="mono">S = {(1, 2, 3), (0, 1, 2), (−2, 0, 1)}</span> from 8.1. The equation <span class="mono">c₁v₁ + c₂v₂ + c₃v₃ = 0</span> is a homogeneous system, and Gauss–Jordan elimination reduces its coefficient matrix to <i class="v">I</i>, so the only solution is <span class="mono">c₁ = c₂ = c₃ = 0</span>.</p>
+  <div class="cell" data-label="the RREF is I: only the trivial solution"><pre class="py">import sympy as sp
+
+A = sp.Matrix([[1, 0, -2],
+               [2, 1,  0],
+               [3, 2,  1]])      # columns v1, v2, v3
+R, pivots = A.rref()
+print(R)
+print(pivots)                    # a pivot in every column: no free variables
+print(A.nullspace())             # [] : only c = 0 solves A c = 0</pre>
+  <pre class="o">Matrix([[1, 0, 0], [0, 1, 0], [0, 0, 1]])
+(0, 1, 2)
+[]</pre></div>
+  <h3>Testing for independence</h3>
+  <ol>
+    <li>Write the vector equation <span class="mono">c₁v₁ + c₂v₂ + ⋯ + cₖvₖ = 0</span>. Comparing components gives a <strong>homogeneous</strong> linear system in <span class="mono">c₁, …, cₖ</span>.</li>
+    <li>Solve it with Gaussian elimination.</li>
+    <li>If the only solution is the trivial one, the set is <strong>independent</strong>. If there are free variables (infinitely many solutions), it is <strong>dependent</strong>.</li>
+  </ol>
+  <div class="note key"><div class="lbl">The determinant shortcut</div><p>When there are <i class="v">n</i> vectors in ℝⁿ, the coefficient matrix is square. Then <span class="mono">det ≠ 0</span> means only the trivial solution (<strong>independent</strong>), and <span class="mono">det = 0</span> means nontrivial solutions exist (<strong>dependent</strong>).</p></div>
+  <div class="note plain"><div class="lbl">Theorem</div><p>A set of two or more vectors is linearly dependent if and only if at least one of its vectors can be written as a linear combination of the others.</p></div>
+  <h3>Example</h3>
+  <p>Are <span class="mono">v₁ = (1, −2, 3)</span>, <span class="mono">v₂ = (5, 6, −1)</span>, <span class="mono">v₃ = (3, 2, 1)</span> independent? The equation <span class="mono">c₁(1, −2, 3) + c₂(5, 6, −1) + c₃(3, 2, 1) = (0, 0, 0)</span> gives</p>
+  <div class="math"><div class="eqs">&nbsp;&nbsp;c₁ + 5c₂ + 3c₃ = 0<br>−2c₁ + 6c₂ + 2c₃ = 0<br>&nbsp;3c₁ − &nbsp;c₂ + &nbsp;c₃ = 0</div><span class="op">⇒</span><span class="mono">c₁ = −½t, c₂ = −½t, c₃ = t</span></div>
+  <p>There are nontrivial solutions (any <span class="mono">t ≠ 0</span>), so the vectors are <strong>linearly dependent</strong>, and the determinant of the coefficient matrix is 0. With <span class="mono">t = 2</span>: <span class="mono">−v₁ − v₂ + 2v₃ = 0</span>, so <span class="mono">v₃ = ½(v₁ + v₂)</span>: the third vector is a combination of the other two, as the theorem says.</p>
+  <div class="cell" data-label="finding the dependence"><pre class="py">import sympy as sp
+
+v1, v2, v3 = sp.Matrix([1, -2, 3]), sp.Matrix([5, 6, -1]), sp.Matrix([3, 2, 1])
+A = v1.row_join(v2).row_join(v3)
+print(A.det())
+c = A.nullspace()[0]
+print(c.T)                         # a nontrivial solution (t = 1)
+print((c[0]*v1 + c[1]*v2 + c[2]*v3).T)
+print(((v1 + v2) / 2 - v3).T)      # v3 = (v1 + v2)/2</pre>
+  <pre class="o">0
+Matrix([[-1/2, -1/2, 1]])
+Matrix([[0, 0, 0]])
+Matrix([[0, 0, 0]])</pre></div>
+  <h3>A geometric interpretation</h3>
+  <ul>
+    <li>Two vectors in ℝ² or ℝ³ are independent if and only if they <strong>do not lie on the same line</strong> when placed with their tails at the origin. Otherwise one is a scalar multiple of the other.</li>
+    <li>Three vectors in ℝ³ are independent if and only if they <strong>do not lie in the same plane</strong> through the origin. The three vectors in the example above are dependent because <span class="mono">v₃ = ½(v₁ + v₂)</span> lies in the plane of <span class="mono">v₁</span> and <span class="mono">v₂</span>.</li>
+  </ul>
+  <div class="lab" id="lab-ind">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Independence checker for ℝ³</span></div>
+    <div class="lab-body">
+      <p class="hint">Each <strong>column</strong> is one vector in ℝ³. Edit the entries (fractions allowed), pick how many vectors, or load an example. The checker row-reduces the matrix exactly and reports what it means.</p>
+      <div class="row"><span class="seg" id="in-k"><button class="btn" data-k="2" type="button">2 vectors</button><button class="btn on" data-k="3" type="button">3 vectors</button><button class="btn" data-k="4" type="button">4 vectors</button></span></div>
+      <div class="row" id="in-ex"><button class="btn" data-e="0" type="button">S from 8.1</button><button class="btn" data-e="1" type="button">the dependent example</button><button class="btn" data-e="2" type="button">a basis (8.4)</button><button class="btn" data-e="3" type="button">a plane (8.5)</button></div>
+      <div class="math"><span class="mono">[v₁ v₂ …] =</span><span id="in-m"></span><span class="op">→ RREF</span><span id="in-r"></span></div>
+      <div class="verdict" id="in-v"></div>
+      <div class="explain" id="in-why"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-basis">
+  <div class="sec-head"><span class="sec-num">8.4</span><h2>Basis</h2></div>
+  <p>Span and independence pull in opposite directions: spanning needs <em>enough</em> vectors, independence allows <em>no extra</em> ones. A set that manages both is a basis.</p>
+  <div class="note plain"><div class="lbl">Definition</div><p>A set <span class="mono">S = {v₁, …, vₙ}</span> in a vector space <i class="v">V</i> is a <strong>basis</strong> for <i class="v">V</i> if (a) <i class="v">S</i> is <strong>linearly independent</strong> and (b) <i class="v">S</i> <strong>spans</strong> <i class="v">V</i>.</p></div>
+  <h3>The standard basis for ℝⁿ</h3>
+  <p>The standard unit vectors <span class="mono">e₁ = (1, 0, …, 0)</span>, …, <span class="mono">eₙ = (0, …, 0, 1)</span> span ℝⁿ and are independent, so they form a basis: the <strong>standard basis</strong> for ℝⁿ. In ℝ³ it is <span class="mono">i, j, k</span>. Likewise <span class="mono">{1, x, x²}</span> is the standard basis for <span class="mono">P₂</span>.</p>
+  <h3>Example</h3>
+  <p>Show that <span class="mono">v₁ = (1, 2, 1)</span>, <span class="mono">v₂ = (2, 9, 0)</span>, <span class="mono">v₃ = (3, 3, 4)</span> form a basis for ℝ³.</p>
+  <p>We need independence (<span class="mono">c₁v₁ + c₂v₂ + c₃v₃ = 0</span> has only the trivial solution) and spanning (<span class="mono">c₁v₁ + c₂v₂ + c₃v₃ = b</span> has a solution for every <b>b</b>). Both systems have the same coefficient matrix, so <strong>one determinant</strong> settles both:</p>
+  <div class="math"><span class="mono">det</span><span class="mx" data-m="1 2 3; 2 9 3; 1 0 4"></span><span class="op">=</span><span class="mono">1(36 − 0) − 2(8 − 3) + 3(0 − 9) = 36 − 10 − 27 = −1 ≠ 0</span></div>
+  <p>So the vectors are independent and span ℝ³: they form a basis.</p>
+  <h3>Coordinates</h3>
+  <p>Because a basis spans, every vector is a combination of it; because it is independent, that combination is <strong>unique</strong>. The coefficients are the <strong>coordinates</strong> of the vector relative to the basis. For example, relative to the basis above, <span class="mono">(5, −1, 9) = 1·v₁ − 1·v₂ + 2·v₃</span>, so its coordinates are <span class="mono">(1, −1, 2)</span>. In the standard basis, the coordinates of a vector are just its components.</p>
+  <div class="cell" data-label="a basis, and coordinates relative to it"><pre class="py">import numpy as np
+
+v1, v2, v3 = np.array([1, 2, 1]), np.array([2, 9, 0]), np.array([3, 3, 4])
+B = np.column_stack([v1, v2, v3])
+print(round(np.linalg.det(B), 10))           # nonzero: independent and spanning
+x = np.array([5, -1, 9])
+c = np.linalg.solve(B, x)                     # the coordinates of x
+print(c.round(10))
+print(c[0]*v1 + c[1]*v2 + c[2]*v3)</pre>
+  <pre class="o">-1.0
+[ 1. -1.  2.]
+[ 5. -1.  9.]</pre></div>
+</section>
+
+<section class="section" id="s-dim">
+  <div class="sec-head"><span class="sec-num">8.5</span><h2>Dimension</h2></div>
+  <p>A vector space has many different bases, but they all contain the <strong>same number</strong> of vectors. That number is the space's dimension.</p>
+  <div class="note plain"><div class="lbl">Definition</div><p>The <strong>dimension</strong> of a vector space <i class="v">V</i>, written <span class="mono">dim(V)</span>, is the number of vectors in a basis for <i class="v">V</i>. The zero space <span class="mono">{0}</span> has dimension 0.</p></div>
+  <div class="table-wrap"><table class="t">
+    <tr><th>space</th><th>a basis</th><th>dimension</th></tr>
+    <tr><td class="mono">ℝⁿ</td><td class="mono">e₁, …, eₙ</td><td class="mono">n</td></tr>
+    <tr><td class="mono">P₂</td><td class="mono">1, x, x²</td><td class="mono">3</td></tr>
+    <tr><td>2 × 2 matrices</td><td>the four matrices with a single 1</td><td class="mono">4</td></tr>
+    <tr><td>a line through the origin</td><td>one nonzero vector on it</td><td class="mono">1</td></tr>
+    <tr><td>a plane through the origin</td><td>two non-parallel vectors in it</td><td class="mono">2</td></tr>
+  </table></div>
+  <h3>Example</h3>
+  <p><span class="mono">W = span{(1, 2, 3), (−2, 4, 1)}</span>. The two vectors aren't multiples of each other, so they're independent; they span <i class="v">W</i> by definition. So they form a basis for <i class="v">W</i> and <span class="mono">dim(W) = 2</span>: <i class="v">W</i> is a plane through the origin in ℝ³.</p>
+  <div class="cell" data-label="dimension of a span = rank"><pre class="py">import numpy as np
+
+W = np.column_stack([[1, 2, 3], [-2, 4, 1]])
+print(np.linalg.matrix_rank(W))          # 2: a plane in R^3
+D = np.column_stack([[1, -2, 3], [5, 6, -1], [3, 2, 1]])
+print(np.linalg.matrix_rank(D))          # 2: three dependent vectors span only a plane</pre>
+  <pre class="o">2
+2</pre></div>
+  <p>The number <span class="mono">matrix_rank</span> returns is the number of independent columns, which is the dimension of their span.</p>
+  <div class="note ok"><div class="lbl">In data science: how many features really?</div><p>A dataset with <i class="v">p</i> columns lives in ℝᵖ, but if some columns are linear combinations of others (a price in dollars and the same price in euros, a total and its parts), the data only fill a lower-dimensional subspace. The rank of the data matrix exposes this, and chapter 9's PCA goes further, finding the few directions that carry <em>almost</em> all of the information.</p></div>
+  <div class="cell" data-label="a redundant column lowers the rank"><pre class="py">price_usd = np.array([120, 80, 200, 150, 95])
+rooms     = np.array([3, 2, 5, 4, 2])
+price_eur = 0.9 * price_usd                    # the same information again
+X = np.column_stack([price_usd, rooms, price_eur])
+print(X.shape, np.linalg.matrix_rank(X))       # 3 columns, but only 2 dimensions of information</pre>
+  <pre class="o">(5, 3) 2</pre></div>
+  <h3>Putting it together</h3>
+  <div class="note key"><div class="lbl">Equivalent statements</div><p>For a square <i class="v">n</i> × <i class="v">n</i> matrix <i class="v">A</i>, the following are all equivalent (each one is true exactly when the others are):</p>
+  <p>(a) <i class="v">A</i> is invertible · (b) <span class="mono">Ax = 0</span> has only the trivial solution · (c) the RREF of <i class="v">A</i> is <i class="v">I</i>ₙ · (d) <span class="mono">Ax = b</span> has exactly one solution for every <b>b</b> · (e) <span class="mono">det(A) ≠ 0</span> · (f) the columns of <i class="v">A</i> are linearly independent · (g) the columns of <i class="v">A</i> span ℝⁿ · (h) the columns of <i class="v">A</i> form a basis for ℝⁿ</p></div>
+</section>
+
+<section class="section" id="s-quiz">
+  <div class="sec-head"><span class="sec-num">8.6</span><h2>Check yourself</h2></div>
+  <div class="quiz" data-id="l8">
+    <div class="quiz-top"><h3>Chapter 8 quiz</h3><span class="quiz-score"></span></div>
+    <div class="q" data-a="1"><div class="q-text">Do <span class="mono">(1, 0, 0)</span> and <span class="mono">(0, 1, 0)</span> span ℝ³?</div>
+      <div class="q-opts"><button class="q-opt">yes</button><button class="q-opt">no: every combination has third component 0</button><button class="q-opt">yes, because they are independent</button><button class="q-opt">no: they are dependent</button></div>
+      <div class="q-fb">They span only the xy-plane. (They are independent, but independence alone doesn't give spanning.)</div></div>
+    <div class="q" data-a="2"><div class="q-text"><span class="mono">span{(2, 1)}</span> in ℝ² is …</div>
+      <div class="q-opts"><button class="q-opt">the single point (2, 1)</button><button class="q-opt">all of ℝ²</button><button class="q-opt">the line through the origin in the direction (2, 1)</button><button class="q-opt">the segment from 0 to (2, 1)</button></div>
+      <div class="q-fb">All multiples <span class="mono">c(2, 1)</span> for every real <i>c</i>, positive and negative: a whole line through 0.</div></div>
+    <div class="q" data-a="0"><div class="q-text">Is <span class="mono">{(1, 3), (−2, −6)}</span> linearly independent?</div>
+      <div class="q-opts"><button class="q-opt">no: (−2, −6) = −2(1, 3)</button><button class="q-opt">yes</button><button class="q-opt">yes, because neither is the zero vector</button><button class="q-opt">only in ℝ³</button></div>
+      <div class="q-fb"><span class="mono">2(1, 3) + 1(−2, −6) = 0</span> is a nontrivial solution. The two vectors lie on one line.</div></div>
+    <div class="q" data-a="3"><div class="q-text">A set of vectors that contains the zero vector is …</div>
+      <div class="q-opts"><button class="q-opt">always independent</button><button class="q-opt">independent if the other vectors are</button><button class="q-opt">a basis</button><button class="q-opt">always dependent</button></div>
+      <div class="q-fb">Coefficient 1 on the zero vector and 0 on the rest gives a nontrivial combination equal to 0.</div></div>
+    <div class="q" data-a="1"><div class="q-text">Three vectors in ℝ³ are the columns of <i class="v">A</i>, and <span class="mono">det(A) = 0</span>. Then the vectors …</div>
+      <div class="q-opts"><button class="q-opt">are independent and span ℝ³</button><button class="q-opt">are dependent and do not span ℝ³</button><button class="q-opt">are independent but do not span ℝ³</button><button class="q-opt">are dependent but span ℝ³</button></div>
+      <div class="q-fb">det = 0 means <span class="mono">Ac = 0</span> has nontrivial solutions (dependent) and some <span class="mono">Ac = b</span> have none (not spanning). For n vectors in ℝⁿ the two always go together.</div></div>
+    <div class="q" data-a="2"><div class="q-text">A basis for a vector space <i class="v">V</i> is a set that …</div>
+      <div class="q-opts"><button class="q-opt">spans V</button><button class="q-opt">is linearly independent</button><button class="q-opt">is linearly independent and spans V</button><button class="q-opt">contains the zero vector</button></div>
+      <div class="q-fb">Both conditions: enough vectors to reach everything, and none to spare.</div></div>
+    <div class="q" data-a="1"><div class="q-text">What is the dimension of <span class="mono">P₂</span>, the polynomials of degree at most 2?</div>
+      <div class="q-opts"><button class="q-opt">2</button><button class="q-opt">3</button><button class="q-opt">1</button><button class="q-opt">infinite</button></div>
+      <div class="q-fb">Its standard basis <span class="mono">{1, x, x²}</span> has three vectors.</div></div>
+    <div class="q" data-a="0"><div class="q-text">What is <span class="mono">dim span{(1, 2, 3), (2, 4, 6)}</span>?</div>
+      <div class="q-opts"><button class="q-opt">1</button><button class="q-opt">2</button><button class="q-opt">3</button><button class="q-opt">0</button></div>
+      <div class="q-fb"><span class="mono">(2, 4, 6) = 2(1, 2, 3)</span>, so the span is a line, with basis <span class="mono">{(1, 2, 3)}</span>.</div></div>
+    <div class="q" data-a="3"><div class="q-text">What are the coordinates of <span class="mono">(3, 5)</span> relative to the basis <span class="mono">{(1, 1), (1, −1)}</span>?</div>
+      <div class="q-opts"><button class="q-opt">(3, 5)</button><button class="q-opt">(1, 2)</button><button class="q-opt">(−1, 4)</button><button class="q-opt">(4, −1)</button></div>
+      <div class="q-fb">Solve <span class="mono">c₁ + c₂ = 3, c₁ − c₂ = 5</span>: c₁ = 4, c₂ = −1. Check: <span class="mono">4(1, 1) − (1, −1) = (3, 5)</span>.</div></div>
+    <div class="row"><button class="btn quiz-reset" type="button">↺ reset quiz</button></div>
+  </div>
+</section>
+
+<section class="section" id="s-sum">
+  <div class="sec-head"><span class="sec-num">✓</span><h2>Summary</h2></div>
+  <div class="summary"><ul>
+    <li><i>S</i> spans <i>V</i> if every vector of <i>V</i> is a linear combination of <i>S</i>. span(<i>S</i>), the set of all such combinations, is the smallest subspace containing <i>S</i>.</li>
+    <li>To test spanning, solve <i>c</i>₁<i>v</i>₁ + ⋯ + <i>c</i>ₖ<i>v</i>ₖ = <i>u</i> for an arbitrary <i>u</i>; the coefficient matrix has the vectors as columns.</li>
+    <li><i>S</i> is linearly independent if <i>c</i>₁<i>v</i>₁ + ⋯ + <i>c</i>ₖ<i>v</i>ₖ = 0 only for <i>c</i> = 0; otherwise dependent, and then some vector is a combination of the others. A set containing 0 is dependent.</li>
+    <li>For <i>n</i> vectors in ℝⁿ: det ≠ 0 ⇔ independent ⇔ spanning ⇔ basis. Geometrically: dependent = on one line (two vectors) or in one plane (three in ℝ³).</li>
+    <li>A basis is independent and spanning; every vector has unique coordinates relative to it. Standard bases: <i>e</i>₁, …, <i>e</i>ₙ for ℝⁿ, {1, <i>x</i>, <i>x</i>²} for <i>P</i>₂.</li>
+    <li>dim(<i>V</i>) is the number of vectors in any basis: dim ℝⁿ = <i>n</i>, dim <i>P</i>₂ = 3. The dimension of a span is the rank of the matrix of its vectors (<code>np.linalg.matrix_rank</code>).</li>
+  </ul></div>
+</section>
+
+<div id="lec-nav"></div>
+</main>
+<aside class="toc"></aside>
+</div>
+
+<script>
+document.addEventListener('ds:ready', () => {
+  const { M, F, Fr, matInput } = LA;
+  const { m, fmt, clamp, defs, plane, arrow, line, label, dot, draggable, snap, col } = LP;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const MX = window.DS_MX;
+
+  /* ---- Lab: span in the plane ---- */
+  (() => {
+    const svg = $('#sp-svg'), S = 25, ox = 180, oy = 150, id = 'sp';
+    const P = ([x, y]) => [ox + x * S, oy - y * S];
+    const pts = [[2, 1], [-1, 2], [3, -2]];
+    let n = 2;
+    const A = $('#sp-a'), B = $('#sp-b');
+    const par = x => x < 0 ? '(' + m(x) + ')' : String(x);
+    const tm = (c, name) => c === 1 ? name : c === -1 ? '−' + name : fmt(c, 3) + name;
+    function relation(u, v, w) {
+      const d = u[0] * v[1] - u[1] * v[0];
+      if (d !== 0) { const a = (w[0] * v[1] - w[1] * v[0]) / d, b = (u[0] * w[1] - u[1] * w[0]) / d; return `w = ${tm(a, 'u')} ${b < 0 ? '−' : '+'} ${tm(Math.abs(b), 'v')}`; }
+      if (u[0] || u[1]) { if (v[0] || v[1]) { const k = u[0] ? v[0] / u[0] : v[1] / u[1]; return `v = ${tm(k, 'u')}`; } return 'v = 0'; }
+      return 'u = 0';
+    }
+    function draw() {
+      const [u, v, w] = pts, a = +A.value, b = +B.value;
+      $('#sp-av').textContent = m(a); $('#sp-bv').textContent = m(b);
+      const vs = n === 3 ? [u, v, w] : [u, v];
+      const nz = vs.filter(p => p[0] || p[1]);
+      let rank = 0, dir = null;
+      if (nz.length) { rank = 1; dir = nz[0]; for (const p of nz) if (p[0] * dir[1] - p[1] * dir[0] !== 0) rank = 2; }
+      let g = defs(id);
+      if (rank === 2) g += `<rect x="0" y="0" width="360" height="300" style="fill:var(--py-yellow);opacity:.16"/>`;
+      g += plane(S, ox, oy);
+      if (rank === 1) g += line(P, dir, 'stroke:var(--py-yellow);stroke-width:10;opacity:.5');
+      const c = [a * u[0] + b * v[0], a * u[1] + b * v[1]];
+      g += arrow(id, P, [0, 0], [a * u[0], a * u[1]], 'b', 'opacity:.45;stroke-dasharray:5 4') + arrow(id, P, [a * u[0], a * u[1]], c, 'g', 'opacity:.45;stroke-dasharray:5 4') + arrow(id, P, [0, 0], c, 'k');
+      g += arrow(id, P, [0, 0], u, 'b') + arrow(id, P, [0, 0], v, 'g') + (n === 3 ? arrow(id, P, [0, 0], w, 'c') : '');
+      g += dot(P, u, 0, 'b') + dot(P, v, 1, 'g') + label(P, u, 'u', 'b', 10, 16) + label(P, v, 'v', 'g', 10, 16);
+      if (n === 3) g += dot(P, w, 2, 'c') + label(P, w, 'w', 'c', 10, 16);
+      svg.innerHTML = g;
+      const d = u[0] * v[1] - u[1] * v[0];
+      $('#sp-out').innerHTML = `<span class="mono">${m(a)}</span>${col(u)}<span class="op">+</span><span class="mono">${m(b)}</span>${col(v)}<span class="op">=</span>${col(c.map(x => +x.toFixed(2)))}<span style="width:1rem"></span><span class="mono">det[u v] = ${m(u[0])}·${par(v[1])} − ${par(u[1])}·${par(v[0])} = ${m(d)}</span>`;
+      const msg = $('#sp-msg');
+      const span = rank === 2 ? 'all of ℝ² (shaded)' : rank === 1 ? 'a line through the origin' : 'just the point 0';
+      if (n === 2) {
+        const ind = d !== 0;
+        msg.className = 'msg ' + (ind ? 'ok' : 'bad');
+        msg.innerHTML = ind ? `<b>Independent</b> (det ≠ 0): u and v don't lie on one line. They span ${span}, so {u, v} is a <b>basis</b> for ℝ²; every point is a·u + b·v for exactly one (a, b).` : `<b>Dependent</b> (det = 0): ${relation(u, v)}. They lie on one line, so their span is only ${span}, and points off it can't be reached.`;
+      } else {
+        msg.className = 'msg bad';
+        msg.innerHTML = `<b>Three vectors in ℝ² are always dependent.</b> Here ${relation(u, v, w)}. The span is ${span}: ${rank === 2 ? 'w adds nothing new, so a basis needs only two of the three' : 'the vectors are all on one line'}.`;
+      }
+    }
+    $$('#sp-n .btn').forEach(bt => bt.addEventListener('click', () => { $$('#sp-n .btn').forEach(x => x.classList.toggle('on', x === bt)); n = +bt.dataset.n; draw(); }));
+    [A, B].forEach(s => s.addEventListener('input', draw));
+    draggable(svg, pts, snap(S, ox, oy, [-6, -5], [6, 5]), draw);
+    draw();
+  })();
+
+  /* ---- Lab: independence checker ---- */
+  (() => {
+    const EX = [
+      [[1, 0, -2], [2, 1, 0], [3, 2, 1]],
+      [[1, 5, 3], [-2, 6, 2], [3, -1, 1]],
+      [[1, 2, 3], [2, 9, 3], [1, 0, 4]],
+      [[1, -2], [2, 4], [3, 1]]
+    ];
+    let k = 3, cur = EX[0].map(r => r.slice()), inp;
+    function build() { inp = matInput($('#in-m'), 3, k, cur, { name: 'vector entry' }); inp.on(run); run(); }
+    const lcm = (a, b) => { const g = (x, y) => y ? g(y, x % y) : x; return a / g(a, b) * b; };
+    function run() {
+      const A = inp.get();
+      if (!A) { $('#in-v').innerHTML = '<span class="no">enter a number or fraction in every box</span>'; return; }
+      cur = A.map(r => r.map(x => x.toString()));
+      const R = M.rref(A), piv = [];
+      R.forEach(row => { const c = M.leadCol(row, k); if (c >= 0) piv.push(c); });
+      const rank = piv.length, free = [...Array(k).keys()].filter(c => !piv.includes(c));
+      $('#in-r').innerHTML = MX(M.str(R).map(r => r.map(m)), { hl: undefined });
+      const ind = rank === k, spans = rank === 3;
+      $('#in-v').innerHTML = `<span class="${ind ? 'yes' : 'no'}">${ind ? 'linearly independent' : 'linearly dependent'}</span><span class="${spans ? 'yes' : 'no'}">${spans ? 'spans ℝ³' : 'does not span ℝ³'}</span><span class="${ind && spans ? 'yes' : 'no'}">${ind && spans ? 'a basis for ℝ³' : 'not a basis for ℝ³'}</span><span>rank ${rank} · span has dimension ${rank}</span>${k === 3 ? `<span>det = ${m(M.det(A).toString())}</span>` : ''}`;
+      let why = `Pivots in column${piv.length === 1 ? '' : 's'} ${piv.map(c => c + 1).join(', ') || '(none)'}. `;
+      if (free.length) {
+        const f = free[0], c = Array(k).fill(F(0)); c[f] = F(1);
+        R.forEach(row => { const p = M.leadCol(row, k); if (p >= 0) c[p] = row[f].neg(); });
+        const L = c.reduce((a, x) => lcm(a, x.d), 1), ci = c.map(x => x.mul(L));
+        const terms = ci.map((x, i) => x.zero ? '' : `${x.sign() < 0 ? '− ' : '+ '}${Math.abs(x.num()) === 1 ? '' : Math.abs(x.num())}v${'₁₂₃₄'[i]}`).filter(Boolean).join(' ').replace(/^\+ /, '').replace(/^− /, '−');
+        why += `Column ${f + 1} has no pivot, so c${'₁₂₃₄'[f]} is a free variable and <span class="mono">c₁v₁ + ⋯ = 0</span> has nontrivial solutions, for example <span class="mono">${terms} = 0</span>. `;
+      } else why += 'Every column has a pivot: no free variables, so the only solution of c₁v₁ + ⋯ = 0 is c = 0. ';
+      why += spans ? 'Three pivot rows: every b ∈ ℝ³ can be reached.' : `Only ${rank} pivot row${rank === 1 ? '' : 's'}: the vectors span a ${rank === 2 ? 'plane' : rank === 1 ? 'line' : 'point'} through the origin, not all of ℝ³.`;
+      $('#in-why').innerHTML = why;
+    }
+    $$('#in-k .btn').forEach(b => b.addEventListener('click', () => {
+      $$('#in-k .btn').forEach(x => x.classList.toggle('on', x === b)); const nk = +b.dataset.k;
+      cur = cur.map(r => { const s = r.slice(0, nk); while (s.length < nk) s.push(s.length === 3 ? '1' : '0'); return s; });
+      k = nk; build();
+    }));
+    $$('#in-ex .btn').forEach(b => b.addEventListener('click', () => {
+      cur = EX[+b.dataset.e].map(r => r.slice()); k = cur[0].length;
+      $$('#in-k .btn').forEach(x => x.classList.toggle('on', +x.dataset.k === k)); build();
+    }));
+    build();
+  })();
+});
+</script>
+</body>
+</html>

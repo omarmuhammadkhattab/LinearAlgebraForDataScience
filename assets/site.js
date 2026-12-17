@@ -9,6 +9,11 @@
     { id: 'l3', href: 'lecture3.html', short: 'Ch 3', title: 'Systems of Linear Equations' },
     { id: 'l4', href: 'lecture4.html', short: 'Ch 4', title: 'Determinants' },
     { id: 'l5', href: 'lecture5.html', short: 'Ch 5', title: 'Vectors' },
+    { id: 'l6', href: 'lecture6.html', short: 'Ch 6', title: 'Norm, dot product & transformations' },
+    { id: 'l7', href: 'lecture7.html', short: 'Ch 7', title: 'Vector spaces & subspaces' },
+    { id: 'l8', href: 'lecture8.html', short: 'Ch 8', title: 'Span, independence & basis' },
+    { id: 'l9', href: 'lecture9.html', short: 'Ch 9', title: 'Eigenvalues & PCA' },
+    { id: 'l10', href: 'lecture10.html', short: 'Ch 10', title: 'Dot product applications' },
     { id: 'ref', href: 'reference.html', short: 'Formulas', title: 'Cheat sheet' }
   ];
   window.DS_PAGES = PAGES;
@@ -36,6 +41,7 @@
       <div class="links">${PAGES.map(p => `<a href="${p.href}" class="${p.id === id ? 'active' : ''}">${p.short}</a>`).join('')}</div>
       <button class="theme-btn" type="button" aria-label="Switch light or dark theme" title="Light / dark">◐</button>`;
     document.body.prepend(bar);
+    { const L = $('.links', bar), a = $('a.active', L); if (a && L.scrollWidth > L.clientWidth) L.scrollLeft = a.offsetLeft - L.offsetLeft - (L.clientWidth - a.offsetWidth) / 2; }
     const prog = document.createElement('div'); prog.className = 'progress'; document.body.prepend(prog);
     $('.theme-btn', bar).addEventListener('click', () => { const n = isDark() ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', n); store.set('theme', n); });
     addEventListener('scroll', () => { const h = document.documentElement; prog.style.width = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight) * 100) + '%'; }, { passive: true });

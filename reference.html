@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=3">
-<script src="assets/site.js?v=3"></script>
+<link rel="stylesheet" href="assets/style.css?v=4">
+<script src="assets/site.js?v=4"></script>
 <style>
 .content .grid{grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr))}
 .obj pre.hl-py{font-family:var(--f-mono);font-size:.8rem;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:.55rem .75rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:.4rem 0}
@@ -28,7 +28,7 @@ dl.gl dd{color:var(--ink2)}
 <header class="hero">
   <div class="hero-inner">
     <div>
-      <div class="eyebrow">reference <b>·</b> chapters 1–5</div>
+      <div class="eyebrow">reference <b>·</b> chapters 1–10</div>
       <h1>Every formula on <span class="u">one page</span>.</h1>
       <p class="lead">Definitions, rules and methods from every chapter, short and searchable, each with the NumPy or SymPy line that computes it. Each card says which chapter it comes from, so you can jump back for the full explanation.</p>
     </div>
@@ -38,7 +38,7 @@ dl.gl dd{color:var(--ink2)}
 
 <div class="page">
 <main class="content">
-  <input class="txt" id="ref-search" type="search" placeholder="Search the cheat sheet… (e.g. transpose, cofactor, echelon, inverse)" aria-label="Search the cheat sheet">
+  <input class="txt" id="ref-search" type="search" placeholder="Search the cheat sheet… (e.g. transpose, cofactor, basis, eigenvalue, PCA)" aria-label="Search the cheat sheet">
   <p class="small muted" id="ref-count"></p>
 
 <section class="section" id="r-mat">
@@ -136,8 +136,79 @@ grey = img @ np.array([0.299, 0.587, 0.114])</pre><div class="from">chapter 5 ·
   </div>
 </section>
 
+<section class="section" id="r-tf">
+  <div class="sec-head"><span class="sec-num">6</span><h2>Norm, dot product &amp; transformations</h2></div>
+  <div class="grid">
+    <div class="obj"><div class="ty"><b>norm</b> (length)</div><div class="bd"><div class="f">‖v‖ = √(v₁² + ⋯ + vₙ²) (Pythagoras)<br>‖v‖ ≥ 0, ‖v‖ = 0 ⇔ v = 0 · ‖kv‖ = |k|‖v‖<br>distance d(u, v) = ‖u − v‖</div><pre class="hl-py">np.linalg.norm(v)
+np.linalg.norm(u - v)  # distance</pre><div class="from">chapter 6 · 6.1</div></div></div>
+    <div class="obj"><div class="ty"><b>unit</b> vectors</div><div class="bd"><div class="f">‖u‖ = 1 · normalize: u = v / ‖v‖ (v ≠ 0)<br>standard: i, j, k · e₁, …, eₙ<br>v = v₁e₁ + v₂e₂ + ⋯ + vₙeₙ</div><pre class="hl-py">v / np.linalg.norm(v)
+np.eye(n)  # rows are e1 … en</pre><div class="from">chapter 6 · 6.2, 6.3</div></div></div>
+    <div class="obj"><div class="ty"><b>dot product</b></div><div class="bd"><div class="f">u · v = u₁v₁ + ⋯ + uₙvₙ (a scalar)<br>v · v = ‖v‖² · u · v = v · u<br>u · (v + w) = u · v + u · w · k(u · v) = (ku) · v</div><pre class="hl-py">u @ v; np.dot(u, v)
+u * v  # component-wise, NOT the dot product</pre><div class="from">chapter 6 · 6.4</div></div></div>
+    <div class="obj"><div class="ty">matrix <b>transformation</b></div><div class="bd"><div class="f">T(x) = Ax, A m × n: ℝⁿ → ℝᵐ<br>domain, codomain, image<br>columns of A = T(e₁), …, T(eₙ)</div><pre class="hl-py">A @ x
+A @ pts  # pts: one point per column</pre><div class="from">chapter 6 · 6.5</div></div></div>
+    <div class="obj"><div class="ty">standard <b>matrices</b> of ℝ²</div><div class="bd"><div class="f">reflect x-axis [1 0; 0 −1] · y-axis [−1 0; 0 1] · y = x [0 1; 1 0]<br>dilation / contraction rI · identity I<br>rotation θ [cos θ −sin θ; sin θ cos θ]<br>shear x [1 k; 0 1] · shear y [1 0; k 1]<br>expand / compress [k 0; 0 1], [1 0; 0 k]</div><pre class="hl-py">t = np.radians(90)
+R = np.array([[np.cos(t), -np.sin(t)], [np.sin(t), np.cos(t)]])</pre><div class="from">chapter 6 · 6.6</div></div></div>
+    <div class="obj"><div class="ty"><b>composition</b> &amp; translation</div><div class="bd"><div class="f">T₁ then T₂: T₂(T₁(x)) = A₂A₁x (right to left)<br>order matters: A₂A₁ ≠ A₁A₂ in general<br>translation u + v is <b>not</b> a matrix transformation (moves 0)</div><pre class="hl-py">A = A3 @ A2 @ A1  # A1 is applied first</pre><div class="from">chapter 6 · 6.7, 6.8</div></div></div>
+  </div>
+</section>
+
+<section class="section" id="r-vs">
+  <div class="sec-head"><span class="sec-num">7</span><h2>Vector spaces &amp; subspaces</h2></div>
+  <div class="grid">
+    <div class="obj"><div class="ty">vector space <b>axioms</b></div><div class="bd"><div class="f">1 u + v ∈ V · 2 u + v = v + u · 3 associative<br>4 a zero vector 0 · 5 negatives −u<br>6 ku ∈ V · 7 k(u + v) = ku + kv · 8 (k + m)u = ku + mu<br>9 k(mu) = (km)u · 10 1u = u</div><div class="from">chapter 7 · 7.1</div></div></div>
+    <div class="obj"><div class="ty"><b>examples</b> &amp; non-examples</div><div class="bd"><div class="f">vector spaces: ℝⁿ, m × n matrices, polynomials Pₙ<br>not: first quadrant (−u leaves it)<br>not: ku = (ku₁, 0) (1u ≠ u)<br>one counterexample to one axiom is enough</div><div class="from">chapter 7 · 7.2, 7.3</div></div></div>
+    <div class="obj"><div class="ty"><b>subspace</b> test</div><div class="bd"><div class="f">W ⊆ V is a subspace ⇔<br>(a) u + v ∈ W (b) ku ∈ W (c) 0 ∈ W<br>no 0 ⇒ not a subspace<br>in ℝ²: {0}, lines through 0, ℝ²<br>solutions of Ax = 0 always form one</div><pre class="hl-py">sp.Matrix(A).nullspace()  # basis of {x : Ax = 0}</pre><div class="from">chapter 7 · 7.4</div></div></div>
+  </div>
+</section>
+
+<section class="section" id="r-basis">
+  <div class="sec-head"><span class="sec-num">8</span><h2>Span, independence, basis &amp; dimension</h2></div>
+  <div class="grid">
+    <div class="obj"><div class="ty"><b>span</b></div><div class="bd"><div class="f">span(S) = all c₁v₁ + ⋯ + cₖvₖ (a subspace)<br>S spans V ⇔ every vector of V is a combination<br>test: solve [v₁ ⋯ vₖ] c = u for arbitrary u</div><pre class="hl-py">A = np.column_stack([v1, v2, v3])
+np.linalg.matrix_rank(A) == 3  # spans R^3?</pre><div class="from">chapter 8 · 8.1, 8.2</div></div></div>
+    <div class="obj"><div class="ty">linear <b>independence</b></div><div class="bd"><div class="f">c₁v₁ + ⋯ + cₖvₖ = 0 only for c = 0<br>dependent ⇔ some vᵢ is a combination of the others<br>a set containing 0 is dependent<br>2 vectors: not on one line · 3 in ℝ³: not in one plane</div><pre class="hl-py">sp.Matrix(A).rref()  # pivot in every column?
+sp.Matrix(A).nullspace()  # [] = independent</pre><div class="from">chapter 8 · 8.3</div></div></div>
+    <div class="obj"><div class="ty"><b>det</b> test</div><div class="bd"><div class="f">n vectors in ℝⁿ as columns of A:<br>det A ≠ 0 ⇔ independent ⇔ span ℝⁿ ⇔ basis<br>det A = 0 ⇔ dependent, don't span</div><pre class="hl-py">np.linalg.det(np.column_stack([v1, v2, v3]))</pre><div class="from">chapter 8 · 8.3, 8.4</div></div></div>
+    <div class="obj"><div class="ty"><b>basis</b> &amp; coordinates</div><div class="bd"><div class="f">basis = independent + spanning<br>standard: e₁, …, eₙ · {1, x, x²} for P₂<br>coordinates: the unique c with c₁v₁ + ⋯ + cₙvₙ = x</div><pre class="hl-py">c = np.linalg.solve(B, x)  # B: basis vectors as columns</pre><div class="from">chapter 8 · 8.4</div></div></div>
+    <div class="obj"><div class="ty"><b>dimension</b></div><div class="bd"><div class="f">dim V = number of vectors in any basis<br>dim ℝⁿ = n · dim P₂ = 3 · dim(2 × 2) = 4 · dim{0} = 0<br>dim span(S) = rank of [v₁ ⋯ vₖ]</div><pre class="hl-py">np.linalg.matrix_rank(A)</pre><div class="from">chapter 8 · 8.5</div></div></div>
+    <div class="obj"><div class="ty"><b>equivalent</b> statements</div><div class="bd"><div class="f">A n × n: invertible ⇔ Ax = 0 only trivially ⇔ RREF = I<br>⇔ Ax = b has one solution for all b ⇔ det A ≠ 0<br>⇔ columns independent ⇔ columns span ℝⁿ ⇔ basis<br>⇔ 0 is not an eigenvalue</div><div class="from">chapter 8 · 8.5, chapter 9 · 9.4</div></div></div>
+  </div>
+</section>
+
+<section class="section" id="r-eig">
+  <div class="sec-head"><span class="sec-num">9</span><h2>Eigenvalues, eigenvectors &amp; PCA</h2></div>
+  <div class="grid">
+    <div class="obj"><div class="ty"><b>eigenvalue</b> &amp; eigenvector</div><div class="bd"><div class="f">Ax = λx with x ≠ 0<br>λ &gt; 0 same direction · λ &lt; 0 reversed<br>multiples of an eigenvector are eigenvectors</div><pre class="hl-py">vals, vecs = np.linalg.eig(A)  # vectors = columns
+np.allclose(A @ vecs[:, 0], vals[0] * vecs[:, 0])</pre><div class="from">chapter 9 · 9.1</div></div></div>
+    <div class="obj"><div class="ty"><b>characteristic</b> equation</div><div class="bd"><div class="f">det(λI − A) = 0 → eigenvalues<br>(λI − A)x = 0 → eigenvectors (eigenspace)<br>2 × 2: λ² − (tr A)λ + det A = 0</div><pre class="hl-py">lam = sp.symbols('lambda')
+sp.factor((lam * sp.eye(n) - M).det())
+M.eigenvects()  # (λ, multiplicity, basis)</pre><div class="from">chapter 9 · 9.2</div></div></div>
+    <div class="obj"><div class="ty"><b>multiplicity</b> &amp; shortcuts</div><div class="bd"><div class="f">algebraic: power of (λ − λ₀) · geometric: dim of eigenspace<br>1 ≤ geometric ≤ algebraic<br>triangular: eigenvalues = diagonal<br>Π λ = det A · Σ λ = tr A · invertible ⇔ λ = 0 not one</div><div class="from">chapter 9 · 9.3, 9.4</div></div></div>
+    <div class="obj"><div class="ty">dimensionality <b>reduction</b></div><div class="bd"><div class="f">why: curse of dimensionality, better models, visualization, less noise<br>selection (filter, wrapper, embedded) keeps columns<br>extraction (PCA, t-SNE, LDA) builds new ones<br>zero-variance features carry no information</div><pre class="hl-py">X.var(axis=0, ddof=1)</pre><div class="from">chapter 9 · 9.5</div></div></div>
+    <div class="obj"><div class="ty"><b>covariance</b> matrix</div><div class="bd"><div class="f">cov(xᵢ, xⱼ) = Σ (xₖᵢ − x̄ᵢ)(xₖⱼ − x̄ⱼ) / (n − 1)<br>diagonal = variances · symmetric<br>variance along unit u: uᵀCu</div><pre class="hl-py">Xc = X - X.mean(axis=0)
+C = Xc.T @ Xc / (len(X) - 1)  # = np.cov(X.T)</pre><div class="from">chapter 9 · 9.6</div></div></div>
+    <div class="obj"><div class="ty"><b>PCA</b> steps</div><div class="bd"><div class="f">center → covariance C → eigenvalues (variances) → unit eigenvectors (directions) → sort, largest first → V = top k → Z = X<sub>c</sub>V<br>share kept = Σ kept λ / Σ all λ</div><pre class="hl-py">vals, vecs = np.linalg.eigh(C)
+order = np.argsort(vals)[::-1]
+Z = Xc @ vecs[:, order[:k]]</pre><div class="from">chapter 9 · 9.6, 9.7</div></div></div>
+  </div>
+</section>
+
+<section class="section" id="r-dot">
+  <div class="sec-head"><span class="sec-num">10</span><h2>Dot product applications</h2></div>
+  <div class="grid">
+    <div class="obj"><div class="ty"><b>polar</b> form &amp; angle</div><div class="bd"><div class="f">a · b = ‖a‖‖b‖cos θ · in ℝ²: r<sub>A</sub>r<sub>B</sub>cos(θ<sub>A</sub> − θ<sub>B</sub>)<br>cos θ = u · v / (‖u‖‖v‖)<br>u · v &gt; 0 acute · = 0 right angle · &lt; 0 obtuse</div><pre class="hl-py">np.degrees(np.arccos(u @ v / (np.linalg.norm(u) * np.linalg.norm(v))))
+np.cos(np.radians(60))  # trig uses radians</pre><div class="from">chapter 10 · 10.1</div></div></div>
+    <div class="obj"><div class="ty"><b>orthogonal</b></div><div class="bd"><div class="f">u ⊥ v ⇔ u · v = 0<br>0 is orthogonal to every vector<br>orthogonal set: every pair orthogonal</div><pre class="hl-py">np.isclose(u @ v, 0)</pre><div class="from">chapter 10 · 10.2</div></div></div>
+    <div class="obj"><div class="ty"><b>projection</b></div><div class="bd"><div class="f">proj<sub>v</sub> u = (u · v / v · v) v (the shadow)<br>u − proj<sub>v</sub> u is orthogonal to v<br>scalar projection u · v / ‖v‖</div><pre class="hl-py">(u @ v) / (v @ v) * v</pre><div class="from">chapter 10 · 10.3</div></div></div>
+    <div class="obj"><div class="ty"><b>cosine similarity</b></div><div class="bd"><div class="f">sim(A, B) = A · B / (‖A‖‖B‖) ∈ [−1, 1]<br>1 same direction · 0 orthogonal · −1 opposite<br>ignores length: sim(v, 10v) = 1</div><pre class="hl-py">a @ b / (np.linalg.norm(a) * np.linalg.norm(b))</pre><div class="from">chapter 10 · 10.4</div></div></div>
+    <div class="obj"><div class="ty"><b>recommender</b> systems</div><div class="bd"><div class="f">content-based: item features vs the user's profile<br>collaborative: similar users (cosine, Pearson)<br>hybrid: both<br>collect → vectors → similarity → predict / rank → recommend</div><div class="from">chapter 10 · 10.5, 10.6</div></div></div>
+    <div class="obj"><div class="ty">predicting a <b>rating</b></div><div class="bd"><div class="f">compare users on the items both rated<br>r̂(u, i) = Σ sim(u, v)·r(v, i) / Σ sim(u, v)</div><pre class="hl-py">pred = sims @ ratings / sims.sum()</pre><div class="from">chapter 10 · 10.7</div></div></div>
+  </div>
+</section>
+
 <section class="section" id="r-py">
-  <div class="sec-head"><span class="sec-num">6</span><h2>NumPy &amp; SymPy at a glance</h2></div>
+  <div class="sec-head"><span class="sec-num">11</span><h2>NumPy &amp; SymPy at a glance</h2></div>
   <div class="grid">
     <div class="obj"><div class="ty"><b>NumPy</b> (floating point)</div><div class="bd"><pre class="hl-py">import numpy as np
 A = np.array([[1, 2], [3, 4]])
@@ -148,6 +219,10 @@ np.linalg.inv(A)
 np.linalg.det(A)
 np.linalg.solve(A, b)
 np.linalg.matrix_rank(A)
+np.linalg.norm(v), u @ v
+np.linalg.eig(A), np.linalg.eigh(C)
+np.cov(X.T)  # covariance matrix
+np.radians(deg), np.degrees(rad)
 np.allclose(X, Y)  # compare floats</pre></div></div>
     <div class="obj"><div class="ty"><b>SymPy</b> (exact)</div><div class="bd"><pre class="hl-py">import sympy as sp
 M = sp.Matrix([[1, 2], [3, 4]])
@@ -155,6 +230,8 @@ M.T, M * N, M.trace(), M**3
 M.inv(), M.det()
 M.rref()  # (RREF, pivot columns)
 M.adjugate(), M.cofactor_matrix()
+M.nullspace(), M.rank()
+M.eigenvals(), M.eigenvects()
 x, y = sp.symbols('x y')
 sp.linsolve((M, sp.Matrix([5, 6])), x, y)
 A, B = sp.symbols('A B', commutative=False)</pre></div></div>
@@ -162,7 +239,7 @@ A, B = sp.symbols('A B', commutative=False)</pre></div></div>
 </section>
 
 <section class="section" id="r-gloss">
-  <div class="sec-head"><span class="sec-num">7</span><h2>Glossary</h2></div>
+  <div class="sec-head"><span class="sec-num">12</span><h2>Glossary</h2></div>
   <dl class="gl">
     <dt>scalar</dt><dd>a single number</dd>
     <dt>vector</dt><dd>an ordered list of numbers, written as a row or a column</dd>
@@ -195,6 +272,39 @@ A, B = sp.symbols('A B', commutative=False)</pre></div></div>
     <dt>zero vector</dt><dd>0 = (0, …, 0); u + 0 = u</dd>
     <dt>parallel vectors</dt><dd>vectors that are scalar multiples of each other</dd>
     <dt>linear combination</dt><dd>a sum of scalar multiples, k₁v₁ + ⋯ + kᵣvᵣ</dd>
+    <dt>norm</dt><dd>the length of a vector, ‖v‖ = √(v · v)</dd>
+    <dt>unit vector</dt><dd>a vector of norm 1</dd>
+    <dt>dot product (inner product)</dt><dd>u · v = u₁v₁ + ⋯ + uₙvₙ, a scalar</dd>
+    <dt>matrix transformation</dt><dd>T(x) = Ax, from ℝⁿ to ℝᵐ</dd>
+    <dt>domain / codomain / image</dt><dd>the allowed inputs / the space the outputs live in / the output T(x) for one input</dd>
+    <dt>shear</dt><dd>slides points parallel to an axis by an amount proportional to their distance from it</dd>
+    <dt>composition</dt><dd>applying one transformation after another; matrix A₂A₁</dd>
+    <dt>translation</dt><dd>T(u) = u + v; not a matrix transformation</dd>
+    <dt>vector space</dt><dd>a set with an addition and a scalar multiplication satisfying the ten axioms</dd>
+    <dt>closed under</dt><dd>an operation never takes you outside the set</dd>
+    <dt>subspace</dt><dd>a subset that is a vector space with the same operations</dd>
+    <dt>span</dt><dd>the set of all linear combinations of some vectors</dd>
+    <dt>spanning set</dt><dd>a set whose span is the whole space</dd>
+    <dt>linearly independent</dt><dd>c₁v₁ + ⋯ + cₖvₖ = 0 only when every c is 0</dd>
+    <dt>linearly dependent</dt><dd>some nontrivial combination gives 0; one vector is a combination of the others</dd>
+    <dt>basis</dt><dd>an independent spanning set</dd>
+    <dt>coordinates</dt><dd>the unique coefficients of a vector relative to a basis</dd>
+    <dt>dimension</dt><dd>the number of vectors in a basis</dd>
+    <dt>rank</dt><dd>the number of independent columns (pivots) of a matrix</dd>
+    <dt>eigenvalue / eigenvector</dt><dd>λ and x ≠ 0 with Ax = λx</dd>
+    <dt>characteristic equation</dt><dd>det(λI − A) = 0; its roots are the eigenvalues</dd>
+    <dt>eigenspace</dt><dd>all eigenvectors for one λ, together with 0</dd>
+    <dt>algebraic / geometric multiplicity</dt><dd>how often λ is a root / the dimension of its eigenspace</dd>
+    <dt>dimensionality reduction</dt><dd>reducing the number of features while keeping most of the information</dd>
+    <dt>variance</dt><dd>how spread out a feature is: Σ(x − x̄)² / (n − 1)</dd>
+    <dt>covariance matrix</dt><dd>the matrix of covariances between every pair of features</dd>
+    <dt>principal component</dt><dd>a unit eigenvector of the covariance matrix; PC1 has the largest variance</dd>
+    <dt>scree plot</dt><dd>bar chart of the variance explained by each principal component</dd>
+    <dt>orthogonal</dt><dd>perpendicular: u · v = 0</dd>
+    <dt>projection</dt><dd>proj_v u = (u · v / v · v) v, the shadow of u on the line of v</dd>
+    <dt>cosine similarity</dt><dd>A · B / (‖A‖‖B‖), the cosine of the angle between two vectors</dd>
+    <dt>content-based filtering</dt><dd>recommending items similar to those the user liked, by item features</dd>
+    <dt>collaborative filtering</dt><dd>recommending what similar users liked</dd>
   </dl>
 </section>
 

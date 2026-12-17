@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Linear Algebra for Data Science</title>
-<meta name="description" content="Free interactive notes on linear algebra for data science: matrices, inverses, linear systems, determinants and vectors, with live NumPy and SymPy in the browser.">
+<meta name="description" content="Free interactive notes on linear algebra for data science: matrices, inverses, linear systems, determinants, vectors, vector spaces, eigenvalues, PCA and cosine similarity, with live NumPy and SymPy in the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=3">
-<script src="assets/site.js?v=3"></script>
+<link rel="stylesheet" href="assets/style.css?v=4">
+<script src="assets/site.js?v=4"></script>
 </head>
 <body data-page="home">
 
@@ -19,8 +19,8 @@
       <div class="eyebrow">linear algebra <b>·</b> interactive notes <b>·</b> free</div>
       <h1>Linear Algebra for <span class="u">Data Science</span></h1>
       <p class="lead">Interactive notes for anyone who wants to understand the matrix maths behind data science and machine learning. Every idea is worked by hand, explored in a hands-on lab, and computed in Python — a real Python with NumPy and SymPy runs in your browser, so you can edit any cell and run it yourself. No installation, nothing to set up.</p>
-      <div class="tags"><span>matrices</span><span>matrix multiplication</span><span>inverses</span><span>row operations</span><span>linear systems</span><span>Gauss–Jordan</span><span>determinants</span><span>Cramer's rule</span><span>vectors</span><span>linear combinations</span><span>NumPy</span></div>
-      <div class="meta"><span><b>You need:</b> school algebra; basic Python helps for the code</span><span><b>Inside:</b> 5 chapters · 59 live cells · 30 labs · 5 quizzes</span></div>
+      <div class="tags"><span>matrices</span><span>matrix multiplication</span><span>inverses</span><span>row operations</span><span>linear systems</span><span>Gauss–Jordan</span><span>determinants</span><span>Cramer's rule</span><span>vectors</span><span>dot product</span><span>vector spaces</span><span>basis</span><span>eigenvalues</span><span>PCA</span><span>cosine similarity</span><span>NumPy</span></div>
+      <div class="meta"><span><b>You need:</b> school algebra; basic Python helps for the code</span><span><b>Inside:</b> 10 chapters · 103 live cells · 45 labs · 10 quizzes</span></div>
     </div>
     <div class="repl" aria-hidden="true"><span class="p">&gt;&gt;&gt;</span> import numpy as np<br><span class="p">&gt;&gt;&gt;</span> X = np.array([[1.2, 3], [0.8, 2]])<br><span class="p">&gt;&gt;&gt;</span> w = np.array([50, 10])<br><span class="p">&gt;&gt;&gt;</span> X @ w      <span class="c"># predictions</span><br><span class="o">array([90., 60.])</span><br><span class="p">&gt;&gt;&gt;</span> <span class="cursor"></span></div>
   </div>
@@ -74,11 +74,56 @@
         <div class="prog"></div>
       </div>
     </a>
+    <a class="lec" href="lecture6.html" data-id="l6">
+      <div class="ty">chapter <b>06</b> · lecture6.html</div>
+      <div class="bd">
+        <h3>Norm, Dot Product &amp; Matrix Transformations</h3>
+        <p>The length of a vector and unit vectors; the standard unit vectors; the dot product and its rules; transformations and matrix transformations; reflections, dilations, rotations and shears; composing transformations; translation and computer graphics.</p>
+        <div class="tags"><span>‖v‖</span><span>u · v</span><span>T(x) = Ax</span><span>rotation</span><span>shear</span><span>A₂A₁</span></div>
+        <div class="prog"></div>
+      </div>
+    </a>
+    <a class="lec" href="lecture7.html" data-id="l7">
+      <div class="ty">chapter <b>07</b> · lecture7.html</div>
+      <div class="bd">
+        <h3>Vector Spaces &amp; Subspaces</h3>
+        <p>The ten vector space axioms; ℝⁿ, matrices and polynomials as vector spaces; sets that fail the axioms and why; subspaces and the three-condition subspace test; which subsets of the plane are subspaces.</p>
+        <div class="tags"><span>10 axioms</span><span>closure</span><span>zero vector</span><span>subspace test</span></div>
+        <div class="prog"></div>
+      </div>
+    </a>
+    <a class="lec" href="lecture8.html" data-id="l8">
+      <div class="ty">chapter <b>08</b> · lecture8.html</div>
+      <div class="bd">
+        <h3>Span, Independence, Basis &amp; Dimension</h3>
+        <p>Spanning sets and the span of a set; linear independence and dependence; testing with elimination and determinants; the geometric picture; bases and coordinates; dimension and rank.</p>
+        <div class="tags"><span>span(S)</span><span>independent</span><span>det test</span><span>basis</span><span>dim</span><span>rank</span></div>
+        <div class="prog"></div>
+      </div>
+    </a>
+    <a class="lec" href="lecture9.html" data-id="l9">
+      <div class="ty">chapter <b>09</b> · lecture9.html</div>
+      <div class="bd">
+        <h3>Eigenvalues, Eigenvectors &amp; PCA</h3>
+        <p>Ax = λx; the characteristic equation; eigenspaces and multiplicity; triangular matrices and invertibility; dimensionality reduction; variance and the covariance matrix; principal component analysis step by step.</p>
+        <div class="tags"><span>Ax = λx</span><span>det(λI − A)</span><span>covariance</span><span>PCA</span><span>scree plot</span></div>
+        <div class="prog"></div>
+      </div>
+    </a>
+    <a class="lec" href="lecture10.html" data-id="l10">
+      <div class="ty">chapter <b>10</b> · lecture10.html</div>
+      <div class="bd">
+        <h3>Applications of the Dot Product</h3>
+        <p>The Cartesian and polar forms of the dot product; the angle between vectors; orthogonal vectors; projection; cosine similarity; recommendation systems with content-based and collaborative filtering.</p>
+        <div class="tags"><span>‖u‖‖v‖cos θ</span><span>orthogonal</span><span>projection</span><span>cosine similarity</span><span>recommenders</span></div>
+        <div class="prog"></div>
+      </div>
+    </a>
     <a class="lec" href="reference.html" data-id="ref">
       <div class="ty">reference · reference.html</div>
       <div class="bd">
         <h3>Cheat sheet</h3>
-        <p>Every definition, rule and formula from all five chapters on one searchable page, each with its NumPy or SymPy one-liner, plus a glossary.</p>
+        <p>Every definition, rule and formula from all ten chapters on one searchable page, each with its NumPy or SymPy one-liner, plus a glossary.</p>
         <div class="tags"><span>formulas</span><span>NumPy</span><span>SymPy</span><span>glossary</span></div>
         <div class="prog"></div>
       </div>

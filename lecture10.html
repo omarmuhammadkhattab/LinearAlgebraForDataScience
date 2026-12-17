@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch 10 · Dot product applications — Linear Algebra for Data Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=4">
+<script src="assets/site.js?v=4"></script>
+<script src="assets/la.js?v=4"></script>
+<script src="assets/plot.js?v=4"></script>
+<style>
+.simrow{display:grid;grid-template-columns:5.5rem 1fr 4rem;gap:.6rem;align-items:center;font-family:var(--f-mono);font-size:.85rem;margin:.35rem 0}
+.simrow .track{height:16px;border-radius:8px;background:var(--line);overflow:hidden}
+.simrow .track i{display:block;height:100%;border-radius:8px;background:var(--py-blue);transition:width .15s}
+.simrow.top .track i{background:var(--green)}
+.simrow.top{font-weight:700}
+.rt td input{width:3.2rem;text-align:center}
+</style>
+</head>
+<body data-page="l10">
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">chapter 10 <b>·</b> applications of the dot product</div>
+      <h1>One number for <span class="u">how alike</span> two vectors are.</h1>
+      <p class="lead">The dot product from chapter 6 has a second, geometric face: it equals the product of the lengths times the cosine of the angle between the vectors. That turns it into a tool for angles, for testing perpendicularity, for projecting one vector onto another, and for cosine similarity, the measure behind search engines, plagiarism detectors and the recommender systems that suggest what to watch next.</p>
+      <div class="tags"><span>u · v = ‖u‖‖v‖cos θ</span><span>polar form</span><span>orthogonal</span><span>projection</span><span>cosine similarity</span><span>content-based filtering</span><span>collaborative filtering</span></div>
+      <div class="meta"><span><b>Builds on:</b> chapters 5, 6 and 9 (vectors, norm and dot product, PCA)</span><span><b>Hands-on:</b> live NumPy cells · 3 labs · quiz</span></div>
+    </div>
+    <div class="repl" aria-hidden="true"><span class="p">&gt;&gt;&gt;</span> U = np.array([0.2, 0.8, 0.4])<br><span class="p">&gt;&gt;&gt;</span> B = np.array([0.1, 0.8, 0.1])<br><span class="p">&gt;&gt;&gt;</span> U @ B / (norm(U) * norm(B))<br><span class="o">0.9401</span><br><span class="p">&gt;&gt;&gt;</span> <span class="cursor"></span></div>
+  </div>
+</header>
+
+<div class="page">
+<main class="content">
+
+<section class="section" id="s-forms">
+  <div class="sec-head"><span class="sec-num">10.1</span><h2>The two forms of the dot product</h2></div>
+  <p>The dot product (or <strong>inner product</strong>) of two vectors can be written in two ways: the <strong>Cartesian form</strong>, from the components, and the <strong>polar form</strong>, from the lengths and the angle.</p>
+  <h3>1 · The Cartesian form</h3>
+  <p>As in chapter 6: for <span class="mono">u = (u₁, …, uₙ)</span> and <span class="mono">v = (v₁, …, vₙ)</span> in ℝⁿ,</p>
+  <span class="formula">u · v = Σᵢ uᵢvᵢ = u₁v₁ + u₂v₂ + ⋯ + uₙvₙ</span>
+  <p>For <span class="mono">A = (3, 4, 5)</span> and <span class="mono">B = (2, 1, 3)</span>: <span class="mono">A · B = (3)(2) + (4)(1) + (5)(3) = 6 + 4 + 15 = 25</span>. The result is a scalar.</p>
+  <div class="cell" data-label="the Cartesian form"><pre class="py">import numpy as np
+
+A = np.array([3, 4, 5])
+B = np.array([2, 1, 3])
+print(np.dot(A, B), A @ B)</pre>
+  <pre class="o">25 25</pre></div>
+  <h3>2 · The polar form</h3>
+  <p>In the plane, a vector can also be described by its <strong>magnitude</strong> and the <strong>angle</strong> it makes with the positive x-axis. If <span class="mono">A = (r<sub>A</sub>, θ<sub>A</sub>)</span> and <span class="mono">B = (r<sub>B</sub>, θ<sub>B</sub>)</span> in this polar description, then</p>
+  <span class="formula">A · B = r<sub>A</sub> r<sub>B</sub> cos(θ<sub>A</sub> − θ<sub>B</sub>)</span>
+  <p>the product of the magnitudes times the cosine of the angle between the vectors. In any dimension, with θ the angle between <b>a</b> and <b>b</b>:</p>
+  <span class="formula">a · b = ‖a‖ ‖b‖ cos θ          0 ≤ θ ≤ π</span>
+  <p>Example: <span class="mono">r<sub>A</sub> = 5</span> at <span class="mono">θ<sub>A</sub> = 30°</span> and <span class="mono">r<sub>B</sub> = 7</span> at <span class="mono">θ<sub>B</sub> = 60°</span>:</p>
+  <div class="math"><span class="mono">A · B = 5 × 7 × cos(30° − 60°) = 35 cos(−30°) = 35 × 0.8660 ≈ 30.31</span></div>
+  <div class="cell" data-label="the polar form, and a check with components"><pre class="py">import numpy as np
+
+r_A, theta_A = 5, 30          # magnitude, angle in degrees
+r_B, theta_B = 7, 60
+theta_A_rad = np.radians(theta_A)      # cos and sin expect radians
+theta_B_rad = np.radians(theta_B)
+print(r_A * r_B * np.cos(theta_A_rad - theta_B_rad))
+
+A = r_A * np.array([np.cos(theta_A_rad), np.sin(theta_A_rad)])   # the same vectors in components
+B = r_B * np.array([np.cos(theta_B_rad), np.sin(theta_B_rad)])
+print(A.round(4), B.round(4), A @ B)</pre>
+  <pre class="o">30.310889132455355
+[4.3301 2.5   ] [3.5    6.0622] 30.310889132455355</pre></div>
+  <div class="note trap"><div class="lbl">Degrees or radians</div><p><code>np.radians(theta)</code> converts degrees to radians, which is what <code>np.cos</code> and <code>np.sin</code> expect. <code>np.cos(30)</code> is the cosine of 30 <em>radians</em>, about 0.154.</p></div>
+  <h3>The angle between two vectors</h3>
+  <p>Solving the polar form for the cosine gives the angle between any two nonzero vectors:</p>
+  <span class="formula">cos θ = (u · v) / (‖u‖ ‖v‖)          θ = arccos( (u · v) / (‖u‖ ‖v‖) )</span>
+  <p>Since lengths are positive, the <strong>sign</strong> of the dot product tells you the kind of angle: positive means acute (θ &lt; 90°), zero means a right angle, negative means obtuse (θ &gt; 90°).</p>
+  <div class="lab" id="lab-ang">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Dot product, angle and projection</span></div>
+    <div class="lab-body">
+      <p class="hint">Drag <span style="color:var(--py-blue);font-weight:700">u</span> and <span style="color:var(--green);font-weight:700">v</span>. Both forms of <span class="mono">u · v</span> always agree. Switch to "projection" to see the shadow of <b>u</b> on the line of <b>v</b> (section 10.3).</p>
+      <div class="row"><span class="seg" id="an-mode"><button class="btn on" data-m="ang" type="button">angle</button><button class="btn" data-m="proj" type="button">projection</button></span></div>
+      <svg class="plot" id="an-svg" viewBox="0 0 360 300" role="img" aria-label="two vectors, the angle between them and a projection"></svg>
+      <div class="math" id="an-out"></div>
+      <div class="msg" id="an-msg"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-orth">
+  <div class="sec-head"><span class="sec-num">10.2</span><h2>Orthogonal vectors</h2></div>
+  <p>Vectors are <strong>orthogonal</strong> when they are perpendicular: the angle between them is 90°. Since <span class="mono">cos 90° = 0</span>, the polar form gives a simple test:</p>
+  <span class="formula">u and v are orthogonal  ⇔  u · v = 0          e.g. u₁v₁ + u₂v₂ + u₃v₃ = 0 in ℝ³</span>
+  <p>Example: <span class="mono">u = (1, 2)</span> and <span class="mono">v = (−2, 1)</span>. <span class="mono">u · v = (1)(−2) + (2)(1) = −2 + 2 = 0</span>, so they are orthogonal. The zero vector is orthogonal to every vector, since <span class="mono">0 · v = 0</span>. A set of vectors is <strong>orthogonal</strong> when every pair in it is orthogonal; the standard unit vectors are an example.</p>
+  <div class="cell" data-label="testing orthogonality"><pre class="py">import numpy as np
+
+u = np.array([1, 2])
+v = np.array([-2, 1])
+print(u @ v, u @ v == 0)
+
+E = np.eye(3)                       # the standard unit vectors (rows)
+print(E @ E.T)                      # all the pairwise dot products: 0 off the diagonal</pre>
+  <pre class="o">0 True
+[[1. 0. 0.]
+ [0. 1. 0.]
+ [0. 0. 1.]]</pre></div>
+  <div class="note trap"><div class="lbl">Floating point and zero</div><p>With decimals, a dot product that "should" be 0 often comes out as something like <code>1e-16</code>. Test with <code>np.isclose(u @ v, 0)</code> rather than <code>== 0</code>.</p></div>
+  <div class="note ok"><div class="lbl">Seen in chapter 9</div><p>The principal components are orthogonal: in the worked example, <span class="mono">PC1 · PC2 = (0.663)(0.245) + (0.346)(−0.938) + (0.663)(0.245) ≈ 0</span>. That's what makes the components carry separate, non-overlapping information.</p></div>
+</section>
+
+<section class="section" id="s-proj">
+  <div class="sec-head"><span class="sec-num">10.3</span><h2>Projection of a vector</h2></div>
+  <p>The <strong>projection</strong> of <b>u</b> onto <b>v</b> expresses how much of <b>u</b> lies in the direction of <b>v</b>. Think of it as the <strong>shadow</strong> of <b>u</b> on the line of <b>v</b>, with light shining perpendicular to that line.</p>
+  <span class="formula">proj_v u = ( (u · v) / (v · v) ) v = ( (u · v) / ‖v‖² ) v</span>
+  <p>It is a multiple of <b>v</b>. The leftover part <span class="mono">u − proj_v u</span> is orthogonal to <b>v</b>, so <b>u</b> splits into a piece along <b>v</b> and a piece perpendicular to it. The length of the shadow (with a sign) is the <strong>scalar projection</strong> <span class="mono">(u · v)/‖v‖</span>; when <b>v</b> is a unit vector it is simply <span class="mono">u · v</span>.</p>
+  <h3>Example</h3>
+  <p>Project <span class="mono">u = (3, 4)</span> onto <span class="mono">v = (1, 2)</span>.</p>
+  <div class="math"><span class="mono">u · v = 3 + 8 = 11</span><span style="width:.8rem"></span><span class="mono">v · v = 1 + 4 = 5</span><span class="op">⇒</span><span class="mono">proj_v u = (11/5)(1, 2) = (11/5, 22/5) = (2.2, 4.4)</span></div>
+  <p>Check: <span class="mono">u − proj_v u = (0.8, −0.4)</span>, and <span class="mono">(0.8, −0.4) · (1, 2) = 0.8 − 0.8 = 0</span> ✓.</p>
+  <div class="cell" data-label="projection in NumPy"><pre class="py">import numpy as np
+
+u = np.array([3, 4])
+v = np.array([1, 2])
+proj = (u @ v) / (v @ v) * v
+print(proj)
+perp = u - proj
+print(perp.round(10), np.isclose(perp @ v, 0))      # the leftover is orthogonal to v
+print(np.allclose(proj + perp, u))</pre>
+  <pre class="o">[2.2 4.4]
+[ 0.8 -0.4] True
+True</pre></div>
+  <div class="note ok"><div class="lbl">PCA was projection</div><p>In chapter 9, each point's new coordinate was <span class="mono">Z = X<sub>centred</sub> · PC1</span>. Since PC1 is a unit vector, that is exactly the scalar projection of each centred point onto the PC1 line: its shadow.</p></div>
+</section>
+
+<section class="section" id="s-cos">
+  <div class="sec-head"><span class="sec-num">10.4</span><h2>Cosine similarity</h2></div>
+  <p><strong>Cosine similarity</strong> measures how similar two vectors are by the cosine of the angle between them:</p>
+  <span class="formula">cos(θ) = (A · B) / (‖A‖ ‖B‖)</span>
+  <p>where <span class="mono">A · B</span> is the dot product and <span class="mono">‖A‖</span>, <span class="mono">‖B‖</span> the magnitudes. It is one of the most widely used similarity measures in machine learning, text mining and recommendation systems, used to compare items, documents or users: finding similar documents in NLP, information retrieval, finding similar DNA sequences in bioinformatics, detecting plagiarism, and many more.</p>
+  <h3>Why the cosine?</h3>
+  <p>The cosine is 1 at θ = 0° and −1 at θ = 180°. So two vectors pointing the same way get the highest value, and two exactly opposite vectors the lowest:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>cosine similarity</th><th>angle</th><th>meaning</th></tr>
+    <tr><td class="mono">+1</td><td class="mono">0°</td><td>same direction: perfectly similar</td></tr>
+    <tr><td class="mono">≈ 0.87</td><td class="mono">30°</td><td>close in direction: very similar</td></tr>
+    <tr><td class="mono">0</td><td class="mono">90°</td><td>orthogonal: no similarity</td></tr>
+    <tr><td class="mono">−1</td><td class="mono">180°</td><td>opposite directions: completely opposite</td></tr>
+  </table></div>
+  <svg class="plot" id="cos-curve" viewBox="0 0 360 170" role="img" aria-label="the cosine curve from 0 to 360 degrees" style="max-width:460px"></svg>
+  <div class="note key"><div class="lbl">Direction, not size</div><p>Cosine similarity depends only on the directions. <span class="mono">(1, 2)</span> and <span class="mono">(10, 20)</span> have similarity 1 even though they're far apart. That's usually what you want: a short review and a long review that use words in the same proportions are about the same thing. The Euclidean distance <span class="mono">‖A − B‖</span> from chapter 6 would call them very different.</p></div>
+  <div class="cell" data-label="cosine similarity vs distance"><pre class="py">import numpy as np
+
+def cos_sim(a, b):
+    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+
+a, b = np.array([1, 2]), np.array([10, 20])
+print(round(cos_sim(a, b), 4), round(np.linalg.norm(a - b), 4))   # same direction, far apart
+print(round(cos_sim(np.array([1, 2]), np.array([-2, 1])), 4))     # orthogonal
+print(round(cos_sim(np.array([1, 2]), np.array([-1, -2])), 4))    # opposite</pre>
+  <pre class="o">1.0 20.1246
+0.0
+-1.0</pre></div>
+  <h3>Example: similar documents</h3>
+  <p>Represent each document by how often it uses each word of a small vocabulary (a "bag of words"), then compare the count vectors:</p>
+  <div class="cell" data-label="comparing documents by word counts"><pre class="py">vocab = ["matrix", "vector", "data", "goal", "team"]
+docs = {
+    "notes on vectors":   np.array([3, 5, 1, 0, 0]),
+    "linear algebra text": np.array([6, 8, 3, 0, 0]),
+    "match report":       np.array([0, 0, 1, 4, 5]),
+}
+names = list(docs)
+for i in range(3):
+    for j in range(i + 1, 3):
+        print(f"{names[i]:20} vs {names[j]:20} {cos_sim(docs[names[i]], docs[names[j]]):.3f}")</pre>
+  <pre class="o">notes on vectors     vs linear algebra text  0.988
+notes on vectors     vs match report         0.026
+linear algebra text  vs match report         0.044</pre></div>
+</section>
+
+<section class="section" id="s-rec">
+  <div class="sec-head"><span class="sec-num">10.5</span><h2>Recommendation systems</h2></div>
+  <p>A <strong>recommendation system</strong> (or recommender system) is an AI system that suggests items, such as movies, products, music or courses, to users based on their preferences, their behaviour, or their similarity to other users or items. It powers the suggestions on streaming services (movies and series you might like), online shops (products based on your shopping history), music apps (songs similar to what you listen to) and learning or video platforms (courses and videos). The aim is to help users discover items they are likely to enjoy, and to increase engagement or sales for the platform.</p>
+  <h3>Types of recommendation systems</h3>
+  <div class="grid">
+    <div class="obj"><div class="ty"><b>1 · content-based filtering</b></div><div class="bd"><p>Recommends items <strong>similar to what the user liked before</strong>, based on item features (metadata, tags, genres, cast). If you liked a romantic drama, it suggests other movies with similar genres or actors.</p><p>Uses: item features and the user's preferences. Similarity: cosine similarity, dot product, etc.</p></div></div>
+    <div class="obj"><div class="ty"><b>2 · collaborative filtering</b></div><div class="bd"><p>Recommends items based on <strong>similar users</strong>. If people made similar choices in the past, they will probably agree on future ones: if you and another user share tastes, you're recommended what they already liked.</p><p>Uses: the feedback of all users. Similarity: cosine similarity, Pearson correlation, etc.</p></div></div>
+  </div>
+  <p><strong>3 · Hybrid systems</strong> combine the two for better accuracy, for example using both what <em>you</em> watched (content features) and what <em>similar users</em> watched (collaborative features).</p>
+  <div class="note plain"><div class="lbl">How it works, in five steps</div><p><strong>1. Collect data</strong>: ratings, clicks, purchases, … <strong>2. Represent</strong> the data as vectors or embeddings. <strong>3. Measure similarity</strong> between users or items. <strong>4. Predict</strong> unknown ratings, or rank items by similarity. <strong>5. Recommend</strong> the top items.</p></div>
+</section>
+
+<section class="section" id="s-content">
+  <div class="sec-head"><span class="sec-num">10.6</span><h2>Cosine similarity in content-based filtering</h2></div>
+  <p>Three movies are described by how strongly they belong to three genres. Each movie is a <strong>feature vector</strong> based on its genre mix:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>movie</th><th>action</th><th>romance</th><th>comedy</th></tr>
+    <tr><td>A</td><td>0.9</td><td>0.1</td><td>0.0</td></tr>
+    <tr><td>B</td><td>0.1</td><td>0.8</td><td>0.1</td></tr>
+    <tr><td>C</td><td>0.3</td><td>0.4</td><td>0.7</td></tr>
+  </table></div>
+  <p>The user's preference <strong>profile</strong> is a vector in the same space: <span class="mono">U = (0.2, 0.8, 0.4)</span> (action, romance, comedy). Which film should we recommend?</p>
+  <h3>Step 1: cosine similarity between the user and each movie</h3>
+  <div class="table-wrap"><table class="t">
+    <tr><th></th><th>U · M</th><th>‖M‖</th><th>sim(U, M) = U · M / (‖U‖ ‖M‖)</th></tr>
+    <tr><td>A</td><td class="mono">0.2·0.9 + 0.8·0.1 + 0.4·0 = 0.26</td><td class="mono">√0.82 ≈ 0.906</td><td class="mono">0.26 / (0.917 × 0.906) ≈ 0.31</td></tr>
+    <tr><td>B</td><td class="mono">0.02 + 0.64 + 0.04 = 0.70</td><td class="mono">√0.66 ≈ 0.812</td><td class="mono">0.70 / (0.917 × 0.812) ≈ 0.94</td></tr>
+    <tr><td>C</td><td class="mono">0.06 + 0.32 + 0.28 = 0.66</td><td class="mono">√0.74 ≈ 0.860</td><td class="mono">0.66 / (0.917 × 0.860) ≈ 0.84</td></tr>
+  </table></div>
+  <p>with <span class="mono">‖U‖ = √(0.04 + 0.64 + 0.16) = √0.84 ≈ 0.917</span>.</p>
+  <h3>Step 2: rank the movies</h3>
+  <p><strong>B</strong> 0.94 (most similar: highly romantic), <strong>C</strong> 0.84 (fairly similar: romance and comedy), <strong>A</strong> 0.31 (not similar: mostly action).</p>
+  <h3>Step 3: recommend</h3>
+  <p>The user's preferences are most similar to movie B, so the system recommends <strong>movie B</strong> (cosine similarity 0.94).</p>
+  <div class="cell" data-label="content-based recommendation"><pre class="py">import numpy as np
+
+movies = {"A": np.array([0.9, 0.1, 0.0]),
+          "B": np.array([0.1, 0.8, 0.1]),
+          "C": np.array([0.3, 0.4, 0.7])}
+U = np.array([0.2, 0.8, 0.4])                    # the user's profile
+
+def cos_sim(a, b):
+    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+
+sims = {name: cos_sim(U, M) for name, M in movies.items()}
+for name, s in sorted(sims.items(), key=lambda kv: -kv[1]):
+    print(name, round(s, 4))
+print("recommend:", max(sims, key=sims.get))</pre>
+  <pre class="o">B 0.9401
+C 0.8371
+A 0.3133
+recommend: B</pre></div>
+  <div class="lab" id="lab-cb">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Change the user's taste</span></div>
+    <div class="lab-body">
+      <p class="hint">Move the sliders to set the user's profile <b>U</b>. The bars show the cosine similarity with movies A, B and C; the green one would be recommended.</p>
+      <div class="sliders"><label class="sl">action <input type="range" id="cb-0" min="0" max="1" step="0.1" value="0.2"><b id="cb-0v">0.2</b></label><label class="sl">romance <input type="range" id="cb-1" min="0" max="1" step="0.1" value="0.8"><b id="cb-1v">0.8</b></label><label class="sl">comedy <input type="range" id="cb-2" min="0" max="1" step="0.1" value="0.4"><b id="cb-2v">0.4</b></label></div>
+      <div id="cb-bars"></div>
+      <div class="msg" id="cb-msg"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="s-collab">
+  <div class="sec-head"><span class="sec-num">10.7</span><h2>Cosine similarity in collaborative filtering</h2></div>
+  <p>Collaborative filtering uses cosine similarity to <strong>predict unknown ratings</strong> or rank items. Three users (A, B, C) rate three movies on a scale from 1 to 5: movie 1 is a romantic comedy, movie 2 an action movie, movie 3 a romantic drama. User C hasn't rated movie 3:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>user</th><th>movie 1</th><th>movie 2</th><th>movie 3</th></tr>
+    <tr><td>A</td><td>5</td><td>2</td><td>4</td></tr>
+    <tr><td>B</td><td>1</td><td>5</td><td>2</td></tr>
+    <tr><td>C</td><td>4</td><td>1</td><td>?</td></tr>
+  </table></div>
+  <p>Goal: predict user C's rating for movie 3.</p>
+  <h3>Step 1: each user is a vector of ratings</h3>
+  <div class="math"><span class="mono">A = [5, 2, 4]</span><span style="width:.8rem"></span><span class="mono">B = [1, 5, 2]</span><span style="width:.8rem"></span><span class="mono">C = [4, 1, ?]</span></div>
+  <h3>Step 2: similarity between user C and the others</h3>
+  <p>Ignore the missing value: compare the users only on the movies C has rated (movies 1 and 2).</p>
+  <div class="math"><span class="mono">C′ = [4, 1], A′ = [5, 2]:  A′ · C′ = 20 + 2 = 22,  ‖A′‖ = √29,  ‖C′‖ = √17</span><span class="lbl2">sim(C, A) = 22 / √(29 × 17) = 22 / √493 ≈ 0.991: very high, almost identical taste</span></div>
+  <div class="math"><span class="mono">C′ = [4, 1], B′ = [1, 5]:  B′ · C′ = 4 + 5 = 9,  ‖B′‖ = √26</span><span class="lbl2">sim(C, B) = 9 / √(26 × 17) = 9 / √442 ≈ 0.428: much lower</span></div>
+  <h3>Step 3: predict with a weighted average</h3>
+  <p>Average the other users' ratings of movie 3, weighting each by how similar that user is to C:</p>
+  <span class="formula">r̂(C, 3) = ( sim(C, A)·r(A, 3) + sim(C, B)·r(B, 3) ) / ( sim(C, A) + sim(C, B) )</span>
+  <div class="math"><span class="mono">r̂(C, 3) = (0.991 × 4 + 0.428 × 2) / (0.991 + 0.428) = (3.963 + 0.856) / 1.419 ≈ 3.40</span></div>
+  <p><strong>Interpretation.</strong> User C's preferences are most similar to user A's (cosine ≈ 1), and A liked movie 3 (rating 4). So the system predicts that C will like movie 3 too, with a predicted rating of about <strong>3.4 / 5</strong>, and recommends it.</p>
+  <div class="cell" data-label="predicting the missing rating"><pre class="py">import numpy as np
+
+R = np.array([[5, 2, 4],          # user A
+              [1, 5, 2],          # user B
+              [4, 1, np.nan]])    # user C: movie 3 unknown
+
+def cos_sim(a, b):
+    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+
+known = ~np.isnan(R[2])                        # the movies C has rated
+sims = np.array([cos_sim(R[2, known], R[u, known]) for u in (0, 1)])
+print(sims.round(4))
+pred = sims @ R[:2, 2] / sims.sum()            # similarity-weighted average of A's and B's ratings
+print(round(pred, 4))</pre>
+  <pre class="o">[0.9908 0.4281]
+3.3966</pre></div>
+  <div class="lab" id="lab-cf">
+    <div class="lab-head"><span class="badge">try it</span><span class="title">Predict the missing rating</span></div>
+    <div class="lab-body">
+      <p class="hint">Edit any rating (1 to 5). User C's rating for movie 3 is predicted from A and B, weighted by how similar each is to C on the movies C has rated.</p>
+      <div class="table-wrap"><table class="t rt" id="cf-t"></table></div>
+      <div class="math" id="cf-out"></div>
+      <div class="msg" id="cf-msg"></div>
+    </div>
+  </div>
+  <div class="note trap"><div class="lbl">Real systems</div><p>Real rating matrices have millions of users and are mostly empty. Production recommenders compare users (or items) on the entries they share, often <em>mean-centre</em> each user's ratings first (so a harsh rater and a generous rater with the same tastes look alike; this makes cosine similarity close to the Pearson correlation), and keep only the <i class="v">k</i> most similar neighbours. The principle is the one in this example.</p></div>
+</section>
+
+<section class="section" id="s-quiz">
+  <div class="sec-head"><span class="sec-num">10.8</span><h2>Check yourself</h2></div>
+  <div class="quiz" data-id="l10">
+    <div class="quiz-top"><h3>Chapter 10 quiz</h3><span class="quiz-score"></span></div>
+    <div class="q" data-a="1"><div class="q-text">What is <span class="mono">(1, 2, 3) · (4, −5, 6)</span>?</div>
+      <div class="q-opts"><button class="q-opt">(4, −10, 18)</button><button class="q-opt">12</button><button class="q-opt">32</button><button class="q-opt">−12</button></div>
+      <div class="q-fb"><span class="mono">4 − 10 + 18 = 12</span>.</div></div>
+    <div class="q" data-a="0"><div class="q-text"><span class="mono">‖a‖ = 2</span>, <span class="mono">‖b‖ = 3</span>, and the angle between them is 60°. What is <span class="mono">a · b</span>?</div>
+      <div class="q-opts"><button class="q-opt">3</button><button class="q-opt">6</button><button class="q-opt">5.2</button><button class="q-opt">0</button></div>
+      <div class="q-fb"><span class="mono">2 × 3 × cos 60° = 6 × 0.5 = 3</span>.</div></div>
+    <div class="q" data-a="2"><div class="q-text"><span class="mono">u · v &lt; 0</span>. The angle between <b>u</b> and <b>v</b> is …</div>
+      <div class="q-opts"><button class="q-opt">acute</button><button class="q-opt">exactly 90°</button><button class="q-opt">obtuse (more than 90°)</button><button class="q-opt">impossible to tell</button></div>
+      <div class="q-fb">The lengths are positive, so the sign comes from cos θ, which is negative for 90° &lt; θ ≤ 180°.</div></div>
+    <div class="q" data-a="3"><div class="q-text">Are <span class="mono">(2, 1)</span> and <span class="mono">(−1, 2)</span> orthogonal?</div>
+      <div class="q-opts"><button class="q-opt">no, the dot product is 4</button><button class="q-opt">no, they have different lengths</button><button class="q-opt">only in ℝ³</button><button class="q-opt">yes, the dot product is 0</button></div>
+      <div class="q-fb"><span class="mono">(2)(−1) + (1)(2) = 0</span>. Lengths don't matter for orthogonality.</div></div>
+    <div class="q" data-a="1"><div class="q-text">What is the projection of <span class="mono">u = (4, 2)</span> onto <span class="mono">v = (1, 0)</span>?</div>
+      <div class="q-opts"><button class="q-opt">(0, 2)</button><button class="q-opt">(4, 0)</button><button class="q-opt">4</button><button class="q-opt">(1, 0)</button></div>
+      <div class="q-fb"><span class="mono">(u · v / v · v) v = (4/1)(1, 0) = (4, 0)</span>: the shadow on the x-axis. (4 is the scalar projection.)</div></div>
+    <div class="q" data-a="0"><div class="q-text">What is the cosine similarity of <span class="mono">(1, 2)</span> and <span class="mono">(3, 6)</span>?</div>
+      <div class="q-opts"><button class="q-opt">1</button><button class="q-opt">3</button><button class="q-opt">15</button><button class="q-opt">0.5</button></div>
+      <div class="q-fb">(3, 6) = 3(1, 2): same direction, angle 0, cosine 1. Scaling doesn't change the similarity.</div></div>
+    <div class="q" data-a="2"><div class="q-text">A cosine similarity of 0 means the two vectors are …</div>
+      <div class="q-opts"><button class="q-opt">identical</button><button class="q-opt">opposite</button><button class="q-opt">orthogonal: no similarity</button><button class="q-opt">both zero</button></div>
+      <div class="q-fb">cos 90° = 0. Opposite vectors give −1.</div></div>
+    <div class="q" data-a="3"><div class="q-text">Collaborative filtering recommends items based on …</div>
+      <div class="q-opts"><button class="q-opt">the genres of the items only</button><button class="q-opt">the price of the items</button><button class="q-opt">random choice</button><button class="q-opt">what similar users liked</button></div>
+      <div class="q-fb">It uses everyone's feedback: users with similar past choices are expected to agree on future ones. Genres and other item features are content-based filtering.</div></div>
+    <div class="q" data-a="1"><div class="q-text">In the collaborative example, why is movie 3 left out when computing <span class="mono">sim(C, A)</span>?</div>
+      <div class="q-opts"><button class="q-opt">it is an action movie</button><button class="q-opt">user C hasn't rated it, and it is the value being predicted</button><button class="q-opt">cosine similarity only works in ℝ²</button><button class="q-opt">to make the similarity larger</button></div>
+      <div class="q-fb">The users are compared on the movies they have both rated; the missing rating is what we're predicting.</div></div>
+    <div class="q" data-a="0"><div class="q-text">In NumPy, the cosine of 60° is …</div>
+      <div class="q-opts"><button class="q-opt">np.cos(np.radians(60))</button><button class="q-opt">np.cos(60)</button><button class="q-opt">np.radians(np.cos(60))</button><button class="q-opt">np.cos(60, degrees=True)</button></div>
+      <div class="q-fb">NumPy's trig functions take radians; convert first. <code>np.cos(60)</code> is the cosine of 60 radians.</div></div>
+    <div class="row"><button class="btn quiz-reset" type="button">↺ reset quiz</button></div>
+  </div>
+</section>
+
+<section class="section" id="s-sum">
+  <div class="sec-head"><span class="sec-num">✓</span><h2>Summary</h2></div>
+  <div class="summary"><ul>
+    <li>The dot product has a Cartesian form, Σ <i>u</i>ᵢ<i>v</i>ᵢ, and a polar form, ‖<i>u</i>‖‖<i>v</i>‖cos θ (in the plane: <i>r</i><sub>A</sub><i>r</i><sub>B</sub>cos(θ<sub>A</sub> − θ<sub>B</sub>)). Together they give cos θ = <i>u</i> · <i>v</i> / (‖<i>u</i>‖‖<i>v</i>‖).</li>
+    <li>Sign of <i>u</i> · <i>v</i>: positive = acute, 0 = right angle, negative = obtuse. NumPy's trig functions use radians (<code>np.radians</code>).</li>
+    <li>Orthogonal ⇔ <i>u</i> · <i>v</i> = 0. Use <code>np.isclose</code> with decimals.</li>
+    <li>proj<sub>v</sub> <i>u</i> = (<i>u</i> · <i>v</i> / <i>v</i> · <i>v</i>) <i>v</i>, the shadow of <i>u</i> on the line of <i>v</i>; <i>u</i> − proj<sub>v</sub> <i>u</i> is orthogonal to <i>v</i>.</li>
+    <li>Cosine similarity <i>A</i> · <i>B</i> / (‖<i>A</i>‖‖<i>B</i>‖) is between −1 and 1 and ignores length: used for documents, search, DNA, plagiarism and recommenders.</li>
+    <li>Recommenders: content-based (item features, compare items with the user's profile), collaborative (compare users; predict a rating by a similarity-weighted average), hybrid (both). Steps: collect, represent as vectors, measure similarity, predict or rank, recommend.</li>
+  </ul></div>
+</section>
+
+<div id="lec-nav"></div>
+</main>
+<aside class="toc"></aside>
+</div>
+
+<script>
+document.addEventListener('ds:ready', () => {
+  const { m, fmt, clamp, defs, plane, arrow, seg, line, label, dot, draggable, snap, col } = LP;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const cs = (a, b) => { const d = a.reduce((s, x, i) => s + x * b[i], 0), na = Math.hypot(...a), nb = Math.hypot(...b); return na && nb ? d / (na * nb) : NaN; };
+
+  /* ---- Lab: dot product, angle and projection ---- */
+  (() => {
+    const svg = $('#an-svg'), S = 30, ox = 150, oy = 175, id = 'an';
+    const P = ([x, y]) => [ox + x * S, oy - y * S];
+    const pts = [[3, 4], [1, 2]];
+    let mode = 'ang';
+    const par = x => x < 0 ? '(' + m(x) + ')' : String(x);
+    $$('#an-mode .btn').forEach(b => b.addEventListener('click', () => { $$('#an-mode .btn').forEach(x => x.classList.toggle('on', x === b)); mode = b.dataset.m; draw(); }));
+    function draw() {
+      const [u, v] = pts, d = u[0] * v[0] + u[1] * v[1], nu = Math.hypot(...u), nv = Math.hypot(...v);
+      let g = defs(id) + plane(S, ox, oy);
+      const ok = nu > 0 && nv > 0, c = ok ? clamp(d / (nu * nv), -1, 1) : NaN, th = ok ? Math.acos(c) : NaN;
+      if (mode === 'ang' && ok) {
+        const a1 = Math.atan2(u[1], u[0]); let dl = Math.atan2(v[1], v[0]) - a1;
+        while (dl > Math.PI) dl -= 2 * Math.PI; while (dl <= -Math.PI) dl += 2 * Math.PI;
+        const r = 26, p1 = [ox + r * Math.cos(a1), oy - r * Math.sin(a1)], p2 = [ox + r * Math.cos(a1 + dl), oy - r * Math.sin(a1 + dl)];
+        if (Math.abs(Math.abs(dl) - Math.PI / 2) < 1e-9) {
+          const q = 12, e1 = [u[0] / nu, u[1] / nu], e2 = [v[0] / nv, v[1] / nv];
+          g += `<path d="M${ox + q * e1[0]},${oy - q * e1[1]} L${ox + q * (e1[0] + e2[0])},${oy - q * (e1[1] + e2[1])} L${ox + q * e2[0]},${oy - q * e2[1]}" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>`;
+        } else g += `<path d="M${ox},${oy} L${p1[0]},${p1[1]} A${r},${r} 0 0 ${dl > 0 ? 0 : 1} ${p2[0]},${p2[1]} Z" style="fill:var(--py-yellow);opacity:.45;stroke:#c98300;stroke-width:1.2"/>`;
+        const mid = a1 + dl / 2;
+        g += `<text class="lab2" x="${ox + 44 * Math.cos(mid) - 10}" y="${oy - 44 * Math.sin(mid) + 4}" style="fill:#c98300">θ</text>`;
+      }
+      if (mode === 'proj' && nv > 0) {
+        const k = d / (nv * nv), pr = [k * v[0], k * v[1]];
+        g += line(P, v, 'stroke:var(--green);stroke-width:1.2;stroke-dasharray:5 4;opacity:.6');
+        g += seg(P, u, pr, 'stroke:var(--faint);stroke-width:1.6;stroke-dasharray:4 3');
+        g += arrow(id, P, [0, 0], pr, 'c', 'stroke-width:4');
+        { const n = [-v[1] / nv, v[0] / nv], sd = (n[0] * u[0] + n[1] * u[1]) >= 0 ? 1 : -1; g += label(P, [pr[0] / 2, pr[1] / 2], 'proj', 'c', -sd * n[0] * 22 - 14, sd * n[1] * 22 + 4); }
+      }
+      g += arrow(id, P, [0, 0], v, 'g') + arrow(id, P, [0, 0], u, 'b');
+      g += dot(P, u, 0, 'b') + dot(P, v, 1, 'g') + label(P, u, 'u', 'b', 10, -6) + label(P, v, 'v', 'g', 10, 16);
+      svg.innerHTML = g;
+      const out = $('#an-out'), msg = $('#an-msg');
+      if (!ok) { out.innerHTML = '<span class="mono">a zero vector has no direction</span>'; msg.className = 'msg info'; msg.innerHTML = 'The angle is undefined when one vector is 0 (its dot product with anything is 0).'; return; }
+      const deg = th * 180 / Math.PI;
+      if (mode === 'ang') {
+        out.innerHTML = `<span class="mono">u · v = ${par(u[0])}·${par(v[0])} + ${par(u[1])}·${par(v[1])} = <b>${m(d)}</b></span><span class="op">=</span><span class="mono">‖u‖‖v‖cos θ = ${nu.toFixed(3)} × ${nv.toFixed(3)} × ${c.toFixed(4)}</span><span class="lbl2">cos θ = ${m(d)} / ${(nu * nv).toFixed(3)} = ${fmt(c, 4)}, so θ = ${deg.toFixed(1)}° · cosine similarity ${fmt(c, 3)}</span>`;
+        const kind = Math.abs(d) < 1e-9 ? ['ok', '<b>u · v = 0: orthogonal.</b> The angle is exactly 90°, cosine similarity 0.'] : d > 0 ? ['info', `<b>u · v &gt; 0: acute angle</b> (${deg.toFixed(1)}° &lt; 90°).${Math.abs(c - 1) < 1e-9 ? ' Same direction: cosine similarity 1.' : ''}`] : ['info', `<b>u · v &lt; 0: obtuse angle</b> (${deg.toFixed(1)}° &gt; 90°).${Math.abs(c + 1) < 1e-9 ? ' Opposite directions: cosine similarity −1.' : ''}`];
+        msg.className = 'msg ' + kind[0]; msg.innerHTML = kind[1];
+      } else {
+        const vv = v[0] * v[0] + v[1] * v[1], k = d / vv, pr = [k * v[0], k * v[1]], pp = [u[0] - pr[0], u[1] - pr[1]];
+        const fr = (a, b) => { const g2 = (x, y) => y ? g2(y, x % y) : Math.abs(x); const gg = g2(a, b) || 1; const n = a / gg, dd = b / gg; return dd === 1 ? m(n) : `${m(n)}/${dd}`; };
+        out.innerHTML = `<span class="mono">proj_v u = (u · v / v · v) v = (${m(d)}/${vv}) (${m(v[0])}, ${m(v[1])}) = (${fmt(pr[0], 3)}, ${fmt(pr[1], 3)})</span><span class="lbl2">coefficient ${fr(d, vv)} · u − proj = (${fmt(pp[0], 3)}, ${fmt(pp[1], 3)}), and (u − proj) · v = ${fmt(pp[0] * v[0] + pp[1] * v[1] + 0, 6)}: orthogonal to v · scalar projection u · v/‖v‖ = ${fmt(d / nv, 3)}</span>`;
+        msg.className = 'msg info';
+        msg.innerHTML = k > 0 ? 'The shadow points the same way as v, because u · v &gt; 0.' : k < 0 ? 'u · v &lt; 0: the shadow points <b>against</b> v (a negative multiple of v).' : 'u · v = 0: u is orthogonal to v, so its shadow is the zero vector.';
+      }
+    }
+    draggable(svg, pts, snap(S, ox, oy, [-4, -5], [6, 4]), draw);
+    draw();
+  })();
+
+  /* ---- the cosine curve ---- */
+  (() => {
+    const svg = $('#cos-curve'), X = t => 40 + t * 300 / 360, Y = c => 80 - c * 58;
+    let g = `<line class="axis" x1="40" y1="${Y(0)}" x2="345" y2="${Y(0)}"/><line class="axis" x1="40" y1="12" x2="40" y2="148"/>`;
+    [1, 0, -1].forEach(c => { g += `<text x="${c < 0 ? 12 : 18}" y="${Y(c) + 4}">${m(c)}</text>`; });
+    [0, 90, 180, 270, 360].forEach(t => { g += `<text x="${X(t) - 9}" y="164">${t}°</text><line x1="${X(t)}" y1="${Y(0) - 3}" x2="${X(t)}" y2="${Y(0) + 3}" style="stroke:var(--faint)"/>`; });
+    let d = ''; for (let t = 0; t <= 360; t += 3) d += (d ? ' L' : 'M') + X(t).toFixed(1) + ',' + Y(Math.cos(t * Math.PI / 180)).toFixed(1);
+    g += `<path d="${d}" class="l1"/>`;
+    [[0, 'same'], [90, 'orthogonal'], [180, 'opposite']].forEach(([t, s]) => { const c = Math.cos(t * Math.PI / 180); g += `<circle cx="${X(t)}" cy="${Y(c)}" r="4.5" style="fill:var(--coral)"/><text x="${X(t) + 7}" y="${Y(c) + (t === 180 ? -6 : t === 0 ? 14 : -8)}" style="fill:var(--coral)">${s}</text>`; });
+    svg.innerHTML = g;
+  })();
+
+  /* ---- Lab: content-based ---- */
+  (() => {
+    const MOV = { A: [0.9, 0.1, 0.0], B: [0.1, 0.8, 0.1], C: [0.3, 0.4, 0.7] };
+    const sl = [0, 1, 2].map(i => $('#cb-' + i));
+    function draw() {
+      const U = sl.map(s => +s.value);
+      sl.forEach((s, i) => $('#cb-' + i + 'v').textContent = s.value);
+      const sims = Object.entries(MOV).map(([k, M]) => [k, cs(U, M)]);
+      const msg = $('#cb-msg');
+      if (sims.some(s => Number.isNaN(s[1]))) { $('#cb-bars').innerHTML = ''; msg.className = 'msg bad'; msg.innerHTML = 'U = (0, 0, 0) has no direction, so cosine similarity is undefined. Give the user some taste!'; return; }
+      const best = sims.reduce((a, b) => b[1] > a[1] ? b : a);
+      $('#cb-bars').innerHTML = sims.map(([k, s]) => `<div class="simrow${k === best[0] ? ' top' : ''}"><span>movie ${k}</span><span class="track"><i style="width:${Math.max(0, s) * 100}%"></i></span><span>${s.toFixed(3)}</span></div>`).join('');
+      const genre = { A: 'mostly action', B: 'highly romantic', C: 'romance and comedy' };
+      msg.className = 'msg ok';
+      msg.innerHTML = `<b>Recommend movie ${best[0]}</b> (${genre[best[0]]}), cosine similarity ${best[1].toFixed(3)}. U = (${U.join(', ')}), ‖U‖ = ${Math.hypot(...U).toFixed(3)}. Scaling U (say, halving every slider) wouldn't change the similarities: only the direction of U matters.`;
+    }
+    sl.forEach(s => s.addEventListener('input', draw));
+    draw();
+  })();
+
+  /* ---- Lab: collaborative ---- */
+  (() => {
+    const R = [[5, 2, 4], [1, 5, 2], [4, 1, null]];
+    const t = $('#cf-t');
+    t.innerHTML = '<tr><th>user</th><th>movie 1</th><th>movie 2</th><th>movie 3</th></tr>' + R.map((r, i) => `<tr><td>${'ABC'[i]}</td>${r.map((x, j) => x === null ? '<td class="mono"><b id="cf-pred">?</b></td>' : `<td><input class="txt" type="text" inputmode="numeric" data-i="${i}" data-j="${j}" value="${x}" aria-label="user ${'ABC'[i]} movie ${j + 1}"></td>`).join('')}</tr>`).join('');
+    function draw() {
+      let bad = false;
+      $$('input', t).forEach(inp => { const v = +inp.value; const ok = inp.value.trim() !== '' && v >= 1 && v <= 5; inp.style.borderColor = ok ? '' : 'var(--coral)'; if (ok) R[+inp.dataset.i][+inp.dataset.j] = v; else bad = true; });
+      const msg = $('#cf-msg');
+      if (bad) { msg.className = 'msg bad'; msg.textContent = 'Ratings must be numbers from 1 to 5.'; return; }
+      const C = R[2].slice(0, 2), sA = cs(C, R[0].slice(0, 2)), sB = cs(C, R[1].slice(0, 2));
+      const pred = (sA * R[0][2] + sB * R[1][2]) / (sA + sB);
+      $('#cf-pred').textContent = pred.toFixed(2);
+      $('#cf-out').innerHTML = `<span class="mono">sim(C, A) = ${sA.toFixed(3)}</span><span style="width:.8rem"></span><span class="mono">sim(C, B) = ${sB.toFixed(3)}</span><span class="lbl2">r̂(C, 3) = (${sA.toFixed(3)} × ${R[0][2]} + ${sB.toFixed(3)} × ${R[1][2]}) / (${sA.toFixed(3)} + ${sB.toFixed(3)}) = ${pred.toFixed(3)}</span>`;
+      const near = sA >= sB ? 'A' : 'B';
+      msg.className = 'msg info';
+      msg.innerHTML = `C's taste is closer to user <b>${near}</b>, so ${near}'s rating of movie 3 counts more. Predicted rating <b>${pred.toFixed(2)} / 5</b>. The prediction is always between A's and B's ratings of movie 3, pulled towards the more similar user.`;
+    }
+    $$('input', t).forEach(inp => inp.addEventListener('input', draw));
+    draw();
+  })();
+});
+</script>
+</body>
+</html>
