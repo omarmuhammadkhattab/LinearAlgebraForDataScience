@@ -62,6 +62,19 @@
   <p>With the usual operations,</p>
   <div class="math"><span class="mono">u + v = (u₁ + v₁, u₂ + v₂, …, uₙ + vₙ)</span><span style="width:1rem"></span><span class="mono">ku = (ku₁, ku₂, …, kuₙ)</span></div>
   <p>ℝⁿ is closed under both operations (they produce n-tuples), and axioms 2, 3, 4, 5, 7, 8, 9 and 10 are the rules of vector arithmetic from chapter 5, with the zero vector <span class="mono">(0, …, 0)</span> and negative <span class="mono">−u = (−u₁, …, −uₙ)</span>.</p>
+  <p>Each identity comes down to the same fact about real numbers, one component at a time:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>#</th><th>checked component by component</th></tr>
+    <tr><td>1, 6</td><td class="mono">u + v and ku are again lists of n real numbers, so they are in ℝⁿ</td></tr>
+    <tr><td>2</td><td class="mono">u + v = (u₁ + v₁, …, uₙ + vₙ) = (v₁ + u₁, …, vₙ + uₙ) = v + u</td></tr>
+    <tr><td>3</td><td class="mono">u + (v + w) = (u₁ + (v₁ + w₁), …) = ((u₁ + v₁) + w₁, …) = (u + v) + w</td></tr>
+    <tr><td>4</td><td class="mono">0 + u = (0 + u₁, …, 0 + uₙ) = (u₁, …, uₙ) = u</td></tr>
+    <tr><td>5</td><td class="mono">u + (−u) = (u₁ − u₁, …, uₙ − uₙ) = (0, …, 0) = 0</td></tr>
+    <tr><td>7</td><td class="mono">k(u + v) = (k(u₁ + v₁), …) = (ku₁ + kv₁, …) = ku + kv</td></tr>
+    <tr><td>8</td><td class="mono">(k + m)u = ((k + m)u₁, …) = (ku₁ + mu₁, …) = ku + mu</td></tr>
+    <tr><td>9</td><td class="mono">k(mu) = (k(mu₁), …) = ((km)u₁, …) = (km)u</td></tr>
+    <tr><td>10</td><td class="mono">1u = (1·u₁, …, 1·uₙ) = (u₁, …, uₙ) = u</td></tr>
+  </table></div>
   <h3>The 2 × 2 matrices form a vector space</h3>
   <p>Let <i class="v">V</i> be the set of 2 × 2 matrices with real entries, with ordinary matrix addition and scalar multiplication:</p>
   <div class="math"><span class="mx" data-m="u₁₁ u₁₂; u₂₁ u₂₂"></span><span class="op">+</span><span class="mx" data-m="v₁₁ v₁₂; v₂₁ v₂₂"></span><span class="op">=</span><span class="mx" data-m="u₁₁+v₁₁ u₁₂+v₁₂; u₂₁+v₂₁ u₂₂+v₂₂"></span><span style="width:1rem"></span><span class="mono">k</span><span class="mx" data-m="u₁₁ u₁₂; u₂₁ u₂₂"></span><span class="op">=</span><span class="mx" data-m="ku₁₁ ku₁₂; ku₂₁ ku₂₂"></span></div>

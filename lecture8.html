@@ -117,6 +117,7 @@ print(c[0] * A[:, 0] + c[1] * A[:, 1] + c[2] * A[:, 2])     # rebuilds u</pre>
   <h3>Independent sets</h3>
   <p>The standard unit vectors are independent: <span class="mono">c₁(1, 0, 0) + c₂(0, 1, 0) + c₃(0, 0, 1) = (c₁, c₂, c₃)</span>, which is 0 only when all three coefficients are 0.</p>
   <p>So is <span class="mono">S = {(1, 2, 3), (0, 1, 2), (−2, 0, 1)}</span> from 8.1. The equation <span class="mono">c₁v₁ + c₂v₂ + c₃v₃ = 0</span> is a homogeneous system, and Gauss–Jordan elimination reduces its coefficient matrix to <i class="v">I</i>, so the only solution is <span class="mono">c₁ = c₂ = c₃ = 0</span>.</p>
+  <div class="math"><span class="mx" data-m="1 0 −2 0; 2 1 0 0; 3 2 1 0" data-aug="3"></span><span class="arrow-step">Gauss–Jordan</span><span class="mx" data-m="1 0 0 0; 0 1 0 0; 0 0 1 0" data-aug="3" data-hl="d"></span><span class="lbl2">c₁ = 0, c₂ = 0, c₃ = 0</span></div>
   <div class="cell" data-label="the RREF is I: only the trivial solution"><pre class="py">import sympy as sp
 
 A = sp.Matrix([[1, 0, -2],
@@ -136,7 +137,8 @@ print(A.nullspace())             # [] : only c = 0 solves A c = 0</pre>
     <li>If the only solution is the trivial one, the set is <strong>independent</strong>. If there are free variables (infinitely many solutions), it is <strong>dependent</strong>.</li>
   </ol>
   <div class="note key"><div class="lbl">The determinant shortcut</div><p>When there are <i class="v">n</i> vectors in ℝⁿ, the coefficient matrix is square. Then <span class="mono">det ≠ 0</span> means only the trivial solution (<strong>independent</strong>), and <span class="mono">det = 0</span> means nontrivial solutions exist (<strong>dependent</strong>).</p></div>
-  <div class="note plain"><div class="lbl">Theorem</div><p>A set of two or more vectors is linearly dependent if and only if at least one of its vectors can be written as a linear combination of the others.</p></div>
+  <div class="note plain"><div class="lbl">Theorem</div><p>A set of two or more vectors is linearly dependent if and only if at least one of its vectors can be written as a linear combination of the others.</p>
+  <p>A sharper version: nonzero vectors <span class="mono">v₁, v₂, …, vₙ</span> are linearly dependent if and only if some <span class="mono">vⱼ</span> with <span class="mono">j ≥ 2</span> is a linear combination of the vectors <em>before</em> it, <span class="mono">v₁, …, vⱼ₋₁</span>.</p></div>
   <h3>Example</h3>
   <p>Are <span class="mono">v₁ = (1, −2, 3)</span>, <span class="mono">v₂ = (5, 6, −1)</span>, <span class="mono">v₃ = (3, 2, 1)</span> independent? The equation <span class="mono">c₁(1, −2, 3) + c₂(5, 6, −1) + c₃(3, 2, 1) = (0, 0, 0)</span> gives</p>
   <div class="math"><div class="eqs">&nbsp;&nbsp;c₁ + 5c₂ + 3c₃ = 0<br>−2c₁ + 6c₂ + 2c₃ = 0<br>&nbsp;3c₁ − &nbsp;c₂ + &nbsp;c₃ = 0</div><span class="op">⇒</span><span class="mono">c₁ = −½t, c₂ = −½t, c₃ = t</span></div>
@@ -159,6 +161,22 @@ Matrix([[0, 0, 0]])</pre></div>
     <li>Two vectors in ℝ² or ℝ³ are independent if and only if they <strong>do not lie on the same line</strong> when placed with their tails at the origin. Otherwise one is a scalar multiple of the other.</li>
     <li>Three vectors in ℝ³ are independent if and only if they <strong>do not lie in the same plane</strong> through the origin. The three vectors in the example above are dependent because <span class="mono">v₃ = ½(v₁ + v₂)</span> lies in the plane of <span class="mono">v₁</span> and <span class="mono">v₂</span>.</li>
   </ul>
+  <svg class="dia" viewBox="0 0 540 215" role="img" aria-label="three pictures of two vectors in space: (a) on one line, same direction: dependent; (b) on one line, opposite directions: dependent; (c) not on one line: independent" style="max-width:580px;margin:.6rem auto">
+    <defs><marker id="li-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--py-blue)"/></marker><marker id="li-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--coral)"/></marker></defs>
+    <g style="stroke:var(--faint);stroke-width:1.2">
+      <line x1="85" y1="130" x2="85" y2="35"/><line x1="85" y1="130" x2="165" y2="130"/><line x1="85" y1="130" x2="35" y2="175"/>
+      <line x1="270" y1="130" x2="270" y2="35"/><line x1="270" y1="130" x2="350" y2="130"/><line x1="270" y1="130" x2="220" y2="175"/>
+      <line x1="455" y1="130" x2="455" y2="35"/><line x1="455" y1="130" x2="535" y2="130"/><line x1="455" y1="130" x2="405" y2="175"/></g>
+    <g style="stroke:var(--py-blue);stroke-width:2.2" marker-end="url(#li-b)"><line x1="85" y1="130" x2="155" y2="69"/><line x1="270" y1="130" x2="230" y2="165"/><line x1="455" y1="130" x2="425" y2="62"/></g>
+    <g style="stroke:var(--coral);stroke-width:3" marker-end="url(#li-c)"><line x1="85" y1="130" x2="125" y2="95"/><line x1="270" y1="130" x2="310" y2="95"/><line x1="455" y1="130" x2="495" y2="95"/></g>
+    <g style="font-family:var(--f-mono);font-size:12px;fill:var(--ink)">
+      <text x="126" y="112" style="fill:var(--coral)">v₁</text><text x="156" y="66" style="fill:var(--py-blue)">v₂</text>
+      <text x="312" y="92" style="fill:var(--coral)">v₁</text><text x="214" y="164" style="fill:var(--py-blue)">v₂</text>
+      <text x="497" y="92" style="fill:var(--coral)">v₁</text><text x="408" y="62" style="fill:var(--py-blue)">v₂</text>
+      <text x="40" y="198">(a) dependent</text><text x="225" y="198">(b) dependent</text><text x="400" y="198">(c) independent</text>
+      <text x="32" y="212" style="fill:var(--muted);font-size:10px">one line, same direction</text><text x="210" y="212" style="fill:var(--muted);font-size:10px">one line, opposite ways</text><text x="410" y="212" style="fill:var(--muted);font-size:10px">not on one line</text>
+    </g>
+  </svg>
   <div class="lab" id="lab-ind">
     <div class="lab-head"><span class="badge">try it</span><span class="title">Independence checker for ℝ³</span></div>
     <div class="lab-body">

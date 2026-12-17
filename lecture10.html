@@ -56,6 +56,30 @@ print(np.dot(A, B), A @ B)</pre>
   <span class="formula">A · B = r<sub>A</sub> r<sub>B</sub> cos(θ<sub>A</sub> − θ<sub>B</sub>)</span>
   <p>the product of the magnitudes times the cosine of the angle between the vectors. In any dimension, with θ the angle between <b>a</b> and <b>b</b>:</p>
   <span class="formula">a · b = ‖a‖ ‖b‖ cos θ          0 ≤ θ ≤ π</span>
+  <svg class="dia" viewBox="0 0 300 200" role="img" aria-label="a triangle formed by vectors a and b from the same point with angle theta between them; the third side c = b − a joins their tips" style="max-width:320px;margin:.6rem auto">
+    <defs><marker id="lc-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--coral)"/></marker><marker id="lc-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--py-blue)"/></marker><marker id="lc-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--green)"/></marker></defs>
+    <line x1="40" y1="170" x2="248" y2="151" style="stroke:var(--coral);stroke-width:2.4" marker-end="url(#lc-o)"/>
+    <line x1="40" y1="170" x2="228" y2="42" style="stroke:var(--py-blue);stroke-width:2.4" marker-end="url(#lc-b)"/>
+    <line x1="250" y1="150" x2="231" y2="45" style="stroke:var(--green);stroke-width:2.2" marker-end="url(#lc-g)"/>
+    <path d="M100,164.5 A60,60 0 0 0 89.6,136.2" style="fill:none;stroke:var(--ink2);stroke-width:1.4"/>
+    <g style="font-family:var(--f-mono);font-size:13px">
+      <text x="150" y="178" style="fill:var(--coral)">a</text><text x="120" y="96" style="fill:var(--py-blue)">b</text>
+      <text x="234" y="110" text-anchor="end" style="fill:var(--green)">c = b − a</text><text x="104" y="152" style="fill:var(--ink)">θ</text>
+    </g>
+  </svg>
+  <p><strong>Why it works.</strong> Put <b>a</b> and <b>b</b> tail to tail; the third side of the triangle is <span class="mono">c = b − a</span>. The law of cosines says <span class="mono">‖b − a‖² = ‖a‖² + ‖b‖² − 2‖a‖‖b‖ cos θ</span>. Expanding with the rules of chapter 6 gives <span class="mono">‖b − a‖² = (b − a) · (b − a) = ‖b‖² − 2 a · b + ‖a‖²</span>. Comparing the two, <span class="mono">a · b = ‖a‖‖b‖ cos θ</span>.</p>
+  <div class="cell" data-label="the two forms agree"><pre class="py">import numpy as np
+
+a = np.array([3, 1])
+b = np.array([1, 3])
+theta = np.arctan2(b[1], b[0]) - np.arctan2(a[1], a[0])     # angle from a to b
+print(a @ b, round(np.linalg.norm(a) * np.linalg.norm(b) * np.cos(theta), 10))
+c = b - a
+lhs = c @ c
+rhs = a @ a + b @ b - 2 * np.linalg.norm(a) * np.linalg.norm(b) * np.cos(theta)
+print(lhs, round(rhs, 10))                                  # the law of cosines</pre>
+  <pre class="o">6 6.0
+8 8.0</pre></div>
   <p>Example: <span class="mono">r<sub>A</sub> = 5</span> at <span class="mono">θ<sub>A</sub> = 30°</span> and <span class="mono">r<sub>B</sub> = 7</span> at <span class="mono">θ<sub>B</sub> = 60°</span>:</p>
   <div class="math"><span class="mono">A · B = 5 × 7 × cos(30° − 60°) = 35 cos(−30°) = 35 × 0.8660 ≈ 30.31</span></div>
   <div class="cell" data-label="the polar form, and a check with components"><pre class="py">import numpy as np
@@ -113,6 +137,18 @@ print(E @ E.T)                      # all the pairwise dot products: 0 off the d
   <div class="sec-head"><span class="sec-num">10.3</span><h2>Projection of a vector</h2></div>
   <p>The <strong>projection</strong> of <b>u</b> onto <b>v</b> expresses how much of <b>u</b> lies in the direction of <b>v</b>. Think of it as the <strong>shadow</strong> of <b>u</b> on the line of <b>v</b>, with light shining perpendicular to that line.</p>
   <span class="formula">proj_v u = ( (u · v) / (v · v) ) v = ( (u · v) / ‖v‖² ) v</span>
+  <svg class="dia" viewBox="0 0 360 200" role="img" aria-label="u and v start at the same point; proj_v u is the shadow of u along v, and w = u − proj_v u drops from the tip of u to the line of v at a right angle" style="max-width:400px;margin:.6rem auto">
+    <defs><marker id="pj-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink2)"/></marker><marker id="pj-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--py-blue)"/></marker><marker id="pj-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--coral)"/></marker><marker id="pj-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--green)"/></marker></defs>
+    <line x1="40" y1="180" x2="329.8" y2="102.4" style="stroke:var(--ink2);stroke-width:1.8" marker-end="url(#pj-k)"/>
+    <line x1="40" y1="180" x2="213" y2="133.7" style="stroke:var(--coral);stroke-width:3.6" marker-end="url(#pj-o)"/>
+    <line x1="40" y1="180" x2="191.6" y2="53.3" style="stroke:var(--py-blue);stroke-width:2.4" marker-end="url(#pj-b)"/>
+    <line x1="215.1" y1="133.1" x2="194" y2="54.3" style="stroke:var(--green);stroke-width:2;stroke-dasharray:5 3" marker-end="url(#pj-g)"/>
+    <path d="M205.4,135.7 L202.8,126 L212.5,123.4" style="fill:none;stroke:var(--ink2);stroke-width:1.2"/>
+    <g style="font-family:var(--f-mono);font-size:12px">
+      <text x="100" y="104" style="fill:var(--py-blue)">u</text><text x="320" y="96" style="fill:var(--ink2)">v</text>
+      <text x="110" y="182" style="fill:var(--coral)">proj_v u</text><text x="222" y="66" style="fill:var(--green)">w = u − proj_v u</text>
+    </g>
+  </svg>
   <p>It is a multiple of <b>v</b>. The leftover part <span class="mono">u − proj_v u</span> is orthogonal to <b>v</b>, so <b>u</b> splits into a piece along <b>v</b> and a piece perpendicular to it. The length of the shadow (with a sign) is the <strong>scalar projection</strong> <span class="mono">(u · v)/‖v‖</span>; when <b>v</b> is a unit vector it is simply <span class="mono">u · v</span>.</p>
   <h3>Example</h3>
   <p>Project <span class="mono">u = (3, 4)</span> onto <span class="mono">v = (1, 2)</span>.</p>
@@ -147,6 +183,23 @@ True</pre></div>
     <tr><td class="mono">0</td><td class="mono">90°</td><td>orthogonal: no similarity</td></tr>
     <tr><td class="mono">−1</td><td class="mono">180°</td><td>opposite directions: completely opposite</td></tr>
   </table></div>
+  <svg class="dia" viewBox="0 0 600 160" role="img" aria-label="four pairs of vectors A and B: at 0 degrees cos = 1, at 30 degrees cos = 0.87, at 90 degrees cos = 0, at 180 degrees cos = −1" style="max-width:620px;margin:.6rem auto">
+    <defs><marker id="cs-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--py-blue)"/></marker><marker id="cs-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--coral)"/></marker></defs>
+    <g style="stroke:var(--py-blue);stroke-width:2.2" marker-end="url(#cs-b)"><line x1="20" y1="100" x2="112" y2="75.4"/><line x1="170" y1="100" x2="262" y2="75.4"/><line x1="320" y1="100" x2="412" y2="75.4"/><line x1="520" y1="100" x2="587.6" y2="81.9"/></g>
+    <g style="stroke:var(--coral);stroke-width:2.6" marker-end="url(#cs-o)"><line x1="20" y1="100" x2="72" y2="86"/><line x1="170" y1="100" x2="212" y2="58"/><line x1="320" y1="100" x2="305" y2="44"/><line x1="520" y1="100" x2="460" y2="116"/></g>
+    <g style="font-family:var(--f-mono);font-size:12px;fill:var(--ink)">
+      <text x="64" y="80" style="fill:var(--coral)">A</text><text x="112" y="70" style="fill:var(--py-blue)">B</text>
+      <text x="214" y="56" style="fill:var(--coral)">A</text><text x="262" y="70" style="fill:var(--py-blue)">B</text>
+      <text x="290" y="44" style="fill:var(--coral)">A</text><text x="412" y="70" style="fill:var(--py-blue)">B</text>
+      <text x="446" y="130" style="fill:var(--coral)">A</text><text x="584" y="76" style="fill:var(--py-blue)">B</text>
+    </g>
+    <g style="font-family:var(--f-mono);font-size:12px;fill:var(--ink)" text-anchor="middle">
+      <text x="67" y="136">θ = 0°</text><text x="67" y="152">cos = 1</text>
+      <text x="217" y="136">θ = 30°</text><text x="217" y="152">cos ≈ 0.87</text>
+      <text x="367" y="136">θ = 90°</text><text x="367" y="152">cos = 0</text>
+      <text x="525" y="136">θ = 180°</text><text x="525" y="152">cos = −1</text>
+    </g>
+  </svg>
   <svg class="plot" id="cos-curve" viewBox="0 0 360 170" role="img" aria-label="the cosine curve from 0 to 360 degrees" style="max-width:460px"></svg>
   <div class="note key"><div class="lbl">Direction, not size</div><p>Cosine similarity depends only on the directions. <span class="mono">(1, 2)</span> and <span class="mono">(10, 20)</span> have similarity 1 even though they're far apart. That's usually what you want: a short review and a long review that use words in the same proportions are about the same thing. The Euclidean distance <span class="mono">‖A − B‖</span> from chapter 6 would call them very different.</p></div>
   <div class="cell" data-label="cosine similarity vs distance"><pre class="py">import numpy as np
@@ -186,6 +239,25 @@ linear algebra text  vs match report         0.044</pre></div>
     <div class="obj"><div class="ty"><b>1 · content-based filtering</b></div><div class="bd"><p>Recommends items <strong>similar to what the user liked before</strong>, based on item features (metadata, tags, genres, cast). If you liked a romantic drama, it suggests other movies with similar genres or actors.</p><p>Uses: item features and the user's preferences. Similarity: cosine similarity, dot product, etc.</p></div></div>
     <div class="obj"><div class="ty"><b>2 · collaborative filtering</b></div><div class="bd"><p>Recommends items based on <strong>similar users</strong>. If people made similar choices in the past, they will probably agree on future ones: if you and another user share tastes, you're recommended what they already liked.</p><p>Uses: the feedback of all users. Similarity: cosine similarity, Pearson correlation, etc.</p></div></div>
   </div>
+  <svg class="dia" viewBox="0 0 540 240" role="img" aria-label="left, content-based: you liked movie 1, movie 2 has similar features, so movie 2 is recommended to you; right, collaborative: users A and B have similar tastes and both liked movie 1, A also liked movie 2, so movie 2 is recommended to B" style="max-width:580px;margin:.6rem auto">
+    <defs><marker id="rs-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink2)"/></marker><marker id="rs-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--green)"/></marker><marker id="rs-s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M10,0 L0,5 L10,10 z" style="fill:var(--ink2)"/></marker></defs>
+    <line x1="265" y1="10" x2="265" y2="230" style="stroke:var(--line);stroke-width:1.2"/>
+    <g style="fill:var(--py-blue);fill-opacity:.15;stroke:var(--py-blue);stroke-width:1.8"><circle cx="50" cy="125" r="20"/><circle cx="310" cy="125" r="20"/><circle cx="495" cy="125" r="20"/></g>
+    <g style="fill:var(--py-yellow-soft);stroke:var(--ink2);stroke-width:1.5"><rect x="150" y="38" width="76" height="34" rx="5"/><rect x="150" y="178" width="76" height="34" rx="5"/><rect x="365" y="38" width="76" height="34" rx="5"/><rect x="365" y="178" width="76" height="34" rx="5"/></g>
+    <g style="stroke:var(--ink2);stroke-width:1.6;fill:none" marker-end="url(#rs-k)"><line x1="66" y1="112" x2="146" y2="62"/><line x1="326" y1="112" x2="363" y2="74"/><line x1="479" y1="112" x2="443" y2="74"/><line x1="326" y1="138" x2="363" y2="182"/></g>
+    <line x1="188" y1="80" x2="188" y2="172" style="stroke:var(--ink2);stroke-width:1.6" marker-start="url(#rs-s)" marker-end="url(#rs-k)"/>
+    <line x1="336" y1="125" x2="469" y2="125" style="stroke:var(--ink2);stroke-width:1.6;stroke-dasharray:5 3" marker-start="url(#rs-s)" marker-end="url(#rs-k)"/>
+    <g style="stroke:var(--green);stroke-width:2.2;fill:none" marker-end="url(#rs-g)"><line x1="148" y1="192" x2="68" y2="138"/><line x1="443" y1="190" x2="480" y2="141"/></g>
+    <g style="font-family:var(--f-mono);font-size:11px;fill:var(--ink)">
+      <text x="70" y="20" style="font-weight:700">content-based</text><text x="345" y="20" style="font-weight:700">collaborative</text>
+      <text x="38" y="129">you</text><text x="305" y="129">A</text><text x="490" y="129">B</text>
+      <text x="162" y="59">movie 1</text><text x="162" y="199">movie 2</text><text x="377" y="59">movie 1</text><text x="377" y="199">movie 2</text>
+      <text x="44" y="78">liked</text><text x="194" y="124">similar</text><text x="194" y="138">features</text>
+      <text x="36" y="206" style="fill:var(--green)">recommended</text>
+      <text x="362" y="118">similar tastes</text><text x="455" y="204" style="fill:var(--green)">recommended</text>
+      <text x="270" y="190">A liked it</text>
+    </g>
+  </svg>
   <p><strong>3 · Hybrid systems</strong> combine the two for better accuracy, for example using both what <em>you</em> watched (content features) and what <em>similar users</em> watched (collaborative features).</p>
   <div class="note plain"><div class="lbl">How it works, in five steps</div><p><strong>1. Collect data</strong>: ratings, clicks, purchases, … <strong>2. Represent</strong> the data as vectors or embeddings. <strong>3. Measure similarity</strong> between users or items. <strong>4. Predict</strong> unknown ratings, or rank items by similarity. <strong>5. Recommend</strong> the top items.</p></div>
 </section>

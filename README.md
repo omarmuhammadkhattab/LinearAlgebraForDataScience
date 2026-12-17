@@ -16,6 +16,6 @@ Free interactive notes for anyone who wants to understand the matrix maths behin
 | 10 | [Applications of the Dot Product](lecture10.html) | polar form and angles · orthogonal vectors · projection · cosine similarity · content-based and collaborative recommenders |
 | | [Cheat sheet](reference.html) | every formula with its NumPy / SymPy one-liner, plus a glossary |
 
-10 chapters · 113 live code cells · 45 interactive labs · 10 quizzes.
+10 chapters · 115 live code cells · 45 interactive labs · 10 quizzes.
 
 The site is plain HTML, CSS and JavaScript with no build step. Open `index.html` in a browser, or serve the folder with any static web server.
