@@ -46,15 +46,19 @@
     <li>Collect like terms: <span class="mono">(A² − A²) + (−AB + AB) + 2BA + (2B² − 2B²)</span></li>
     <li>Result: <span class="mono"><b>2BA</b></span> — not 2<i class="v">AB</i>.</li>
   </ol></div>
+  <p>Another example: simplify <span class="mono">A(A + 2B) + 3B(2A − B) − A² + 7B² − 5AB</span>. Expanding gives <span class="mono">A² + 2AB + 6BA − 3B² − A² + 7B² − 5AB</span>. The <span class="mono">A²</span> terms cancel, <span class="mono">2AB − 5AB = −3AB</span> and <span class="mono">−3B² + 7B² = 4B²</span>, while <span class="mono">6BA</span> has no partner. The answer is <span class="mono"><b>−3AB + 6BA + 4B²</b></span>, and it stops there: <span class="mono">−3AB + 6BA</span> can't be merged.</p>
   <p>A computer algebra system can check your algebra. SymPy's <code>commutative=False</code> symbols behave like matrices: it will never swap <span class="mono">A*B</span> into <span class="mono">B*A</span>.</p>
   <div class="cell" data-label="SymPy with non-commuting symbols"><pre class="py">import sympy as sp
 
 A, B = sp.symbols('A B', commutative=False)
 expr = A*(A - B) + 2*B*(A + B) - A**2 - 2*B**2 + A*B
 print(sp.expand(expr))
+expr2 = A*(A + 2*B) + 3*B*(2*A - B) - A**2 + 7*B**2 - 5*A*B
+print(sp.expand(expr2))             # the second example
 print(sp.expand((A + B)**2))        # AB and BA stay separate
 print(sp.expand((A + B)*(A - B)))   # not A^2 - B^2!</pre>
   <pre class="o">2*B*A
+-3*A*B + 6*B*A + 4*B**2
 A*B + A**2 + B*A + B**2
 -A*B + A**2 + B*A - B**2</pre></div>
   <div class="note trap"><div class="lbl">Familiar identities break</div><p>(<i class="v">A</i> + <i class="v">B</i>)(<i class="v">A</i> − <i class="v">B</i>) = <i class="v">A</i>² − <i class="v">AB</i> + <i class="v">BA</i> − <i class="v">B</i>², which is <i class="v">A</i>² − <i class="v">B</i>² only when <i class="v">AB</i> = <i class="v">BA</i>. Expressions with the identity matrix are the exception: <i class="v">I</i> commutes with everything (<i class="v">AI</i> = <i class="v">IA</i> = <i class="v">A</i>), so (<i class="v">A</i> + <i class="v">I</i>)² = <i class="v">A</i>² + 2<i class="v">A</i> + <i class="v">I</i>.</p></div>
@@ -81,6 +85,8 @@ print(B @ A)        # both orders give I, so B = A^-1</pre>
  [0 1]]
 [[1 0]
  [0 1]]</pre></div>
+  <p>Another example. Both products give the identity, so these two matrices are inverses of each other:</p>
+  <div class="math"><span class="mx-name">A</span><span class="op">=</span><span class="mx" data-m="-1 2; -1 1"></span><span class="op">,</span><span class="mx-name">B</span><span class="op">=</span><span class="mx" data-m="1 -2; 1 -1"></span><span style="width:1.5rem"></span><span class="mx-name">AB</span><span class="op">=</span><span class="mx" data-m="-1+2 2-2; -1+1 2-1"></span><span class="op">=</span><span class="mx" data-m="1 0; 0 1"></span><span class="op">=</span><span class="mx-name">BA</span></div>
   <div class="note ok"><div class="lbl">Why it matters</div><p>An inverse lets you "divide". If <i class="v">A</i> is invertible, the equation <span class="mono">Ax = b</span> has exactly one solution, <span class="mono">x = A⁻¹b</span>, and cancelling becomes legal: <span class="mono">AB = AC</span> gives <span class="mono">A⁻¹AB = A⁻¹AC</span>, so <span class="mono">B = C</span>. In statistics the least-squares regression coefficients are <span class="mono">(XᵀX)⁻¹Xᵀy</span>.</p></div>
 </section>
 
@@ -116,6 +122,16 @@ print(B @ A)        # both orders give I, so B = A^-1</pre>
     <li>If you reach <span class="mono">[I | B]</span>, then <span class="mono">B = A⁻¹</span>. If instead a row of the left half becomes <strong>all zeros</strong>, stop: <i class="v">A</i> is singular and has no inverse.</li>
   </ol>
   <p>A good order of work, column by column: get a 1 in the pivot position (swap a row up or divide), then use it to clear every other entry in that column.</p>
+  <h3>Warm-up: a 2 × 2 matrix</h3>
+  <p>Find the inverse of <span class="mx" data-m="1 2; 1 3"></span>. Two operations are enough:</p>
+  <div class="math left">
+    <span class="mx" data-m="1 2 1 0; 1 3 0 1" data-aug="2"></span>
+    <span class="arrow-step">R₂ − R₁</span>
+    <span class="mx" data-m="1 2 1 0; 0 1 -1 1" data-aug="2"></span>
+    <span class="arrow-step">R₁ − 2R₂</span>
+    <span class="mx" data-m="1 0 3 -2; 0 1 -1 1" data-aug="2" data-hl="d"></span>
+  </div>
+  <p>So <span class="mx" data-m="3 -2; -1 1"></span> is the inverse. Check: <span class="mono">(1·3 + 2·(−1), 1·(−2) + 2·1) = (1, 0)</span> for the first row, and the second row gives (0, 1).</p>
   <h3>Example: an invertible matrix</h3>
   <p>Find the inverse of <span class="mx" data-m="1 0 2; 2 -1 3; 4 1 8"></span>.</p>
   <div class="math left">
@@ -143,6 +159,15 @@ print(B @ A)        # both orders give I, so B = A^-1</pre>
     <span class="mx" data-m="1 2 3 1 0 0; 0 0 1 -2 1 0; 0 0 0 3 -2 1" data-aug="3" data-hl="e2,0 e2,1 e2,2"></span>
   </div>
   <p>Row 3 of the left half is all zeros, and no row operation can bring a 1 back into that position, so this matrix has <strong>no inverse</strong>. The giveaway was there from the start: column 2 is twice column 1.</p>
+  <p>Another singular example, where the warning sign is harder to spot. After the first two operations, rows 2 and 3 of the left half are negatives of each other, so adding them leaves a zero row:</p>
+  <div class="math left">
+    <span class="mx" data-m="1 6 4 1 0 0; 2 4 -1 0 1 0; -1 2 5 0 0 1" data-aug="3"></span>
+    <span class="arrow-step">R₂ − 2R₁<br>R₃ + R₁</span>
+    <span class="mx" data-m="1 6 4 1 0 0; 0 -8 -9 -2 1 0; 0 8 9 1 0 1" data-aug="3"></span>
+    <span class="arrow-step">R₃ + R₂</span>
+    <span class="mx" data-m="1 6 4 1 0 0; 0 -8 -9 -2 1 0; 0 0 0 -1 1 1" data-aug="3" data-hl="e2,0 e2,1 e2,2"></span>
+  </div>
+  <p>No inverse. No row or column here is a multiple of another; the hidden reason is that <strong>row 2 + row 3 = row 1</strong> (<span class="mono">[2, 4, −1] + [−1, 2, 5] = [1, 6, 4]</span>). Elimination finds dependencies like this for you.</p>
   <div class="lab" id="lab-gj">
     <div class="lab-head"><span class="badge">try it</span><span class="title">Row-reduce [A | I] yourself</span></div>
     <div class="lab-body">
@@ -157,6 +182,9 @@ print(B @ A)        # both orders give I, so B = A^-1</pre>
   <p>For a 2 × 2 matrix there's a formula. <span class="mx" data-m="a b; c d"></span> is invertible <strong>if and only if <span class="mono">ad − bc ≠ 0</span></strong>, and then</p>
   <div class="math"><span class="mx-name">A⁻¹</span><span class="op">=</span><span class="op" style="font-size:1.05rem">1 / (ad − bc)</span><span class="mx" data-m="d -b; -c a"></span></div>
   <p>In words: <strong>swap</strong> the two diagonal entries, <strong>change the sign</strong> of the other two, and <strong>divide</strong> by <span class="mono">ad − bc</span>. The number <span class="mono">ad − bc</span> is the <strong>determinant</strong> of <i class="v">A</i>; chapter 4 extends it to bigger matrices. This shortcut only works for 2 × 2 matrices.</p>
+  <p>Two examples. For <span class="mx" data-m="3 -1; -2 2"></span>, <span class="mono">ad − bc = 3·2 − (−1)(−2) = 6 − 2 = 4</span>, which isn't zero, so</p>
+  <div class="math"><span class="mx-name">A⁻¹</span><span class="op">=</span><span class="op">¼</span><span class="mx" data-m="2 1; 2 3"></span><span class="op">=</span><span class="mx" data-m="½ ¼; ½ ¾"></span></div>
+  <p>For <span class="mx" data-m="3 -1; -6 2"></span>, <span class="mono">ad − bc = 3·2 − (−1)(−6) = 6 − 6 = 0</span>, so there is <strong>no inverse</strong>. Again the rows give it away: row 2 is −2 × row 1.</p>
   <div class="lab" id="lab-two">
     <div class="lab-head"><span class="badge">try it</span><span class="title">The 2 × 2 formula, step by step</span></div>
     <div class="lab-body">
@@ -230,6 +258,34 @@ True True</pre></div>
     <li>The receiver cuts the cryptogram into groups of <i class="v">n</i>, multiplies each on the right by <i class="v">A</i><sup>−1</sup>, and turns the numbers back into letters.</li>
   </ol>
   <div class="alpha" aria-hidden="true"><span><b>␣</b> 0</span><span><b>A</b> 1</span><span><b>B</b> 2</span><span><b>C</b> 3</span><span><b>D</b> 4</span><span><b>E</b> 5</span><span><b>F</b> 6</span><span><b>G</b> 7</span><span><b>H</b> 8</span><span><b>I</b> 9</span><span><b>J</b> 10</span><span><b>K</b> 11</span><span><b>L</b> 12</span><span><b>M</b> 13</span><span><b>N</b> 14</span><span><b>O</b> 15</span><span><b>P</b> 16</span><span><b>Q</b> 17</span><span><b>R</b> 18</span><span><b>S</b> 19</span><span><b>T</b> 20</span><span><b>U</b> 21</span><span><b>V</b> 22</span><span><b>W</b> 23</span><span><b>X</b> 24</span><span><b>Y</b> 25</span><span><b>Z</b> 26</span></div>
+  <h3>A worked example</h3>
+  <p>Encode <strong>MEET ME MONDAY</strong> with the 3 × 3 matrix below. The message has 14 characters, so one space is added to make 15, five groups of three:</p>
+  <div class="math"><span class="mx-name">A</span><span class="op">=</span><span class="mx" data-m="1 -2 2; -1 1 3; 1 -1 -4"></span></div>
+  <div class="table-wrap"><table class="t">
+    <tr><th>letters</th><th>uncoded row</th><th>coded row = uncoded row × A</th></tr>
+    <tr><td class="mono">M E E</td><td class="mono">[13 5 5]</td><td class="mono">[13 −26 21]</td></tr>
+    <tr><td class="mono">T ␣ M</td><td class="mono">[20 0 13]</td><td class="mono">[33 −53 −12]</td></tr>
+    <tr><td class="mono">E ␣ M</td><td class="mono">[5 0 13]</td><td class="mono">[18 −23 −42]</td></tr>
+    <tr><td class="mono">O N D</td><td class="mono">[15 14 4]</td><td class="mono">[5 −20 56]</td></tr>
+    <tr><td class="mono">A Y ␣</td><td class="mono">[1 25 0]</td><td class="mono">[−24 23 77]</td></tr>
+  </table></div>
+  <p>For the first row: <span class="mono">13·1 + 5·(−1) + 5·1 = 13</span>, <span class="mono">13·(−2) + 5·1 + 5·(−1) = −26</span>, <span class="mono">13·2 + 5·3 + 5·(−4) = 21</span>. The cryptogram is the coded rows read in order: <span class="mono">13 −26 21 33 −53 −12 18 −23 −42 5 −20 56 −24 23 77</span>. To decode, the receiver multiplies each group by</p>
+  <div class="math"><span class="mx-name">A⁻¹</span><span class="op">=</span><span class="mx" data-m="-1 -10 -8; -1 -6 -5; 0 -1 -1"></span><span class="lbl2">e.g. [13 −26 21] A⁻¹ = [13 5 5] = M E E</span></div>
+  <p>This key is one of the choices in the lab below (type the message there and pick "worked-example key"), so you can watch the same numbers appear.</p>
+  <div class="cell" data-label="MEET ME MONDAY, encoded and decoded"><pre class="py">import numpy as np
+
+A = np.array([[1, -2, 2], [-1, 1, 3], [1, -1, -4]])
+U = np.array([[13, 5, 5], [20, 0, 13], [5, 0, 13], [15, 14, 4], [1, 25, 0]])
+C = U @ A
+print(C.flatten().tolist())                    # the cryptogram
+A_inv = np.round(np.linalg.inv(A)).astype(int)
+print(A_inv)
+print((C @ A_inv).tolist() == U.tolist())      # decoding gives the message back</pre>
+  <pre class="o">[13, -26, 21, 33, -53, -12, 18, -23, -42, 5, -20, 56, -24, 23, 77]
+[[ -1 -10  -8]
+ [ -1  -6  -5]
+ [  0  -1  -1]]
+True</pre></div>
   <div class="lab" id="lab-cipher">
     <div class="lab-head"><span class="badge">try it</span><span class="title">The matrix cipher machine</span></div>
     <div class="lab-body">
@@ -265,7 +321,7 @@ print("".join(" " if n == 0 else chr(n + 64) for n in D.flatten()))</pre>
  [ 20 -15  -4]
  [ -5   4   1]]
 DATA SCIENCE</pre></div>
-  <div class="note ok"><div class="lbl">Choosing a good key</div><p>The two keys in the lab were picked so that their inverses contain only whole numbers (their determinant is 1, see chapter 4), so decoding gives exact letters with no rounding. This simple cipher is a toy by modern standards (with enough coded text it can be cracked by solving linear equations, the subject of chapter 3), but the idea of hiding data with an invertible transformation runs through real cryptography.</p></div>
+  <div class="note ok"><div class="lbl">Choosing a good key</div><p>The keys in the lab were picked so that their inverses contain only whole numbers (their determinant is 1, see chapter 4), so decoding gives exact letters with no rounding. This simple cipher is a toy by modern standards (with enough coded text it can be cracked by solving linear equations, the subject of chapter 3), but the idea of hiding data with an invertible transformation runs through real cryptography.</p></div>
 </section>
 
 <section class="section" id="s-numpy">
@@ -449,7 +505,7 @@ document.addEventListener('ds:ready', () => {
 
   /* ---- Lab: cipher ---- */
   (() => {
-    const keys = [{ name: '2 × 2 key', A: M.of([[2, 1], [5, 3]]) }, { name: '3 × 3 key', A: M.of([[1, 2, 3], [0, 1, 4], [5, 6, 0]]) }];
+    const keys = [{ name: '2 × 2 key', A: M.of([[2, 1], [5, 3]]) }, { name: '3 × 3 key', A: M.of([[1, 2, 3], [0, 1, 4], [5, 6, 0]]) }, { name: 'worked-example key', A: M.of([[1, -2, 2], [-1, 1, 3], [1, -1, -4]]) }];
     let key = keys[1];
     const L = n => n === 0 ? '␣' : String.fromCharCode(64 + n);
     $('#cp-keys').innerHTML = keys.map((k, i) => `<button class="btn${i === 1 ? ' on' : ''}" data-k="${i}" type="button">${k.name}</button>`).join('');

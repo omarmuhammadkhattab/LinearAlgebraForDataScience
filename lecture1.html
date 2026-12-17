@@ -38,7 +38,22 @@
 
 <section class="section" id="s-why">
   <div class="sec-head"><span class="sec-num">1.1</span><h2>Why data science needs linear algebra</h2></div>
-  <p>Data science is the craft of turning raw data into decisions: collect it, clean it, explore it, model it, and communicate what you found. Three branches of mathematics carry most of the weight:</p>
+  <p>Data science is the craft of turning raw data into decisions: collect it, clean it, explore it, model it, and communicate what you found. It is often drawn as the overlap of three kinds of skill: <strong>hacking skills</strong> (programming), <strong>maths and statistics knowledge</strong>, and <strong>substantive expertise</strong> (knowing the field the data comes from).</p>
+  <svg class="dia" viewBox="0 0 420 300" role="img" aria-label="Venn diagram: data science is where hacking skills, maths and statistics, and substantive expertise overlap" style="max-width:440px;margin:.6rem auto">
+    <circle cx="160" cy="120" r="92" style="fill:var(--coral);fill-opacity:.16;stroke:var(--coral);stroke-width:1.6"/>
+    <circle cx="260" cy="120" r="92" style="fill:var(--green);fill-opacity:.16;stroke:var(--green);stroke-width:1.6"/>
+    <circle cx="210" cy="205" r="92" style="fill:var(--py-blue);fill-opacity:.16;stroke:var(--py-blue);stroke-width:1.6"/>
+    <g style="font-family:var(--f-mono);font-size:12px" text-anchor="middle">
+      <text x="112" y="92" style="fill:var(--coral);font-weight:700">hacking</text><text x="112" y="107" style="fill:var(--coral);font-weight:700">skills</text>
+      <text x="308" y="92" style="fill:var(--green);font-weight:700">maths &amp;</text><text x="308" y="107" style="fill:var(--green);font-weight:700">statistics</text>
+      <text x="210" y="262" style="fill:var(--py-blue);font-weight:700">substantive</text><text x="210" y="277" style="fill:var(--py-blue);font-weight:700">expertise</text>
+      <text x="210" y="82" style="font-size:10px">machine</text><text x="210" y="95" style="font-size:10px">learning</text>
+      <text x="161" y="190" style="font-size:10px">danger</text><text x="161" y="203" style="font-size:10px">zone!</text>
+      <text x="258" y="190" style="font-size:10px">traditional</text><text x="258" y="203" style="font-size:10px">research</text>
+      <text x="210" y="146" style="font-weight:700">data</text><text x="210" y="160" style="font-weight:700">science</text>
+    </g>
+  </svg>
+  <p>Any two without the third give something narrower. Hacking skills plus maths is machine learning; maths plus expertise is traditional research. Hacking skills plus expertise <em>without</em> the maths is the <strong>danger zone</strong>: code that runs and results that look convincing, from someone who can't tell whether the method behind them is sound. You don't need every corner of mathematics, but you do need the basics. Three branches carry most of the weight:</p>
   <div class="grid">
     <div class="obj"><div class="ty"><b>linear algebra</b></div><div class="bd"><p>How data is <strong>stored and transformed</strong>: tables become matrices, and almost every algorithm is a sequence of matrix operations.</p></div></div>
     <div class="obj"><div class="ty"><b>calculus</b></div><div class="bd"><p>How models <strong>learn</strong>: training means following derivatives (gradients) downhill to the smallest error.</p></div></div>
@@ -53,6 +68,16 @@
     <tr><td><strong>Dimensionality reduction</strong></td><td>PCA uses eigenvectors of a matrix to squeeze many features into a few while keeping the important information.</td></tr>
     <tr><td><strong>Deep learning</strong></td><td>Each layer of a neural network is a matrix multiplication followed by a simple function.</td></tr>
     <tr><td><strong>Speed</strong></td><td>Matrix operations run in optimised, parallel code (NumPy, GPUs), so millions of numbers are processed in one call instead of a Python loop.</td></tr>
+  </table></div>
+  <p>Each operation in this chapter, and the ones after it, has a plain meaning when the numbers are data:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>operation</th><th>what it does with data</th><th>where</th></tr>
+    <tr><td><strong>addition</strong></td><td>combines vectors or matrices of the same size: updating a model's parameters, combining two representations</td><td>1.7</td></tr>
+    <tr><td><strong>scalar multiplication</strong></td><td>rescales values: normalising, weighting, taking a small step when parameters are updated</td><td>1.7</td></tr>
+    <tr><td><strong>matrix multiplication</strong></td><td>combines features with weights to make predictions, or transforms one representation into another</td><td>1.8</td></tr>
+    <tr><td><strong>transpose</strong></td><td>swaps rows and columns, so the sizes line up for a product</td><td>1.10</td></tr>
+    <tr><td><strong>dot product</strong></td><td>measures how well two vectors line up: weighted sums, similarity scores, projections</td><td>1.10, ch. 10</td></tr>
+    <tr><td><strong>inverse, decompositions</strong></td><td>solve systems of equations and reveal the structure of the data; used in estimation and optimisation</td><td>ch. 2, 3, 9</td></tr>
   </table></div>
   <div class="note plain"><div class="lbl">In plain English</div><p>Linear algebra is the grammar of tables of numbers. Once you can read and write it, the formulas in machine-learning papers and the code in libraries like NumPy, pandas and scikit-learn stop looking like magic.</p></div>
 </section>
@@ -73,6 +98,22 @@
     <tr><td class="mono">ℚ</td><td>rationals</td><td>anything you can write as a fraction of two integers: ½, −7/3, 0.25</td></tr>
     <tr><td class="mono">ℝ</td><td>real numbers</td><td>every point on the number line, including √2 and π</td></tr>
   </table></div>
+  <p>A vector with two entries can be read as a <strong>point in the plane</strong>: (<i class="v">a</i>, <i class="v">b</i>) is <i class="v">a</i> along the first axis and <i class="v">b</i> along the second, and the arrow from the origin to it has length <i class="v">d</i> = √(<i class="v">a</i>² + <i class="v">b</i>²) by Pythagoras. Three entries give a point in space, (<i class="v">a</i>, <i class="v">b</i>, <i class="v">c</i>). Chapter 5 works with vectors as arrows.</p>
+  <svg class="dia" viewBox="0 0 520 210" role="img" aria-label="a 2-D vector as the point (a, b) and a 3-D vector as the point (a, b, c)" style="max-width:560px;margin:.6rem auto">
+    <defs><marker id="vp-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--py-blue)"/></marker></defs>
+    <g style="stroke:var(--faint);stroke-width:1.4"><line x1="50" y1="180" x2="230" y2="180"/><line x1="50" y1="180" x2="50" y2="20"/><line x1="330" y1="140" x2="500" y2="140"/><line x1="330" y1="140" x2="330" y2="20"/><line x1="330" y1="140" x2="270" y2="200"/></g>
+    <g style="stroke:var(--faint);stroke-width:1.2;stroke-dasharray:4 3"><line x1="170" y1="180" x2="170" y2="60"/><line x1="50" y1="60" x2="170" y2="60"/><line x1="300" y1="170" x2="440" y2="170"/><line x1="440" y1="170" x2="470" y2="140"/><line x1="440" y1="170" x2="440" y2="80"/></g>
+    <line x1="50" y1="180" x2="167" y2="63" style="stroke:var(--py-blue);stroke-width:2.4" marker-end="url(#vp-ar)"/>
+    <line x1="330" y1="140" x2="436" y2="82" style="stroke:var(--py-blue);stroke-width:2.4" marker-end="url(#vp-ar)"/>
+    <circle cx="170" cy="60" r="4" style="fill:var(--py-blue)"/><circle cx="440" cy="80" r="4" style="fill:var(--py-blue)"/>
+    <g style="font-family:var(--f-mono);font-size:12px;fill:var(--ink)">
+      <text x="236" y="184">x₁</text><text x="44" y="14">x₂</text><text x="22" y="194">(0, 0)</text>
+      <text x="106" y="196">a</text><text x="176" y="124">b</text><text x="96" y="112" style="fill:var(--py-blue)">d</text>
+      <text x="178" y="56">p = (a, b)</text>
+      <text x="504" y="144">x₂</text><text x="324" y="14">x₃</text><text x="252" y="200">x₁</text>
+      <text x="372" y="102" style="fill:var(--py-blue)">d′</text><text x="440" y="68" text-anchor="middle">p = (a, b, c)</text>
+    </g>
+  </svg>
   <p>A vector of <i class="v">n</i> real numbers lives in ℝ<sup><i class="v">n</i></sup>, and an <i class="v">m</i> × <i class="v">n</i> matrix of real numbers lives in ℝ<sup><i class="v">m</i>×<i class="v">n</i></sup>. In NumPy all of them are <code>ndarray</code>s; only the number of axes (<code>ndim</code>) differs.</p>
   <div class="cell" data-label="the four objects in NumPy"><pre class="py">import numpy as np
 
@@ -90,6 +131,18 @@ for name, obj in [("v", v), ("A", A), ("T", T)]:
 v ndim = 1   shape = (3,)
 A ndim = 2   shape = (3, 3)
 T ndim = 3   shape = (2, 3, 4)</pre></div>
+  <p>Written out, a small tensor with three axes is a list of matrices. This one holds three 2 × 2 blocks, so its shape is 3 × 2 × 2:</p>
+  <div class="math"><span class="mx-name">T</span><span class="op">=</span><span class="op">[</span><span class="mx" data-m="1 2; 3 4"></span><span class="op">,</span><span class="mx" data-m="5 6; 7 8"></span><span class="op">,</span><span class="mx" data-m="9 0; 1 2"></span><span class="op">]</span></div>
+  <div class="cell" data-label="a 3 x 2 x 2 tensor"><pre class="py">T = np.array([[[1, 2], [3, 4]],
+              [[5, 6], [7, 8]],
+              [[9, 0], [1, 2]]])
+print(T.shape)       # 3 blocks, each a 2 x 2 matrix
+print(T[1])          # the second block
+print(T[2, 0, 1])    # block 3, row 1, column 2</pre>
+  <pre class="o">(3, 2, 2)
+[[5 6]
+ [7 8]]
+0</pre></div>
 </section>
 
 <section class="section" id="s-data">
@@ -111,6 +164,25 @@ print(X.mean(axis=0))    # the average of every feature, all at once</pre>
 [31 55 20  5]
 [42 55 48 70]
 [31.   53.75 18.5   4.5 ]</pre></div>
+  <p>Any table of numbers works the same way. Here are the hours a student spent on three subjects over one week:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th></th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr>
+    <tr><td><strong>maths</strong></td><td>2</td><td>3</td><td>2</td><td>4</td><td>1</td><td>4</td><td>2</td></tr>
+    <tr><td><strong>history</strong></td><td>0</td><td>3</td><td>1</td><td>4</td><td>3</td><td>2</td><td>2</td></tr>
+    <tr><td><strong>language</strong></td><td>4</td><td>1</td><td>3</td><td>1</td><td>0</td><td>0</td><td>2</td></tr>
+  </table></div>
+  <p>Drop the headings and you're left with a 3 × 7 matrix. Totals along a row (one subject) or down a column (one day) are one call each:</p>
+  <div class="cell" data-label="a weekly timetable as a 3 x 7 matrix"><pre class="py">H = np.array([[2, 3, 2, 4, 1, 4, 2],    # maths
+              [0, 3, 1, 4, 3, 2, 2],    # history
+              [4, 1, 3, 1, 0, 0, 2]])   # language
+print(H.shape)
+print(H.sum(axis=1))   # hours per subject: add along each row
+print(H.sum(axis=0))   # hours per day: add down each column
+print(H.sum())         # hours in the whole week</pre>
+  <pre class="o">(3, 7)
+[18 15 11]
+[6 7 6 9 4 6 6]
+44</pre></div>
   <p>Images work the same way. A computer doesn't "see" a face: it stores a grid of <strong>pixel intensities</strong>, one number per pixel (0 = black, 255 = white in an 8-bit greyscale image). Image processing is arithmetic on that matrix.</p>
   <div class="lab" id="lab-pix">
     <div class="lab-head"><span class="badge">try it</span><span class="title">An image is a matrix</span></div>
@@ -275,6 +347,30 @@ print(np.array_equal((r + s) * A, r * A + s * A))</pre>
   <pre class="o">True
 True
 True</pre></div>
+  <h3>More examples</h3>
+  <p>Two 3 × 4 matrices and a 2 × 2 one:</p>
+  <div class="math"><span class="mx-name">A</span><span class="op">=</span><span class="mx" data-m="2 1 0 3; -1 0 2 4; 4 -2 7 0"></span><span class="op">,</span><span class="mx-name">B</span><span class="op">=</span><span class="mx" data-m="-4 3 5 1; 2 2 0 -1; 3 2 -4 5"></span><span class="op">,</span><span class="mx-name">C</span><span class="op">=</span><span class="mx" data-m="1 1; 2 2"></span></div>
+  <div class="math"><span class="mx-name">A + B</span><span class="op">=</span><span class="mx" data-m="-2 4 5 4; 1 2 2 3; 7 0 3 5"></span><span style="width:1.5rem"></span><span class="mx-name">A − B</span><span class="op">=</span><span class="mx" data-m="6 -2 -5 2; -3 -2 2 5; 1 -4 11 -5"></span></div>
+  <p><i class="v">A</i> + <i class="v">C</i>, <i class="v">B</i> + <i class="v">C</i>, <i class="v">A</i> − <i class="v">C</i> and <i class="v">B</i> − <i class="v">C</i> are all undefined, because <i class="v">C</i> has a different size.</p>
+  <div class="cell" data-label="sum and difference of two 3x4 matrices"><pre class="py">A = np.array([[ 2,  1, 0, 3],
+              [-1,  0, 2, 4],
+              [ 4, -2, 7, 0]])
+B = np.array([[-4, 3,  5,  1],
+              [ 2, 2,  0, -1],
+              [ 3, 2, -4,  5]])
+print(A + B)
+print(A - B)</pre>
+  <pre class="o">[[-2  4  5  4]
+ [ 1  2  2  3]
+ [ 7  0  3  5]]
+[[ 6 -2 -5  2]
+ [-3 -2  2  5]
+ [ 1 -4 11 -5]]</pre></div>
+  <p>Scalar multiples, for three new 2 × 3 matrices. Every entry is multiplied, and a fraction works as well as a whole number:</p>
+  <div class="math"><span class="mx-name">A</span><span class="op">=</span><span class="mx" data-m="2 3 4; 1 3 1"></span><span class="op">,</span><span class="mx-name">B</span><span class="op">=</span><span class="mx" data-m="0 2 7; -1 3 -5"></span><span class="op">,</span><span class="mx-name">C</span><span class="op">=</span><span class="mx" data-m="9 -6 3; 3 0 12"></span></div>
+  <div class="math"><span class="mx-name">2A</span><span class="op">=</span><span class="mx" data-m="4 6 8; 2 6 2"></span><span style="width:1rem"></span><span class="mx-name">(−1)B</span><span class="op">=</span><span class="mx" data-m="0 -2 -7; 1 -3 5"></span><span style="width:1rem"></span><span class="mx-name">⅓C</span><span class="op">=</span><span class="mx" data-m="3 -2 1; 1 0 4"></span></div>
+  <p>The two operations combine. To find <i class="v">A</i> − 2<i class="v">B</i>, scale first, then subtract:</p>
+  <div class="math"><span class="mx" data-m="4 0 5; -1 3 2"></span><span class="op">− 2</span><span class="mx" data-m="1 1 1; 3 5 7"></span><span class="op">=</span><span class="mx" data-m="4 0 5; -1 3 2"></span><span class="op">−</span><span class="mx" data-m="2 2 2; 6 10 14"></span><span class="op">=</span><span class="mx" data-m="2 -2 3; -7 -7 -12"></span></div>
 </section>
 
 <section class="section" id="s-mul">
@@ -313,6 +409,30 @@ except ValueError:
     print("undefined: B has 4 columns but A has only 2 rows")</pre>
   <pre class="o">(3, 4) @ (2, 3)
 undefined: B has 4 columns but A has only 2 rows</pre></div>
+  <h3>A product worked by hand</h3>
+  <p><i class="v">A</i> is 2 × 3 and <i class="v">B</i> is 3 × 4, so <i class="v">AB</i> is 2 × 4. For the entry in <strong>row 2, column 3</strong>, take row 2 of <i class="v">A</i> and column 3 of <i class="v">B</i>:</p>
+  <div class="math"><span class="mx" data-m="1 2 4; 2 6 0" data-hl="r1"></span><span class="mx" data-m="4 1 4 3; 0 -1 3 1; 2 7 5 2" data-hl="c2"></span><span class="op">→</span><span class="mono">(2·4) + (6·3) + (0·5) = 26</span></div>
+  <p>For <strong>row 1, column 4</strong>: <span class="mono">(1·3) + (2·1) + (4·2) = 13</span>. The other six entries:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>entry</th><th>row of A · column of B</th><th>value</th></tr>
+    <tr><td>(1, 1)</td><td class="mono">(1·4) + (2·0) + (4·2)</td><td>12</td></tr>
+    <tr><td>(1, 2)</td><td class="mono">(1·1) + (2·(−1)) + (4·7)</td><td>27</td></tr>
+    <tr><td>(1, 3)</td><td class="mono">(1·4) + (2·3) + (4·5)</td><td>30</td></tr>
+    <tr><td>(2, 1)</td><td class="mono">(2·4) + (6·0) + (0·2)</td><td>8</td></tr>
+    <tr><td>(2, 2)</td><td class="mono">(2·1) + (6·(−1)) + (0·7)</td><td>−4</td></tr>
+    <tr><td>(2, 4)</td><td class="mono">(2·3) + (6·1) + (0·2)</td><td>12</td></tr>
+  </table></div>
+  <div class="math"><span class="mx-name">AB</span><span class="op">=</span><span class="mx" data-m="12 27 30 13; 8 -4 26 12" data-hl="e1,2 e0,3"></span></div>
+  <div class="cell" data-label="check the hand calculation"><pre class="py">A = np.array([[1, 2, 4],
+              [2, 6, 0]])
+B = np.array([[4,  1, 4, 3],
+              [0, -1, 3, 1],
+              [2,  7, 5, 2]])
+print(A @ B)
+print(A[1] @ B[:, 2], A[0] @ B[:, 3])   # the two entries worked above</pre>
+  <pre class="o">[[12 27 30 13]
+ [ 8 -4 26 12]]
+26 13</pre></div>
   <div class="note trap"><div class="lbl">* is not matrix multiplication</div><p>In NumPy <code>A * B</code> multiplies <strong>entry by entry</strong> (the "Hadamard product"). The matrix product is <code>A @ B</code> (or <code>np.matmul</code>, <code>np.dot</code>). Mixing them up is one of the most common bugs in numerical code, because both often run without an error.</p></div>
   <div class="cell" data-label="* versus @"><pre class="py">P = np.array([[1, 2], [3, 4]])
 Q = np.array([[0, 1], [1, 0]])
@@ -358,6 +478,20 @@ X @ w                          # (4x3)(3,) -> one prediction per house</pre>
     <tr><td class="mono">r(BC) = (rB)C = B(rC)</td><td>scalars can move anywhere</td></tr>
     <tr><td class="mono">I<sub>m</sub>A = A = AI<sub>n</sub></td><td>the identity changes nothing (A is m × n)</td></tr>
   </table></div>
+  <p>An example of the associative law, with a 3 × 2 matrix and two 2 × 2 ones. Multiply the first pair first or the last pair first: the answer is the same.</p>
+  <div class="math"><span class="mx-name">A</span><span class="op">=</span><span class="mx" data-m="1 2; 3 4; 0 1"></span><span class="op">,</span><span class="mx-name">B</span><span class="op">=</span><span class="mx" data-m="4 3; 2 1"></span><span class="op">,</span><span class="mx-name">C</span><span class="op">=</span><span class="mx" data-m="1 0; 2 3"></span><span style="width:1.5rem"></span><span class="mx-name">AB</span><span class="op">=</span><span class="mx" data-m="8 5; 20 13; 2 1"></span><span class="op">,</span><span class="mx-name">BC</span><span class="op">=</span><span class="mx" data-m="10 9; 4 3"></span></div>
+  <div class="math"><span class="mx-name">(AB)C</span><span class="op">=</span><span class="mx" data-m="8 5; 20 13; 2 1"></span><span class="mx" data-m="1 0; 2 3"></span><span class="op">=</span><span class="mx" data-m="18 15; 46 39; 4 3"></span><span style="width:1.5rem"></span><span class="mx-name">A(BC)</span><span class="op">=</span><span class="mx" data-m="1 2; 3 4; 0 1"></span><span class="mx" data-m="10 9; 4 3"></span><span class="op">=</span><span class="mx" data-m="18 15; 46 39; 4 3"></span></div>
+  <div class="cell" data-label="(AB)C = A(BC)"><pre class="py">A = np.array([[1, 2], [3, 4], [0, 1]])
+B = np.array([[4, 3], [2, 1]])
+C = np.array([[1, 0], [2, 3]])
+print((A @ B) @ C)
+print(A @ (B @ C))</pre>
+  <pre class="o">[[18 15]
+ [46 39]
+ [ 4  3]]
+[[18 15]
+ [46 39]
+ [ 4  3]]</pre></div>
   <p>Three habits from ordinary numbers <strong>do not</strong> carry over:</p>
   <ol>
     <li><strong>Order matters.</strong> In general <i class="v">AB</i> ≠ <i class="v">BA</i>. Even when both products exist and have the same size, they're usually different.</li>
@@ -404,6 +538,8 @@ A @ D</pre>
   <div class="sec-head"><span class="sec-num">1.10</span><h2>The transpose</h2></div>
   <p>The <strong>transpose</strong> of an <i class="v">m</i> × <i class="v">n</i> matrix <i class="v">A</i>, written <i class="v">A</i><sup>T</sup>, is the <i class="v">n</i> × <i class="v">m</i> matrix you get by turning rows into columns: the first row of <i class="v">A</i> becomes the first column of <i class="v">A</i><sup>T</sup>, and so on. Entry by entry, <span class="mono">(Aᵀ)<sub>ij</sub> = a<sub>ji</sub></span>. It's a flip over the main diagonal.</p>
   <div class="math"><span class="mx-name">A</span><span class="op">=</span><span class="mx" data-m="4 6; 7 9; 2 5" data-hl="r0"></span><span style="width:1.5rem"></span><span class="mx-name">Aᵀ</span><span class="op">=</span><span class="mx" data-m="4 7 2; 6 9 5" data-hl="c0"></span><span class="lbl2">3 × 2 becomes 2 × 3: row 1 of A is column 1 of Aᵀ</span></div>
+  <p>It works for any shape. A row becomes a column, and a 1 × 1 matrix is its own transpose:</p>
+  <div class="math"><span class="mx-name">B</span><span class="op">=</span><span class="mx" data-m="2 3 0; -1 5 6"></span><span class="op">→</span><span class="mx-name">Bᵀ</span><span class="op">=</span><span class="mx" data-m="2 -1; 3 5; 0 6"></span><span style="width:1.5rem"></span><span class="mx-name">C</span><span class="op">=</span><span class="mx" data-m="1 3 5"></span><span class="op">→</span><span class="mx-name">Cᵀ</span><span class="op">=</span><span class="mx" data-m="1; 3; 5"></span><span style="width:1.5rem"></span><span class="mx-name">D</span><span class="op">=</span><span class="mx" data-m="4"></span><span class="op">→</span><span class="mx-name">Dᵀ</span><span class="op">=</span><span class="mx" data-m="4"></span></div>
   <p>Rules for the transpose:</p>
   <div class="table-wrap"><table class="t">
     <tr><td class="mono">(Aᵀ)ᵀ = A</td><td>flipping twice gets you back</td></tr>
@@ -481,6 +617,8 @@ print(np.array_equal(S, S.T))      # symmetric
 print(np.array_equal(K.T, -K))     # skew-symmetric</pre>
   <pre class="o">True
 True</pre></div>
+  <p>The entries can be fractions. Transposing this matrix gives exactly its negative, so it is skew-symmetric:</p>
+  <div class="math"><span class="mx-name">K₂</span><span class="op">=</span><span class="mx" data-m="0 −½ -4; ½ 0 2; 4 -2 0" data-hl="d"></span><span style="width:1rem"></span><span class="mx-name">K₂ᵀ</span><span class="op">=</span><span class="mx" data-m="0 ½ 4; −½ 0 -2; -4 2 0"></span><span class="op">= −K₂</span></div>
   <p>Any square matrix splits into a symmetric part plus a skew-symmetric part: <span class="mono">A = ½(A + Aᵀ) + ½(A − Aᵀ)</span>.</p>
   <div class="cell" data-label="symmetric part + skew part"><pre class="py">A = np.array([[1, 4], [-2, 3]])
 sym = (A + A.T) / 2
@@ -509,6 +647,7 @@ True</pre></div>
   <div class="sec-head"><span class="sec-num">1.13</span><h2>The trace</h2></div>
   <p>The <strong>trace</strong> of a square matrix, tr(<i class="v">A</i>), is the sum of the entries on its main diagonal: <span class="mono">tr(A) = a₁₁ + a₂₂ + … + aₙₙ</span>. It's undefined for a non-square matrix.</p>
   <div class="math"><span class="mx-name">A</span><span class="op">=</span><span class="mx" data-m="3 1 0; -2 5 4; 6 0 -1" data-hl="d"></span><span class="op">tr(A) = 3 + 5 + (−1) = 7</span></div>
+  <div class="math"><span class="mx-name">B</span><span class="op">=</span><span class="mx" data-m="-1 2 7 0; 3 5 -8 4; 1 2 7 -3; 4 -2 1 0" data-hl="d"></span><span class="op">tr(B) = −1 + 5 + 7 + 0 = 11</span></div>
   <div class="table-wrap"><table class="t">
     <tr><td class="mono">tr(A + B) = tr(A) + tr(B)</td></tr>
     <tr><td class="mono">tr(cA) = c·tr(A)</td></tr>

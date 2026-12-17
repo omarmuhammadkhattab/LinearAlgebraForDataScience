@@ -56,6 +56,8 @@
   <div class="math"><span class="checker" aria-label="sign pattern"><span class="p">+</span><span class="m">−</span><span class="p">+</span><span class="m">−</span><span class="m">−</span><span class="p">+</span><span class="m">−</span><span class="p">+</span><span class="p">+</span><span class="m">−</span><span class="p">+</span><span class="m">−</span><span class="m">−</span><span class="p">+</span><span class="m">−</span><span class="p">+</span></span><span class="lbl2">so a cofactor is either the minor itself or its negative</span></div>
   <p>Example, with <span class="mx" data-m="2 -1 3; 1 4 0; -2 1 5"></span>:</p>
   <div class="math"><span class="mono">M₁₁ =</span><span class="mx det" data-m="4 0; 1 5"></span><span class="op">= 20 − 0 = 20,&nbsp; C₁₁ = +20</span><span style="width:1.5rem"></span><span class="mono">M₃₂ =</span><span class="mx det" data-m="2 3; 1 0"></span><span class="op">= 0 − 3 = −3,&nbsp; C₃₂ = −(−3) = 3</span></div>
+  <p>Another example, with <span class="mx" data-m="3 1 -4; 2 5 6; 1 4 8"></span>. Here <i class="v">i</i> + <i class="v">j</i> = 5 for the entry in row 3, column 2, so its cofactor takes a minus sign:</p>
+  <div class="math"><span class="mono">M₁₁ =</span><span class="mx det" data-m="5 6; 4 8"></span><span class="op">= 40 − 24 = 16,&nbsp; C₁₁ = +16</span><span style="width:1.5rem"></span><span class="mono">M₃₂ =</span><span class="mx det" data-m="3 -4; 2 6"></span><span class="op">= 18 + 8 = 26,&nbsp; C₃₂ = −26</span></div>
   <div class="lab" id="lab-minor">
     <div class="lab-head"><span class="badge">try it</span><span class="title">Minor and cofactor of any entry</span></div>
     <div class="lab-body">
@@ -76,8 +78,14 @@ det(A) = a<sub>1j</sub>C<sub>1j</sub> + a<sub>2j</sub>C<sub>2j</sub> + ⋯ + a<s
   <div class="math"><span class="mono">det(A) = 2·C₁₁ + (−1)·C₁₂ + 3·C₁₃ = 2(20) + (−1)(−5) + 3(9) = 40 + 5 + 27 = 72</span></div>
   <p>Along column 3, which has a zero, there's one term less to compute:</p>
   <div class="math"><span class="mono">det(A) = 3·C₁₃ + 0·C₂₃ + 5·C₃₃ = 3(9) + 0 + 5(9) = 72</span></div>
+  <p>Another example: <span class="mx" data-m="3 1 0; -2 -4 3; 5 4 -2"></span>. Writing each term as entry × sign × minor:</p>
+  <div class="math"><span class="mono">row 1:&nbsp; 3(−4) − 1(−11) + 0 = −12 + 11 = −1</span></div>
+  <div class="math"><span class="mono">column 1:&nbsp; 3(−4) − (−2)(−2) + 5(3) = −12 − 4 + 15 = −1</span></div>
+  <p>The minors are <span class="mono">M₁₁ = (−4)(−2) − 3·4 = −4</span>, <span class="mono">M₁₂ = (−2)(−2) − 3·5 = −11</span>, <span class="mono">M₂₁ = 1·(−2) − 0·4 = −2</span> and <span class="mono">M₃₁ = 1·3 − 0·(−4) = 3</span>. Two different lines, one answer.</p>
   <div class="note key"><div class="lbl">Choose the line with the most zeros</div><p>Every zero entry kills its whole term, so you never need that minor. For a 4 × 4 matrix with a column like <span class="mono">(0, 0, 3, 0)</span>, the expansion has a single term:</p>
   <div class="math" style="box-shadow:none"><span class="mx det" data-m="2 0 1 3; 1 0 -1 2; 4 3 2 1; 0 0 5 1" data-hl="c1"></span><span class="op">= 3 · (−1)<sup>3+2</sup></span><span class="mx det" data-m="2 1 3; 1 -1 2; 0 5 1"></span><span class="op">= −3 · (−8) = 24</span></div></div>
+  <p>One more 4 × 4. Column 2 has a single nonzero entry, a 1 in position (2, 2) where the sign is +. The 3 × 3 minor that's left has a column with only one nonzero entry too, so it collapses again:</p>
+  <div class="math"><span class="mx det" data-m="1 0 0 -1; 3 1 2 2; 1 0 -2 1; 2 0 0 1" data-hl="c1"></span><span class="op">= 1 ·</span><span class="mx det" data-m="1 0 -1; 1 -2 1; 2 0 1"></span><span class="op">= (−2) ·</span><span class="mx det" data-m="1 -1; 2 1"></span><span class="op">= (−2)(1 + 2) = −6</span></div>
   <div class="lab" id="lab-expand">
     <div class="lab-head"><span class="badge">try it</span><span class="title">Expand along any row or column</span></div>
     <div class="lab-body">
@@ -99,6 +107,7 @@ det(A) = a<sub>1j</sub>C<sub>1j</sub> + a<sub>2j</sub>C<sub>2j</sub> + ⋯ + a<s
   </svg>
   <div class="math"><span class="mono">det = (0 + 16 + 3) − (0 − 36 + 2) = 19 − (−34) = <b>53</b></span></div>
   <div class="note trap"><div class="lbl">Not for 4 × 4</div><p>The diagonal pattern gives the wrong answer for 4 × 4 and larger matrices. Use cofactor expansion or row reduction there. (For 2 × 2 the same idea is just <span class="mono">ad − bc</span>.)</p></div>
+  <p>Another example: <span class="mx det" data-m="1 2 3; -4 5 6; 7 -8 9"></span>. Down to the right: <span class="mono">1·5·9 + 2·6·7 + 3·(−4)·(−8) = 45 + 84 + 96 = 225</span>. Up to the right: <span class="mono">7·5·3 + (−8)·6·1 + 9·(−4)·2 = 105 − 48 − 72 = −15</span>. So <span class="mono">det = 225 − (−15) = <b>240</b></span>. Watch the signs: subtracting a negative product adds it.</p>
   <p><strong>Triangular matrices</strong> are even easier. If <i class="v">A</i> is upper triangular, lower triangular or diagonal, its determinant is the <strong>product of the main-diagonal entries</strong>: <span class="mono">det(A) = a₁₁a₂₂⋯aₙₙ</span>. Expand along the first column again and again: each time only the diagonal entry survives.</p>
   <div class="math"><span class="mx det" data-m="2 7 -3 8; 0 -3 7 5; 0 0 6 7; 0 0 0 9" data-hl="d"></span><span class="op">= 2 · (−3) · 6 · 9 = −324</span></div>
 </section>
@@ -139,6 +148,25 @@ print(sp.Matrix([[2, 0, 1, 3], [1, 0, -1, 2], [4, 3, 2, 1], [0, 0, 5, 1]]).det()
   <pre class="o">-2.0000000000000004
 -2
 24</pre></div>
+  <h3>The properties on small examples</h3>
+  <ul>
+    <li><strong>Products.</strong> <span class="mx" data-m="3 1; 2 1"></span> has det 1 and <span class="mx" data-m="-1 3; 5 8"></span> has det −23. Their product is <span class="mx" data-m="2 17; 3 14"></span>, with det <span class="mono">28 − 51 = −23 = 1 · (−23)</span>.</li>
+    <li><strong>Transpose.</strong> <span class="mx" data-m="3 1 -2; 2 0 0; -4 -1 5"></span> and its transpose both have det −6. Expand along row 2 of <i class="v">A</i> (or column 2 of <i class="v">A</i><sup>T</sup>): <span class="mono">−2 · (1·5 − (−2)(−1)) = −2 · 3 = −6</span>.</li>
+    <li><strong>Inverse.</strong> <span class="mx" data-m="1 0 3; 0 -1 2; 2 1 0"></span> has det 4, so without finding <i class="v">A</i><sup>−1</sup> you know its det is ¼.</li>
+    <li><strong>Invertible or not.</strong> <span class="mx" data-m="0 2 -1; 3 -2 1; 3 2 -1"></span> has det 0, so it is singular. Change one entry, the bottom-right −1 to 1, and <span class="mx" data-m="0 2 -1; 3 -2 1; 3 2 1"></span> has det −12, so it is invertible.</li>
+  </ul>
+  <div class="cell" data-label="the four examples, exactly"><pre class="py">M = sp.Matrix
+A, B = M([[3, 1], [2, 1]]), M([[-1, 3], [5, 8]])
+print(A.det(), B.det(), (A * B).det())
+C = M([[3, 1, -2], [2, 0, 0], [-4, -1, 5]])
+print(C.det(), C.T.det())
+D = M([[1, 0, 3], [0, -1, 2], [2, 1, 0]])
+print(D.det(), D.inv().det())
+print(M([[0, 2, -1], [3, -2, 1], [3, 2, -1]]).det(), M([[0, 2, -1], [3, -2, 1], [3, 2, 1]]).det())</pre>
+  <pre class="o">1 -23 -23
+-6 -6
+4 1/4
+0 -12</pre></div>
 </section>
 
 <section class="section" id="s-rowops">
@@ -148,6 +176,13 @@ print(sp.Matrix([[2, 0, 1, 3], [1, 0, -1, 2], [4, 3, 2, 1], [0, 0, 5, 1]]).det()
     <tr><td>swap two rows</td><td class="mono">det changes <b>sign</b></td></tr>
     <tr><td>multiply a row by <i class="v">k</i></td><td class="mono">det is <b>multiplied by k</b></td></tr>
     <tr><td>add a multiple of one row to another</td><td class="mono">det is <b>unchanged</b></td></tr>
+  </table></div>
+  <p>One 2 × 2 example of each:</p>
+  <div class="table-wrap"><table class="t">
+    <tr><th>before</th><th>operation</th><th>after</th></tr>
+    <tr><td><span class="mx det" data-m="2 -3; 1 4"></span> = 8 + 3 = 11</td><td class="mono">R₁ ↔ R₂</td><td><span class="mx det" data-m="1 4; 2 -3"></span> = −3 − 8 = −11</td></tr>
+    <tr><td><span class="mx det" data-m="1 -3; 2 -4"></span> = −4 + 6 = 2</td><td class="mono">R₂ − 2R₁</td><td><span class="mx det" data-m="1 -3; 0 2"></span> = 2</td></tr>
+    <tr><td><span class="mx det" data-m="2 -8; -2 9"></span> = 18 − 16 = 2</td><td class="mono">½R₁</td><td><span class="mx det" data-m="1 -4; -2 9"></span> = 9 − 8 = 1</td></tr>
   </table></div>
   <p>That gives the method computers actually use: <strong>row-reduce to triangular form</strong>, keeping track of swaps and scalings, then multiply the diagonal. It needs about <i class="v">n</i>³ operations, while cofactor expansion needs about <i class="v">n</i>! (for a 20 × 20 matrix, that's 8000 against 2.4 × 10¹⁸).</p>
   <div class="math left">
@@ -176,7 +211,7 @@ print(sp.Matrix([[2, 0, 1, 3], [1, 0, -1, 2], [4, 3, 2, 1], [0, 0, 5, 1]]).det()
     <li>Two rows (or two columns) are equal.</li>
     <li>One row (or column) is a multiple of another.</li>
   </ol>
-  <p>The last two follow from the table above: subtracting a multiple of one row from the other (no change in det) produces a row of zeros. For example <span class="mx det" data-m="1 -2 7; 3 -6 1; -2 4 5"></span> = 0 because column 2 is −2 times column 1.</p>
+  <p>The last two follow from the table above: subtracting a multiple of one row from the other (no change in det) produces a row of zeros. For example <span class="mx det" data-m="1 -2 7; 3 -6 1; -2 4 5"></span> = 0 because column 2 is −2 times column 1. So is <span class="mx det" data-m="-1 2 2; 3 -6 4; 5 -10 -3"></span>, for the same reason: <span class="mono">2 = −2(−1), −6 = −2(3), −10 = −2(5)</span>. The third column doesn't matter.</p>
 </section>
 
 <section class="section" id="s-cramer">
@@ -187,6 +222,10 @@ print(sp.Matrix([[2, 0, 1, 3], [1, 0, -1, 2], [4, 3, 2, 1], [0, 0, 5, 1]]).det()
   <div class="math"><span class="mono">det(A) =</span><span class="mx det" data-m="1 1 1; 2 -1 1; 1 2 -1"></span><span class="op">= 7</span><span style="width:1rem"></span><span class="mono">det(A₁) =</span><span class="mx det" data-m="6 1 1; 3 -1 1; 2 2 -1" data-hl="c0"></span><span class="op">= 7</span></div>
   <div class="math"><span class="mono">det(A₂) =</span><span class="mx det" data-m="1 6 1; 2 3 1; 1 2 -1" data-hl="c1"></span><span class="op">= 14</span><span style="width:1rem"></span><span class="mono">det(A₃) =</span><span class="mx det" data-m="1 1 6; 2 -1 3; 1 2 2" data-hl="c2"></span><span class="op">= 21</span></div>
   <div class="math"><span class="mono">x = 7/7 = 1,&nbsp;&nbsp; y = 14/7 = 2,&nbsp;&nbsp; z = 21/7 = 3</span></div>
+  <p>Another example, where the answers are fractions. Solve <span class="mono">x₁ + 2x₃ = 6, −3x₁ + 4x₂ + 6x₃ = 30, −x₁ − 2x₂ + 3x₃ = 8</span>:</p>
+  <div class="math"><span class="mono">det(A) =</span><span class="mx det" data-m="1 0 2; -3 4 6; -1 -2 3"></span><span class="op">= 44</span><span style="width:1rem"></span><span class="mono">det(A₁) =</span><span class="mx det" data-m="6 0 2; 30 4 6; 8 -2 3" data-hl="c0"></span><span class="op">= −40</span></div>
+  <div class="math"><span class="mono">det(A₂) =</span><span class="mx det" data-m="1 6 2; -3 30 6; -1 8 3" data-hl="c1"></span><span class="op">= 72</span><span style="width:1rem"></span><span class="mono">det(A₃) =</span><span class="mx det" data-m="1 0 6; -3 4 30; -1 -2 8" data-hl="c2"></span><span class="op">= 152</span></div>
+  <div class="math"><span class="mono">x₁ = −40/44 = −10/11,&nbsp;&nbsp; x₂ = 72/44 = 18/11,&nbsp;&nbsp; x₃ = 152/44 = 38/11</span></div>
   <p>Cramer's rule is a neat formula and handy for 2 × 2 and 3 × 3 systems by hand, or when you need just one of the unknowns. For larger systems it's far slower than elimination, and it says nothing when <span class="mono">det(A) = 0</span> (then the system has no solution or infinitely many — use elimination to find out which).</p>
   <div class="lab" id="lab-cramer">
     <div class="lab-head"><span class="badge">try it</span><span class="title">Cramer's rule, column by column</span></div>
@@ -211,8 +250,11 @@ def cramer(A, b):
         x.append(np.linalg.det(Aj) / d)
     return np.array(x)
 
-print(cramer([[1, 1, 1], [2, -1, 1], [1, 2, -1]], [6, 3, 2]).round(10))</pre>
-  <pre class="o">[1. 2. 3.]</pre></div>
+print(cramer([[1, 1, 1], [2, -1, 1], [1, 2, -1]], [6, 3, 2]).round(10))
+x = cramer([[1, 0, 2], [-3, 4, 6], [-1, -2, 3]], [6, 30, 8])
+print(x.round(4), (x * 11).round(10))      # times 11: -10, 18, 38</pre>
+  <pre class="o">[1. 2. 3.]
+[-0.9091  1.6364  3.4545] [-10.  18.  38.]</pre></div>
 </section>
 
 <section class="section" id="s-adj">
@@ -234,6 +276,10 @@ print(A.adjugate() / A.det() == A.inv())</pre>
 Matrix([[1, 6, -2], [-2, 1, 4], [6, -3, 1]])
 Matrix([[1, -2, 6], [6, 1, -3], [-2, 4, 1]])
 True</pre></div>
+  <p>Another example: <span class="mx" data-m="-1 3 2; 0 -2 1; 1 0 -2"></span>. The first cofactor is <span class="mono">C₁₁ = (−2)(−2) − 1·0 = 4</span>; the others follow the same way, and transposing gives</p>
+  <div class="math"><span class="mono">adj(A) =</span><span class="mx" data-m="4 6 7; 1 0 1; 2 3 2"></span><span style="width:1rem"></span><span class="mono">det(A) = (−1)(4) + 3(1) + 2(2) = 3</span></div>
+  <div class="math"><span class="mx-name">A⁻¹</span><span class="op">= ⅓</span><span class="mx" data-m="4 6 7; 1 0 1; 2 3 2"></span><span class="op">=</span><span class="mx" data-m="4/3 2 7/3; 1/3 0 1/3; 2/3 1 2/3"></span></div>
+  <p>The determinant came from row 1 of <i class="v">A</i> times row 1 of the cofactor matrix, which is <strong>column</strong> 1 of the adjoint: <span class="mono">(4, 1, 2)</span>.</p>
   <div class="note ok"><div class="lbl">Good for theory, slow in practice</div><p>The adjoint formula shows that every entry of <i class="v">A</i><sup>−1</sup> is a ratio of determinants, which is useful in proofs (and explains why integer matrices with determinant ±1 have integer inverses, the trick behind chapter 2's cipher keys). To actually compute an inverse, Gauss–Jordan is far faster.</p></div>
 </section>
 
@@ -253,11 +299,29 @@ True</pre></div>
   <p>The triangle with vertices (<i class="v">x</i><sub>1</sub>, <i class="v">y</i><sub>1</sub>), (<i class="v">x</i><sub>2</sub>, <i class="v">y</i><sub>2</sub>), (<i class="v">x</i><sub>3</sub>, <i class="v">y</i><sub>3</sub>) has</p>
   <div class="math"><span class="op">Area = ± ½</span><span class="mx det" data-m="x₁ y₁ 1; x₂ y₂ 1; x₃ y₃ 1"></span><span class="lbl2">choose the sign that makes the area positive; the order of the vertices doesn't matter</span></div>
   <p>For (1, 1), (5, 2), (2, 4): the determinant is <span class="mono">1(2 − 4) − 1(5 − 2) + 1(20 − 4) = 11</span>, so the area is <span class="mono">11/2 = 5.5</span>.</p>
+  <p>Another example: (1, 0), (2, 2), (4, 3). The determinant is <span class="mono">1(2 − 3) − 0 + 1(6 − 8) = −3</span>, so ½ det = −3/2 and the area is <span class="mono">3/2</span>. The negative sign only means the vertices were listed clockwise.</p>
+  <svg class="dia" viewBox="0 0 340 290" role="img" aria-label="the triangle with vertices (1,0), (2,2), (4,3), with dashed vertical lines from each vertex down to the x-axis making three trapezoids" style="max-width:400px;margin:.6rem auto">
+    <polygon points="100,260 160,140 160,260" style="fill:var(--py-blue);fill-opacity:.12"/>
+    <polygon points="160,140 280,80 280,260 160,260" style="fill:var(--green);fill-opacity:.12"/>
+    <g style="stroke:var(--faint);stroke-width:1.4"><line x1="30" y1="260" x2="320" y2="260"/><line x1="40" y1="275" x2="40" y2="20"/></g>
+    <g style="stroke:var(--faint);stroke-width:1.3;stroke-dasharray:5 4"><line x1="160" y1="140" x2="160" y2="260"/><line x1="280" y1="80" x2="280" y2="260"/></g>
+    <polygon points="100,260 160,140 280,80" style="fill:var(--coral);fill-opacity:.25;stroke:var(--coral);stroke-width:2.2"/>
+    <g style="fill:var(--ink)"><circle cx="100" cy="260" r="4"/><circle cx="160" cy="140" r="4"/><circle cx="280" cy="80" r="4"/></g>
+    <g style="font-family:var(--f-mono);font-size:12px;fill:var(--ink)">
+      <text x="90" y="278">(1, 0)</text><text x="112" y="132">(2, 2)</text><text x="250" y="70">(4, 3)</text>
+      <text x="322" y="264">x</text><text x="34" y="14">y</text>
+      <text x="138" y="246" style="fill:var(--py-blue)">T₁</text><text x="232" y="226" style="fill:var(--green)">T₂</text>
+    </g>
+  </svg>
+  <p><strong>Why it works.</strong> Drop a vertical line from each vertex to the x-axis. Under the triangle are two trapezoids: T₁ from x = 1 to 2 (area <span class="mono">½(0 + 2)·1 = 1</span>) and T₂ from x = 2 to 4 (area <span class="mono">½(2 + 3)·2 = 5</span>). The big trapezoid from x = 1 straight to x = 4, under the triangle's lower edge, has area <span class="mono">½(0 + 3)·3 = 4.5</span>. The triangle is what's left: <span class="mono">1 + 5 − 4.5 = 1.5</span>. Write those trapezoid areas with general coordinates, add and subtract, and the result is exactly ½ of the determinant.</p>
   <h3>Collinear points and the line through two points</h3>
   <p>Three points lie on one line exactly when that "triangle" has area 0:</p>
   <div class="math"><span class="mono">(x₁,y₁), (x₂,y₂), (x₃,y₃) collinear ⇔</span><span class="mx det" data-m="x₁ y₁ 1; x₂ y₂ 1; x₃ y₃ 1"></span><span class="op">= 0</span></div>
   <p>Replace the first point by a general point (<i class="v">x</i>, <i class="v">y</i>) and this becomes the <strong>equation of the line</strong> through the other two. Through (1, 3) and (4, 9):</p>
   <div class="math"><span class="mx det" data-m="x y 1; 1 3 1; 4 9 1"></span><span class="op">= x(3 − 9) − y(1 − 4) + (9 − 12) = −6x + 3y − 3 = 0</span><span class="op">⇒ y = 2x + 1</span></div>
+  <p>Another example, through (2, 4) and (−1, 3):</p>
+  <div class="math"><span class="mx det" data-m="x y 1; 2 4 1; -1 3 1"></span><span class="op">= x(4 − 3) − y(2 + 1) + (6 + 4) = x − 3y + 10 = 0</span></div>
+  <p>Check: <span class="mono">2 − 12 + 10 = 0 ✓</span> and <span class="mono">−1 − 9 + 10 = 0 ✓</span>.</p>
   <div class="lab" id="lab-tri">
     <div class="lab-head"><span class="badge">try it</span><span class="title">Triangle area and the collinear test</span></div>
     <div class="lab-body">
